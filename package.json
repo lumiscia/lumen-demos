@@ -18,7 +18,9 @@
     "bench:lumen": "tsx scripts/benchmark/lumen.ts",
     "bench:remotion": "tsx scripts/benchmark/remotion.ts",
     "bench:hyperframes": "tsx scripts/benchmark/hyperframes.ts",
-    "bench": "tsx scripts/benchmark/all.ts"
+    "bench": "tsx scripts/benchmark/all.ts",
+    "bench:prepare": "tsx scripts/benchmark/prepare.ts",
+    "bench:check": "tsc --project benchmarks/tsconfig.json"
   },
   "dependencies": {
     "@lumiscia/lumen-bindings": "0.3.1",
@@ -30,13 +32,19 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@remotion/bundler": "4.0.539",
+    "@remotion/renderer": "4.0.539",
     "@types/node": "^22.20.5",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.1.2",
+    "esbuild": "0.28.2",
+    "gsap": "3.15.0",
+    "hyperframes": "0.8.225",
     "oxfmt": "^0.74.0",
     "oxlint": "^1.89.0",
     "playwright": "^1.64.1",
+    "remotion": "4.0.539",
     "tsx": "^4.20.6",
     "typescript": "^6.0.3",
     "vite": "^8.3.5",

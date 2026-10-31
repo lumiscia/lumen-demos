@@ -1,0 +1,15 @@
+import { createElement } from "react";
+import { Composition, registerRoot } from "remotion";
+import { video } from "../../workload/index.js";
+import { Workload } from "./workload.js";
+
+registerRoot(() =>
+  createElement(Composition, {
+    id: "benchmark",
+    component: Workload,
+    width: video.width,
+    height: video.height,
+    fps: video.fps,
+    durationInFrames: video.frames,
+  }),
+);

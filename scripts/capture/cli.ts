@@ -44,7 +44,26 @@ try {
     await window.__lumenDemo?.seek(requested);
   }, frame);
   if (process.argv.includes("--page")) await page.screenshot({ path: output, fullPage: true });
-  else await page.locator("canvas[data-canvas=lumen]").screenshot({ path: output });
+  else {
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    await page
+      .locator(".surface")
+      .first()
+      .evaluate((element) => {
+        Object.assign((element as HTMLElement).style, {
+          position: "fixed",
+          left: "0",
+          top: "0",
+          width: "1920px",
+          height: "1080px",
+          zIndex: "100",
+        });
+      });
+    await page.evaluate(async (requested) => {
+      await window.__lumenDemo?.seek(requested);
+    }, frame);
+    await page.locator("canvas[data-canvas=lumen]").screenshot({ path: output });
+  }
   console.log(output);
 } finally {
   await browser?.close();

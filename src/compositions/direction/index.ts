@@ -1,53 +1,45 @@
 import type { DemoDefinition } from "../../shared/demo.js";
-import { fonts, palette } from "../../shared/design/palette.js";
-import { createScene, finish, rectangle, text } from "../../shared/graph/scene.js";
+import { palette } from "../../shared/design/palette.js";
+import { createScene, rectangle } from "../../shared/graph/scene.js";
+import { move } from "./motion/easing.js";
+import { reveal } from "./motion/reveal.js";
+import { burst } from "./scenes/burst.js";
+import { unfold } from "./scenes/unfold.js";
+import { release } from "./scenes/release.js";
 
 function create() {
-  const composition = createScene("Direction / in motion", 8);
-  return finish(composition, [
-    rectangle(composition, { width: 1920, height: 1080, fill_paint: palette.paper }),
-    rectangle(composition, {
-      width: 880,
-      height: 1080,
-      position: "=vec2(1160 - 140 * sin(time * 0.65), 0)",
-      rotation: "=8 * sin(time * 0.45)",
-      fill_paint: palette.orange,
-      motion_blur: 180,
-    }),
-    text(composition, {
-      content: "Words",
-      font_family: fonts.serif,
-      font_size: 298,
-      position: "=vec2(100 + 20 * sin(time), 180)",
-      color: palette.ink,
-      motion_blur: 180,
-    }),
-    text(composition, {
-      content: "in motion.",
-      font_size: 208,
-      font_weight: 600,
-      position: "=vec2(100 - 24 * sin(time * 0.8), 520)",
-      color: palette.ink,
-      motion_blur: 180,
-    }),
-    text(composition, {
-      content: "Lumen",
-      font_family: fonts.mono,
-      font_size: 30,
-      position: [110, 975],
-      color: palette.ink,
-    }),
-  ]);
+  const composition = createScene("Direction / shape reveals", 8);
+  const diameter = `max(1, round(${move(0, 3600, 66, 19, "in_out_cubic")}))`;
+  const aperture = rectangle(composition, {
+    geometry_kind: "ellipse",
+    width: `=${diameter}` as const,
+    height: `=${diameter}` as const,
+    position: `=vec2(1280 - ${diameter} / 2, 540 - ${diameter} / 2)` as const,
+    fill_paint: palette.paper,
+    opacity: `=${move(0, 1, 66, 1, "linear")}` as const,
+  });
+  const sweep = rectangle(composition, {
+    width: 2400,
+    height: 1800,
+    position: `=vec2(${move(2400, -250, 141, 19, "in_out_cubic")}, -350)` as const,
+    rotation: -8,
+    fill_paint: palette.paper,
+  });
+  const first = reveal(composition, burst(composition), unfold(composition), aperture);
+  const final = reveal(composition, first, release(composition), sweep);
+  const output = composition.addNode({ type: "media_output" });
+  composition.connect(final, output, { toPort: "source" });
+  return composition;
 }
 
 export default {
   id: "direction",
-  title: "In motion",
-  description: "Initial typography and color direction.",
+  title: "Make room",
+  description: "Eased shape bursts, unfolding panels, and geometric reveals.",
   durationSeconds: 8,
   fps: 30,
   width: 1920,
   height: 1080,
-  posterFrame: 60,
+  posterFrame: 48,
   create,
 } satisfies DemoDefinition;
