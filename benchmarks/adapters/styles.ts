@@ -17,10 +17,11 @@ export function layerStyle(layer: Layer, seconds: number) {
     transformOrigin: "0 0",
     transform: `translate(${evaluate(layer.x, seconds)}px,${evaluate(layer.y, seconds)}px) rotate(${evaluate(layer.rotation, seconds)}deg) scale(${evaluate(layer.scaleX, seconds)},${evaluate(layer.scaleY, seconds)})`,
     opacity: evaluate(layer.opacity, seconds),
-    ...(layer.kind === "rectangle"
+    ...(layer.kind !== "text"
       ? {
           width: layer.width,
           height: layer.height,
+          borderRadius: layer.kind === "ellipse" ? "50%" : (layer.radius ?? 0),
           backgroundColor: layer.color,
         }
       : {

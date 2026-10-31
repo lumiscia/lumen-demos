@@ -1,3 +1,4 @@
+import { video } from "../../../benchmarks/workload/index.js";
 import { writeFile } from "node:fs/promises";
 import type { Tool } from "./paths.js";
 import type { verifyVideo } from "./probe.js";
@@ -49,7 +50,7 @@ export function summarize(runs: readonly RunRecord[]) {
               )
             : null,
       },
-      medianFps: 1800 / median,
+      medianFps: video.frames / median,
     };
   });
 }

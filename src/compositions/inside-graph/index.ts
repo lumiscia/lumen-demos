@@ -1,16 +1,33 @@
-import { Composition, defineComposition } from "@lumiscia/lumen-shared";
+import { Composition } from "@lumiscia/lumen-shared";
 import type { DemoDefinition } from "../../shared/demo.js";
+import { palette } from "../../shared/design/palette.js";
 import { DURATION, FPS } from "./clock.js";
-import { reveal } from "./frame/reveal.js";
+import { dotGrid } from "./components/backdrop.js";
 import { Drawing } from "./graph/drawing.js";
-import { finished } from "./scenes/finished.js";
-import { connections } from "./scenes/connections.js";
-import { plan } from "./scenes/plan.js";
-import { gpu } from "./scenes/gpu.js";
-import { encoding } from "./scenes/encoding.js";
-import { resolve } from "./scenes/resolve.js";
+import { assemble } from "./stages/assemble.js";
+import { cards } from "./stages/cards.js";
+import { encoder, slices } from "./stages/encode.js";
+import { fileCard, playback } from "./stages/finale.js";
+import { frames } from "./stages/frames.js";
+import { gpu } from "./stages/gpu.js";
+import { graph } from "./stages/graph.js";
+import { plan } from "./stages/plan.js";
+import { readback } from "./stages/readback.js";
 
-const scenes = [finished, connections, plan, gpu, encoding, resolve] as const;
+/** Paint order: each stage draws over the one it grew out of. */
+const stages = [
+  graph,
+  cards,
+  assemble,
+  plan,
+  gpu,
+  readback,
+  frames,
+  fileCard,
+  slices,
+  encoder,
+  playback,
+];
 
 function create(): Composition {
   const composition = new Composition({
@@ -18,26 +35,13 @@ function create(): Composition {
     renderSettings: { width: 1920, height: 1080, background_color: [242, 239, 232, 255] },
     timeline: { fps: FPS, durationSeconds: DURATION },
   });
-  const layers = scenes.map((build, index) => {
-    const start = index * 10;
-    const duration = index === scenes.length - 1 ? 10 : 10.6;
-    const scene = defineComposition({
-      name: `inside-graph/${build.name}`,
-      size: { width: 1920, height: 1080 },
-      fps: FPS,
-      duration: Math.round(duration * FPS),
-      build: (local) => {
-        const draw = new Drawing(local);
-        build(draw);
-        return draw.output();
-      },
-    });
-    const clip = composition.addNode(scene.clip({ start: start * FPS, duration: duration * FPS }));
-    return index === 0 ? clip : reveal(composition, clip, start, [1400, 540]);
+  const draw = new Drawing(composition);
+  draw.shape({ width: 1920, height: 1080, fill_paint: palette.paper });
+  dotGrid(draw, palette.ink, 0.16);
+  for (const stage of stages) stage(draw);
+  composition.connect(draw.output(), composition.addNode({ type: "media_output" }), {
+    toPort: "source",
   });
-  const merge = composition.addNode({ type: "raster_multimerge" });
-  for (const layer of layers) composition.connect(layer, merge, { toPort: "layers" });
-  composition.connect(merge, composition.addNode({ type: "media_output" }), { toPort: "source" });
   return composition;
 }
 
@@ -45,11 +49,11 @@ export default {
   id: "inside-graph",
   title: "Inside the graph",
   description:
-    "Follow one composition through its sources, node graph, compiled GPU plan, wgpu passes, and native FFmpeg export.",
+    "One square through Lumen: graph nodes, a compiled plan, GPU passes, readback and an FFmpeg encode.",
   durationSeconds: DURATION,
   fps: FPS,
   width: 1920,
   height: 1080,
-  posterFrame: 42,
+  posterFrame: 1080,
   create,
 } satisfies DemoDefinition;

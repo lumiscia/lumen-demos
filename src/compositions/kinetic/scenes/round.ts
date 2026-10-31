@@ -1,52 +1,43 @@
 import type { Composition } from "@lumiscia/lumen-shared";
 import { fonts } from "../../../shared/design/palette.js";
-import { reveal } from "../type/reveal.js";
-import { word } from "../type/word.js";
+import { beats, stage } from "../timing.js";
+import type { FlightPose } from "../type/flight.js";
+import { orbit, word } from "../type/word.js";
+
+export const goStop = [1178, 793] as const;
+
+/** Swings in around the stage centre, goes round once, and collapses into it. */
+function orbiting(x: number, y: number, start: number, swing: number): FlightPose[] {
+  return [
+    [start, x, y, 1, swing],
+    [start + 15, x, y, 1, -swing * 0.07],
+    [start + 24, x, y, 1, 0],
+    [beats.spin, x, y, 1, 0],
+    [beats.collapse, x, y, 1, 360],
+    [beats.collapse + 12, x, y, 0.02, 360],
+  ];
+}
 
 export function round(composition: Composition) {
   const words = [
-    word(composition, {
-      content: "Round",
-      size: 470,
-      tracking: -8,
-      poses: [
-        [246, 410, 620, 0.96, -1],
-        [265, 220, 290, 1, -6],
-        [286, 180, 250, 1.05, -8],
-        [318, 110, 200, 1.1, -10],
-        [342, 80, 160, 1.12, -11],
-      ],
-    }),
-    word(composition, {
+    { content: "Round", size: 440, rest: [500, 80], start: beats.round + 2, swing: -110 },
+    {
       content: "we",
-      size: 202,
+      size: 170,
+      rest: [468, 610],
+      start: beats.round + 10,
+      swing: 120,
       family: fonts.sans,
       weight: 550,
-      tracking: -10,
-      poses: [
-        [252, 240, 1090, 0.97, 1],
-        [274, 210, 770, 1, 0],
-        [300, 180, 740, 1.03, -1],
-        [342, 140, 700, 1.06, -2],
-      ],
-    }),
+    },
+    { content: "go", size: 440, rest: [780, 400], start: beats.round + 14, swing: 95 },
+  ] as const;
+  return words.map(({ rest, start, swing, ...type }) =>
     word(composition, {
-      content: "go.",
-      size: 356,
-      family: fonts.sans,
-      weight: 650,
-      tracking: -19,
-      poses: [
-        [258, 2000, 790, 0.94, 6],
-        [278, 1080, 650, 1, 0],
-        [300, 1040, 610, 1.03, -1],
-        [342, 980, 570, 1.08, -2],
-      ],
+      ...type,
+      tracking: -8,
+      poses: orbiting(rest[0], rest[1], start, swing),
+      anchor: orbit(rest, stage.center),
     }),
-  ];
-  return reveal(composition, words, {
-    width: 1920,
-    height: "=tween(0, 1080, 246, 22, 'out_expo')",
-    position: "=vec2(0, 540 - tween(0, 540, 246, 22, 'out_expo'))",
-  });
+  );
 }

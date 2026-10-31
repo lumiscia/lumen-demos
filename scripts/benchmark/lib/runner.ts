@@ -73,7 +73,7 @@ export async function runBenchmark(tools: readonly Tool[]): Promise<void> {
         "Encoder flags match; Remotion uses its bundled FFmpeg, HyperFrames uses system/overridden FFmpeg, and Lumen uses linked FFmpeg. Library versions, threading, color conversion, capture, pipeline overlap and internal encoder options can differ; this is end-to-end tool performance, not isolated rasterizer throughput.",
         "One browser worker per tool; Lumen pipeline and encoding threads use their native defaults. Parallelism and resource usage are not normalized.",
         "Cold/warm labels describe only controlled filesystem state, not cold OS/GPU caches or proof of persistent tool/shader caches. Files the renderer deletes on exit are not retained.",
-        "A four-shot 12-second sequence repeats five times for a 60-second workload; no media decode, audio, blur, or network assets are included.",
+        "A seamless four-shot 12-second cycle repeats five times for a 60-second workload; no media decode, audio, blur, or network assets are included.",
         "Artifact probing validates structure, not visual equality; review the common workload and representative frames before publishing comparisons.",
       ],
     },

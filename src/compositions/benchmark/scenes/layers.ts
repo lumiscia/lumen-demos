@@ -11,21 +11,23 @@ export function workloadLayers(composition: Composition): CompositionNode[] {
       opacity: `=${expression(layer.opacity)}` as const,
       motion_blur: 0,
     };
-    return layer.kind === "rectangle"
-      ? rectangle(composition, {
-          ...common,
-          width: layer.width,
-          height: layer.height,
-          fill_paint: layer.color,
-        })
-      : text(composition, {
-          ...common,
-          content: layer.content,
-          font_family: layer.font,
-          font_size: layer.size,
-          font_weight: layer.weight,
-          line_height: layer.size * 1.2,
-          color: layer.color,
-        });
+    if (layer.kind === "text")
+      return text(composition, {
+        ...common,
+        content: layer.content,
+        font_family: layer.font,
+        font_size: layer.size,
+        font_weight: layer.weight,
+        line_height: layer.size * 1.2,
+        color: layer.color,
+      });
+    return rectangle(composition, {
+      ...common,
+      geometry_kind: layer.kind,
+      width: layer.width,
+      height: layer.height,
+      border_radius: layer.kind === "rectangle" ? (layer.radius ?? 0) : 0,
+      fill_paint: layer.color,
+    });
   });
 }

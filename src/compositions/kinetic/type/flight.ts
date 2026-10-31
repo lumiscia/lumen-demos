@@ -43,7 +43,7 @@ function number(value: number): string {
 }
 
 // Monotone Hermite segments preserve velocity through the readable beats.
-function channel(poses: readonly FlightPose[], component: Channel, offset: number): string {
+function channel(poses: readonly FlightPose[], component: Channel): string {
   const first = poses[0];
   if (!first) throw new Error("A word flight needs at least one pose.");
   return poses.slice(1).reduce((expression, end, index) => {
@@ -57,20 +57,19 @@ function channel(poses: readonly FlightPose[], component: Channel, offset: numbe
     return (
       expression +
       ` + flight_segment(${number(distance)}, ${number(entry)}, ${number(exit)}, ` +
-      `clamp((frame - (${start[0] + offset})) / ${duration}, 0, 1))`
+      `clamp((frame - (${start[0]})) / ${duration}, 0, 1))`
     );
   }, String(first[component]));
 }
 
 export function flight(
   poses: readonly FlightPose[],
-  offset = 0,
 ): Pick<TextParams, "position" | "scale" | "rotation"> {
-  const scale = channel(poses, 3, offset);
+  const scale = channel(poses, 3);
   return {
-    position: `=vec2(${channel(poses, 1, offset)}, ${channel(poses, 2, offset)})` as const,
+    position: `=vec2(${channel(poses, 1)}, ${channel(poses, 2)})` as const,
     scale: `=vec2(${scale}, ${scale})` as const,
-    rotation: `=${channel(poses, 4, offset)}` as const,
+    rotation: `=${channel(poses, 4)}` as const,
   };
 }
 

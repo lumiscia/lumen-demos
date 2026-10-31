@@ -7,12 +7,12 @@ export default {
   id: "benchmark",
   title: "Field notes / motion study",
   description:
-    "Staggered panels unfold and cards eject from openings in a shared cross-renderer workload.",
+    "Colour fields peel in and knock cards loose; new cards eject from a slot and punch chips into a running tally, in one shared cross-renderer workload.",
   durationSeconds: video.seconds,
   fps: video.fps,
   width: video.width,
   height: video.height,
-  posterFrame: 36,
+  posterFrame: 69,
   create() {
     const composition = createScene(
       "Field notes / cross-renderer benchmark",

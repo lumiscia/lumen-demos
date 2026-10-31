@@ -1,6 +1,6 @@
 # Cross-renderer benchmark
 
-The same deterministic **60-second, 1920×1080, 30 fps / 1800-frame** workload runs through real Lumen, Remotion, and HyperFrames adapters. Four three-second editorial shots repeat five times: panels unfold, cards eject from an opening with staggered cubic/back easing, and typography appears within its own scene. There are 91 authored layers (22 per shot plus three shared layers). Identical local Geist, Geist Mono, and Instrument Serif fonts; paper/ink/orange/blue; no blur, audio, decoding, or network assets.
+The same deterministic **60-second, 1920×1080, 30 fps / 1800-frame** workload runs through real Lumen, Remotion, and HyperFrames adapters. A seamless twelve-second cycle of four three-second shots plays five times. Each shot's colour field peels in as a staircase from the right and knocks the previous shot's cards off. Three cards eject from a shared slot with back-eased overshoot and ride the field. Each card then releases a punched chip that arcs into a tally row, and that row advances one group per shot across the loop. There are 150 authored layers (rectangles, rounded rectangles, ellipses and text; 36 per shot plus six shared). Identical local Geist, Geist Mono, and Instrument Serif fonts; paper/ink/orange/blue/lime; no blur, audio, decoding, or network assets.
 
 ## Usage
 
@@ -37,8 +37,8 @@ Native stills, without benchmark timing:
 
 ```sh
 pnpm composition benchmark
-pnpm render benchmark --frame 36
-pnpm render benchmark --frame 114
+pnpm render benchmark --frame 69
+pnpm render benchmark --frame 81
 ```
 
 All artifacts stay in `output/benchmark/`. `prepared/` contains generated adapters; each `runs/<timestamp>-<id>/` contains MP4s, logs, controlled cache directories, Remotion encoder arguments, and `results.json`. No persistent preview server is needed.
@@ -60,7 +60,7 @@ Reports record hardware/OS/CPU/GPU diagnostics (including unavailable commands),
 
 Prepared bundles/downloaded browsers remain available in both phases. Tools may ignore those directories or delete temporary data/profiles on exit. This protocol makes **no claim** about cold OS/GPU caches, persistent shader/tool caches, or retained in-process warmth. Every renderer process and GPU context is new.
 
-The common numeric AST evaluates the same geometry/eased trajectories in both browser adapters and compiles to native Lumen expressions, including fractional time samples. HyperFrames uses a paused registered GSAP timeline; its tweened property setter applies transforms during suppressed-callback seeks. Generated HTML belongs only to the browser adapter; Lumen uses an actual native graph.
+The common numeric AST evaluates the same geometry/eased trajectories in both browser adapters and compiles to native Lumen expressions, including fractional time samples. Grouped cards are composed in the AST (every child carries its parent's pivot, rotation and scale), so each adapter draws flat, top-left-pivoted layers. HyperFrames uses a paused registered GSAP timeline; its tweened property setter applies transforms during suppressed-callback seeks. Generated HTML belongs only to the browser adapter; Lumen uses an actual native graph.
 
 Text rasterization/antialiasing can differ. GPU inventory does not prove the renderer's selected adapter; inspect logs. Structural validation does not prove visual equality: inspect representative frames before publishing results. A repeating moderate-layer workload cannot establish universal performance.
 

@@ -1,11 +1,17 @@
-import { at } from "./camera.js";
-import { colors } from "./constants.js";
-import { scenes } from "./scenes.js";
+import { cards } from "./cards.js";
+import { colors, layout } from "./constants.js";
+import { field, slot } from "./field.js";
+import { headline } from "./headline.js";
+import { at } from "./motion.js";
+import { shots } from "./shots.js";
 import type { Layer } from "./types.js";
 export { video, fontAssets, colors } from "./constants.js";
 export { evaluate, expression } from "./scalar.js";
 export type { Layer, Transform } from "./types.js";
 
+const staged = shots.map((shot, index) => cards(shot, index));
+
+/** Ordered by depth: fields, slot, cards, travelling chips, type, then the fixed masthead. */
 export const layers: readonly Layer[] = [
   {
     id: "background",
@@ -15,7 +21,19 @@ export const layers: readonly Layer[] = [
     color: colors.paper,
     ...at(0, 0),
   },
-  ...scenes(),
+  ...shots.flatMap(field),
+  ...slot(),
+  {
+    id: "rail",
+    kind: "rectangle",
+    width: 950,
+    height: 2,
+    color: colors.ink,
+    ...at(layout.rowX, layout.railY),
+  },
+  ...staged.flatMap((stage) => stage.cards),
+  ...staged.flatMap((stage) => stage.chips),
+  ...shots.flatMap(headline),
   {
     id: "masthead",
     kind: "text",
@@ -34,6 +52,6 @@ export const layers: readonly Layer[] = [
     size: 24,
     weight: 400,
     color: colors.ink,
-    ...at(1570, 44),
+    ...at(820, 44),
   },
 ];

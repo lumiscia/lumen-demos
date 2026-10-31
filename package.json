@@ -13,6 +13,7 @@
     "list": "tsx scripts/render/list.ts",
     "composition": "tsx scripts/render/export.ts",
     "render": "tsx scripts/render/cli.ts",
+    "render:server": "tsx scripts/server/cli.ts",
     "render:sdk": "tsx scripts/render/sdk.ts",
     "capture": "tsx scripts/capture/cli.ts",
     "bench:lumen": "tsx scripts/benchmark/lumen.ts",

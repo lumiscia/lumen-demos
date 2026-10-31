@@ -4,6 +4,10 @@ import { text } from "../../../shared/graph/scene.js";
 import { flight, visible, type FlightPose } from "./flight.js";
 
 type TextParams = NonNullable<NodeInput<"text">["params"]>;
+export type GlyphMotion = Pick<
+  TextParams,
+  "glyph_offset" | "glyph_scale" | "glyph_rotation" | "glyph_opacity"
+>;
 
 export interface FlyingWord {
   readonly content: string;
@@ -13,11 +17,13 @@ export interface FlyingWord {
   readonly weight?: number;
   readonly tracking?: number;
   readonly color?: TextParams["color"];
-  readonly offset?: number;
+  /** Pivot for the pose scale and rotation, relative to the text origin. */
+  readonly anchor?: readonly [number, number];
+  readonly glyphs?: GlyphMotion;
 }
 
 export function word(composition: Composition, options: FlyingWord) {
-  const { poses, offset = 0 } = options;
+  const { poses } = options;
   const first = poses[0];
   const last = poses[poses.length - 1];
   if (!first || !last) throw new Error("A flying word needs a trajectory.");
@@ -29,8 +35,18 @@ export function word(composition: Composition, options: FlyingWord) {
     letter_spacing: options.tracking ?? -3,
     color: options.color ?? palette.ink,
     render_mode: "msdf",
-    ...flight(poses, offset),
-    opacity: visible(first[0] + offset, last[0] + offset),
+    anchor: options.anchor ?? [0, 0],
+    ...flight(poses),
+    ...options.glyphs,
+    opacity: visible(first[0], last[0]),
     motion_blur: 180,
   });
+}
+
+/** Anchor that turns pose rotation and scale into an orbit around `pivot`. */
+export function orbit(
+  rest: readonly [number, number],
+  pivot: readonly [number, number],
+): [number, number] {
+  return [pivot[0] - rest[0], pivot[1] - rest[1]];
 }

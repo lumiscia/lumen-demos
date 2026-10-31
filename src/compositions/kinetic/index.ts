@@ -6,7 +6,7 @@ export default {
   id: "kinetic",
   title: "Round we go",
   description:
-    "A word becomes a wave. Ejected panels, unfolding color and typography in three movements.",
+    "One full stop splashes into a line, rides a wave, swallows a sentence and goes round.",
   durationSeconds: timing.durationSeconds,
   fps: timing.fps,
   width: 1920,

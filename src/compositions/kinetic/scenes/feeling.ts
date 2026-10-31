@@ -1,53 +1,61 @@
 import type { Composition } from "@lumiscia/lumen-shared";
 import { fonts, palette } from "../../../shared/design/palette.js";
-import { reveal } from "../type/reveal.js";
-import { word } from "../type/word.js";
+import { expression, spring, tween } from "../../../shared/motion/tween.js";
+import { beats } from "../timing.js";
+import type { FlightPose } from "../type/flight.js";
+import { orbit, word, type GlyphMotion } from "../type/word.js";
+
+export const feelingStop = [1430, 794] as const;
+
+/** Glyphs spring up out of the blue columns, then strain toward the full stop before it pulls them in. */
+function lift(start: number): GlyphMotion {
+  const settle = spring(`${start} + glyph * 2`, 240, 15);
+  const strain = tween(0, 60, beats.gather - 18, 18, "in_quad");
+  return {
+    glyph_offset: expression(`vec2(${strain} * glyph / glyph_count, (1 - ${settle}) * 380)`),
+    glyph_rotation: expression(`(1 - ${settle}) * -28`),
+    glyph_opacity: expression(`clamp((frame - ${start} - glyph * 2) / 3, 0, 1)`),
+  };
+}
+
+/** Slides in, then is swallowed by the full stop. */
+function gathered(x: number, y: number, start: number): FlightPose[] {
+  return [
+    [start, x + 140, y, 1, 0],
+    [start + 18, x, y, 1, 0],
+    [beats.gather, x, y, 1, 0],
+    [beats.gather + 6, x, y, 1.05, 0],
+    [beats.gather + 20, x, y, 0.02, 0],
+  ];
+}
 
 export function feeling(composition: Composition) {
   const words = [
-    word(composition, {
-      content: "Follow",
-      size: 426,
-      tracking: -6,
-      color: palette.paper,
-      poses: [
-        [132, 160, 290, 0.97, 2],
-        [150, 140, 80, 1, 0],
-        [182, 110, 60, 1.03, -1],
-        [210, 80, 40, 1.06, -2],
-        [246, 50, 10, 1.08, -3],
-      ],
-    }),
-    word(composition, {
+    { content: "Follow", size: 420, rest: [150, 92], start: beats.follow, color: palette.paper },
+    {
       content: "the",
-      size: 138,
+      size: 130,
+      rest: [168, 640],
+      start: beats.follow + 8,
+      color: palette.lime,
       family: fonts.sans,
       weight: 500,
-      tracking: -5,
+    },
+    {
+      content: "feeling",
+      size: 420,
+      rest: [480, 420],
+      start: beats.follow + 10,
       color: palette.paper,
-      poses: [
-        [143, 170, 1020, 0.97, 1],
-        [164, 150, 620, 1, 0],
-        [192, 140, 600, 1.03, 0],
-        [246, 120, 570, 1.06, -1],
-      ],
-    }),
+    },
+  ] as const;
+  return words.map(({ rest, start, ...type }) =>
     word(composition, {
-      content: "feeling.",
-      size: 424,
+      ...type,
       tracking: -5,
-      color: palette.paper,
-      poses: [
-        [146, 1950, 560, 0.96, 4],
-        [166, 570, 430, 1, 0],
-        [194, 520, 410, 1.03, -1],
-        [246, 460, 380, 1.06, -2],
-      ],
+      poses: gathered(rest[0], rest[1], start),
+      anchor: orbit(rest, feelingStop),
+      glyphs: lift(start),
     }),
-  ];
-  return reveal(composition, words, {
-    width: "=tween(0, 1920, 132, 22, 'out_expo')",
-    height: 1080,
-    position: "=vec2(960 - tween(0, 960, 132, 22, 'out_expo'), 0)",
-  });
+  );
 }

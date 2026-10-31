@@ -42,6 +42,10 @@ export async function machineMetadata(manifest: PreparedManifest) {
   );
   return {
     recordedAt: new Date().toISOString(),
+    demos: {
+      sourceRevision: await optional("git", ["-C", root, "rev-parse", "HEAD"]),
+      sourceChanges: await optional("git", ["-C", root, "status", "--porcelain"]),
+    },
     os: {
       platform: platform(),
       release: release(),
