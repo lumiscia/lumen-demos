@@ -1,0 +1,16 @@
+{
+  "name": "@lumen-demos/bench-workload",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "main": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./adapter": "./src/adapter.ts",
+    "./css": "./src/css.ts",
+    "./process": "./src/process.ts"
+  },
+  "scripts": {
+    "check": "tsc --noEmit"
+  }
+}

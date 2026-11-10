@@ -1,5 +1,6 @@
 packages:
   - "*"
+  - "bench/*"
 
 catalog:
   "@lumiscia/lumen-bindings": 0.5.1

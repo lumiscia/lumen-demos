@@ -1,0 +1,16 @@
+{
+  "name": "@lumen-demos/bench",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "tsc --noEmit",
+    "bench": "tsx src/cli.ts"
+  },
+  "dependencies": {
+    "@lumen-demos/bench-hyperframes": "workspace:*",
+    "@lumen-demos/bench-lumen": "workspace:*",
+    "@lumen-demos/bench-remotion": "workspace:*",
+    "@lumen-demos/bench-workload": "workspace:*"
+  }
+}

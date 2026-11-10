@@ -6,16 +6,12 @@
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "build": "tsc --noEmit && vite build",
-    "check": "tsc --noEmit && tsc --noEmit -p benchmarks && pnpm -r check",
+    "check": "tsc --noEmit && pnpm -r check",
     "format": "oxfmt --write .",
     "format:check": "oxfmt --check .",
     "lint": "oxlint .",
     "capture": "tsx scripts/capture/cli.ts",
-    "bench:lumen": "tsx scripts/benchmark/lumen.ts",
-    "bench:remotion": "tsx scripts/benchmark/remotion.ts",
-    "bench:hyperframes": "tsx scripts/benchmark/hyperframes.ts",
-    "bench": "tsx scripts/benchmark/all.ts",
-    "bench:prepare": "tsx scripts/benchmark/prepare.ts"
+    "bench": "tsx bench/src/cli.ts"
   },
   "dependencies": {
     "@lumen-demos/fonts": "workspace:*",
@@ -28,19 +24,13 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@remotion/bundler": "4.0.539",
-    "@remotion/renderer": "4.0.539",
     "@types/node": "catalog:",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.1.2",
-    "esbuild": "0.28.2",
-    "gsap": "3.15.0",
-    "hyperframes": "0.8.225",
     "oxfmt": "^0.74.0",
     "oxlint": "^1.89.0",
     "playwright": "^1.64.1",
-    "remotion": "4.0.539",
     "tsx": "catalog:",
     "typescript": "catalog:",
     "vite": "^8.3.5",

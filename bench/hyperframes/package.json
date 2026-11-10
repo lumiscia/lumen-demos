@@ -1,0 +1,24 @@
+{
+  "name": "@lumen-demos/bench-hyperframes",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./adapter": "./src/adapter.ts"
+  },
+  "scripts": {
+    "check": "tsc --noEmit",
+    "build": "tsx src/build.ts output/project",
+    "preview": "pnpm build && hyperframes preview output/project",
+    "render": "pnpm build && hyperframes render output/project --output output/render.mp4 --quality standard --crf 18"
+  },
+  "dependencies": {
+    "@lumen-demos/bench-workload": "workspace:*",
+    "@lumen-demos/fonts": "workspace:*",
+    "gsap": "3.15.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "hyperframes": "0.8.225"
+  }
+}

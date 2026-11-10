@@ -15,7 +15,6 @@ pnpm --filter ./prelaunch render  # or: cd prelaunch && pnpm render
 - Every other top-level directory with a `package.json` is a composition. Its `src/index.ts` default-exports a `Demo`, and its helpers live in its own `src/`:
   - `prelaunch/` cuts five short films together, each a nested composition under `src/<film>/`.
   - `a-video-is-a-file/` is a 60 fps film cut to music. Its track isn't in the repository; put it at `a-video-is-a-file/output/track.wav` to render with sound.
-  - `benchmark/` is the Lumen side of the cross-renderer benchmark.
 
 ## Composition commands
 
@@ -46,12 +45,15 @@ Capture reuses a running gallery or starts and stops its own. Compare native PNG
 
 ## Benchmark
 
+`bench/` times the same 60-second workload in Lumen, Remotion and HyperFrames, with a project per tool under `bench/lumen`, `bench/remotion` and `bench/hyperframes`:
+
 ```sh
-pnpm bench:prepare
-pnpm bench --runs 3
+pnpm bench prepare
+pnpm bench stills       # check the three renders line up
+pnpm bench run --runs 3
 ```
 
-See [benchmark usage and methodology](benchmarks/README.md).
+See [benchmark usage and methodology](bench/README.md).
 
 ## Source checks
 

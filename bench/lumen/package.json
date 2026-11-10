@@ -1,0 +1,24 @@
+{
+  "name": "@lumen-demos/bench-lumen",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "main": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./adapter": "./src/adapter.ts"
+  },
+  "scripts": {
+    "check": "tsc --noEmit",
+    "export": "lumen-demo export",
+    "render": "lumen-demo render --encoder libx264"
+  },
+  "dependencies": {
+    "@lumen-demos/bench-workload": "workspace:*",
+    "@lumen-demos/fonts": "workspace:*",
+    "@lumiscia/lumen-shared": "catalog:"
+  },
+  "devDependencies": {
+    "@lumen-demos/tooling": "workspace:*"
+  }
+}

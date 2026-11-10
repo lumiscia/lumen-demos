@@ -1,0 +1,25 @@
+{
+  "name": "@lumen-demos/bench-remotion",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./adapter": "./src/adapter.ts"
+  },
+  "scripts": {
+    "check": "tsc --noEmit",
+    "studio": "remotion studio src/index.ts",
+    "render": "remotion render src/index.ts benchmark output/render.mp4 --codec h264 --crf 18 --x264-preset medium"
+  },
+  "dependencies": {
+    "@lumen-demos/bench-workload": "workspace:*",
+    "@lumen-demos/fonts": "workspace:*",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "4.0.539"
+  },
+  "devDependencies": {
+    "@remotion/cli": "4.0.539",
+    "@types/react": "^19.3.0"
+  }
+}
