@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import type { DemoDefinition } from "../../shared/demo.js";
+import type { Demo, Timeline } from "@lumen-demos/tooling";
+import type { LumenComposition } from "@lumiscia/lumen-shared";
 import { usePreview } from "../preview/use-preview.js";
 import { Transport } from "./Transport.js";
 
@@ -15,11 +16,17 @@ declare global {
   }
 }
 
-export function Viewer({ demo }: { readonly demo: DemoDefinition }) {
+interface ViewerProps {
+  readonly demo: Demo;
+  readonly composition: LumenComposition;
+  readonly time: Timeline;
+}
+
+export function Viewer({ demo, composition, time }: ViewerProps) {
   const [playing, setPlaying] = useState(false);
   const [artifact, setArtifact] = useState(false);
   const video = useRef<HTMLVideoElement>(null);
-  const preview = usePreview(demo, playing && !artifact);
+  const preview = usePreview(demo, composition, time, playing && !artifact);
 
   useEffect(() => {
     const abort = new AbortController();
@@ -35,7 +42,7 @@ export function Viewer({ demo }: { readonly demo: DemoDefinition }) {
 
   const seek = async (frame: number) => {
     setPlaying(false);
-    if (video.current) video.current.currentTime = frame / demo.fps;
+    if (video.current) video.current.currentTime = frame / time.fps;
     await preview.seek(frame);
   };
 
@@ -65,7 +72,7 @@ export function Viewer({ demo }: { readonly demo: DemoDefinition }) {
     let stopped = false;
     const next = (_now: number, metadata: VideoFrameCallbackMetadata) => {
       void preview
-        .seek(Math.round(metadata.mediaTime * demo.fps))
+        .seek(Math.round(metadata.mediaTime * time.fps))
         .catch(() => setPlaying(false))
         .finally(() => {
           if (!stopped) handle = element.requestVideoFrameCallback(next);
@@ -76,7 +83,7 @@ export function Viewer({ demo }: { readonly demo: DemoDefinition }) {
       stopped = true;
       element.cancelVideoFrameCallback(handle);
     };
-  }, [artifact, playing, demo, preview.seek]);
+  }, [artifact, playing, time, preview.seek]);
 
   return (
     <section className="viewer">
@@ -86,8 +93,8 @@ export function Viewer({ demo }: { readonly demo: DemoDefinition }) {
           <div className="surface">
             <canvas
               ref={preview.canvas}
-              width={demo.width}
-              height={demo.height}
+              width={time.width}
+              height={time.height}
               data-canvas="lumen"
             />
             {!preview.ready && !preview.error ? (
@@ -113,8 +120,8 @@ export function Viewer({ demo }: { readonly demo: DemoDefinition }) {
       </div>
       <Transport
         frame={preview.frame}
-        total={demo.durationSeconds * demo.fps}
-        fps={demo.fps}
+        total={time.frames}
+        fps={time.fps}
         playing={playing}
         disabled={!preview.ready}
         onToggle={() => setPlaying(!playing)}

@@ -36,12 +36,12 @@ pnpm exec tsx scripts/benchmark/all.ts --runs 3
 Native stills, without benchmark timing:
 
 ```sh
-pnpm composition benchmark
-pnpm render benchmark --frame 69
-pnpm render benchmark --frame 81
+pnpm --filter ./benchmark export
+pnpm --filter ./benchmark render --frame 69
+pnpm --filter ./benchmark render --frame 81
 ```
 
-All artifacts stay in `output/benchmark/`. `prepared/` contains generated adapters; each `runs/<timestamp>-<id>/` contains MP4s, logs, controlled cache directories, Remotion encoder arguments, and `results.json`. No persistent preview server is needed.
+Benchmark artifacts stay in `output/benchmark/`; stills go to `benchmark/output/`. `prepared/` contains generated adapters; each `runs/<timestamp>-<id>/` contains MP4s, logs, controlled cache directories, Remotion encoder arguments, and `results.json`. No persistent preview server is needed.
 
 ## Methodology
 

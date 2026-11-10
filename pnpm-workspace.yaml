@@ -1,0 +1,12 @@
+packages:
+  - "*"
+
+catalog:
+  "@lumiscia/lumen-bindings": 0.5.1
+  "@lumiscia/lumen-preview": 0.5.1
+  "@lumiscia/lumen-sdk": 0.5.1
+  "@lumiscia/lumen-shared": 0.5.1
+  "@lumiscia/lumen-types": 0.5.1
+  "@types/node": ^22.20.5
+  tsx: ^4.20.6
+  typescript: ^6.0.3

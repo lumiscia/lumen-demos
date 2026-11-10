@@ -2,7 +2,7 @@ import { RenderInternals } from "@remotion/renderer";
 import { arch, cpus, platform, release, totalmem } from "node:os";
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
-import { nativeEnvironment, lumenSource } from "../../shared/paths.js";
+import { lumenSource, nativeEnvironment } from "@lumen-demos/tooling/native";
 import { capture } from "./process.js";
 import { root } from "./paths.js";
 import { ffprobeBinary } from "./probe.js";

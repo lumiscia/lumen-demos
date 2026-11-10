@@ -2,13 +2,18 @@ import { mkdir } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { chromium } from "playwright";
 import { createServer } from "vite";
-import { argument, demoArgument } from "../shared/arguments.js";
-import { outputRoot, projectRoot } from "../shared/paths.js";
+import { parseArgs } from "node:util";
 
-const id = demoArgument();
-const frame = Number(argument("frame") ?? 60);
+const { positionals, values } = parseArgs({
+  allowPositionals: true,
+  options: { frame: { type: "string" }, output: { type: "string" }, page: { type: "boolean" } },
+});
+const [id] = positionals;
+if (!id) throw new Error("Usage: pnpm capture <demo> [--frame <n>] [--output <path>] [--page]");
+const projectRoot = resolve(import.meta.dirname, "../..");
+const frame = Number(values.frame ?? 60);
 if (!Number.isInteger(frame) || frame < 0) throw new Error("Frame must be a nonnegative integer.");
-const output = resolve(argument("output") ?? resolve(outputRoot, id, `wasm-${frame}.png`));
+const output = resolve(values.output ?? resolve(projectRoot, id, "output", `wasm-${frame}.png`));
 await mkdir(dirname(output), { recursive: true });
 let server: Awaited<ReturnType<typeof createServer>> | undefined;
 let browser: Awaited<ReturnType<typeof chromium.launch>> | undefined;
@@ -43,7 +48,7 @@ try {
   await page.evaluate(async (requested) => {
     await window.__lumenDemo?.seek(requested);
   }, frame);
-  if (process.argv.includes("--page")) await page.screenshot({ path: output, fullPage: true });
+  if (values.page) await page.screenshot({ path: output, fullPage: true });
   else {
     await page.setViewportSize({ width: 1920, height: 1080 });
     await page

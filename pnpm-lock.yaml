@@ -4,28 +4,55 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+catalogs:
+  default:
+    '@lumiscia/lumen-bindings':
+      specifier: 0.5.1
+      version: 0.5.1
+    '@lumiscia/lumen-preview':
+      specifier: 0.5.1
+      version: 0.5.1
+    '@lumiscia/lumen-sdk':
+      specifier: 0.5.1
+      version: 0.5.1
+    '@lumiscia/lumen-shared':
+      specifier: 0.5.1
+      version: 0.5.1
+    '@lumiscia/lumen-types':
+      specifier: 0.5.1
+      version: 0.5.1
+    '@types/node':
+      specifier: ^22.20.5
+      version: 22.20.5
+    tsx:
+      specifier: ^4.20.6
+      version: 4.23.15
+    typescript:
+      specifier: ^6.0.3
+      version: 6.0.3
+
 importers:
 
   .:
     dependencies:
+      '@lumen-demos/fonts':
+        specifier: workspace:*
+        version: link:fonts
+      '@lumen-demos/tooling':
+        specifier: workspace:*
+        version: link:tooling
       '@lumiscia/lumen-bindings':
-        specifier: 0.3.1
-        version: 0.3.1
+        specifier: 'catalog:'
+        version: 0.5.1
       '@lumiscia/lumen-preview':
-        specifier: 0.3.1
-        version: 0.3.1
-      '@lumiscia/lumen-sdk':
-        specifier: 0.3.1
-        version: 0.3.1
+        specifier: 'catalog:'
+        version: 0.5.1
       '@lumiscia/lumen-shared':
-        specifier: 0.3.1
-        version: 0.3.1
+        specifier: 'catalog:'
+        version: 0.5.1
       '@lumiscia/lumen-types':
-        specifier: 0.3.1
-        version: 0.3.1
-      fontkit:
-        specifier: ^2.0.4
-        version: 2.0.4
+        specifier: 'catalog:'
+        version: 0.5.1
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -39,11 +66,8 @@ importers:
       '@remotion/renderer':
         specifier: 4.0.539
         version: 4.0.539(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@types/fontkit':
-        specifier: ^2.0.9
-        version: 2.0.9
       '@types/node':
-        specifier: ^22.20.5
+        specifier: 'catalog:'
         version: 22.20.5
       '@types/react':
         specifier: ^19.3.0
@@ -76,10 +100,10 @@ importers:
         specifier: 4.0.539
         version: 4.0.539(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       tsx:
-        specifier: ^4.20.6
+        specifier: 'catalog:'
         version: 4.23.15
       typescript:
-        specifier: ^6.0.3
+        specifier: 'catalog:'
         version: 6.0.3
       vite:
         specifier: ^8.3.5
@@ -87,6 +111,117 @@ importers:
       vite-plugin-wasm:
         specifier: ^3.6.0
         version: 3.6.0(vite@8.3.5(@types/node@22.20.5)(esbuild@0.28.2)(terser@5.51.2)(tsx@4.23.15))
+
+  a-video-is-a-file:
+    dependencies:
+      '@lumen-demos/fonts':
+        specifier: workspace:*
+        version: link:../fonts
+      '@lumiscia/lumen-shared':
+        specifier: 'catalog:'
+        version: 0.5.1
+      fontkit:
+        specifier: ^2.0.4
+        version: 2.0.4
+    devDependencies:
+      '@lumen-demos/tooling':
+        specifier: workspace:*
+        version: link:../tooling
+      '@types/fontkit':
+        specifier: ^2.0.9
+        version: 2.0.9
+
+  benchmark:
+    dependencies:
+      '@lumen-demos/fonts':
+        specifier: workspace:*
+        version: link:../fonts
+      '@lumiscia/lumen-shared':
+        specifier: 'catalog:'
+        version: 0.5.1
+    devDependencies:
+      '@lumen-demos/tooling':
+        specifier: workspace:*
+        version: link:../tooling
+
+  direction:
+    dependencies:
+      '@lumen-demos/fonts':
+        specifier: workspace:*
+        version: link:../fonts
+      '@lumiscia/lumen-shared':
+        specifier: 'catalog:'
+        version: 0.5.1
+    devDependencies:
+      '@lumen-demos/tooling':
+        specifier: workspace:*
+        version: link:../tooling
+
+  fonts: {}
+
+  inside-graph:
+    dependencies:
+      '@lumen-demos/fonts':
+        specifier: workspace:*
+        version: link:../fonts
+      '@lumiscia/lumen-shared':
+        specifier: 'catalog:'
+        version: 0.5.1
+    devDependencies:
+      '@lumen-demos/tooling':
+        specifier: workspace:*
+        version: link:../tooling
+
+  kinetic:
+    dependencies:
+      '@lumen-demos/fonts':
+        specifier: workspace:*
+        version: link:../fonts
+      '@lumiscia/lumen-shared':
+        specifier: 'catalog:'
+        version: 0.5.1
+    devDependencies:
+      '@lumen-demos/tooling':
+        specifier: workspace:*
+        version: link:../tooling
+
+  shader-cache:
+    dependencies:
+      '@lumen-demos/fonts':
+        specifier: workspace:*
+        version: link:../fonts
+      '@lumiscia/lumen-shared':
+        specifier: 'catalog:'
+        version: 0.5.1
+    devDependencies:
+      '@lumen-demos/tooling':
+        specifier: workspace:*
+        version: link:../tooling
+
+  texture-bounds:
+    dependencies:
+      '@lumen-demos/fonts':
+        specifier: workspace:*
+        version: link:../fonts
+      '@lumiscia/lumen-shared':
+        specifier: 'catalog:'
+        version: 0.5.1
+    devDependencies:
+      '@lumen-demos/tooling':
+        specifier: workspace:*
+        version: link:../tooling
+
+  tooling:
+    dependencies:
+      '@lumiscia/lumen-sdk':
+        specifier: 'catalog:'
+        version: 0.5.1
+      '@lumiscia/lumen-shared':
+        specifier: 'catalog:'
+        version: 0.5.1
+      tsx:
+        specifier: 'catalog:'
+        version: 4.23.15
 
 packages:
 
@@ -612,21 +747,21 @@ packages:
   '@jridgewell/trace-mapping@0.3.31':
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
 
-  '@lumiscia/lumen-bindings@0.3.1':
-    resolution: {integrity: sha512-zrQl+JoiFdqhy6bB0Z32XPg8ql8SKlUFCPzah/LrLkWTJ/7oaQMl3h+kfoEwapoovYrmdw8wKTvVTWfnzrD9yA==}
+  '@lumiscia/lumen-bindings@0.5.1':
+    resolution: {integrity: sha512-Le13BhLyqqBkFb1zXgwjwA3q857tH2Skqm3vYWad7bjSItYhranAI5q5bQOdzkXcSFyBgt2ahKCfEzz2eQFEcQ==}
 
-  '@lumiscia/lumen-preview@0.3.1':
-    resolution: {integrity: sha512-bl4PM47dlO3+zpCoq//jX8aqGGTJtDDTzuc1+cEc3QPbpUYkbe6S3yGbf5iGtX+KzrZRGXlsnfQ/WZEpXPsMgw==}
+  '@lumiscia/lumen-preview@0.5.1':
+    resolution: {integrity: sha512-Byv+TpbQuwEOimCpxfeaRuqQMsKu5JCWB7BJ7lRJwAo7kLhlDeGTuJCRVUAN9K/Ph6XygDRbNxPhyaR6oA8YdQ==}
 
-  '@lumiscia/lumen-sdk@0.3.1':
-    resolution: {integrity: sha512-ZBI9G2Lz6ennjpX5HJc8gcyKRZ0aQK1WdmT33pREbrVDwbLJRgid7vQlifz6mck5Cpi+cIpcZvrmCmNNlB3L2A==}
-    engines: {node: '>=20'}
+  '@lumiscia/lumen-sdk@0.5.1':
+    resolution: {integrity: sha512-MbVlj3avXJ1YXLhU/HfndC2Dwybu73hbBacVcuNTWKVzhREOYbOdOWeZZUANAmdzofnlRGiRqnompO32fMSRzQ==}
+    engines: {node: '>=22'}
 
-  '@lumiscia/lumen-shared@0.3.1':
-    resolution: {integrity: sha512-33hVpSkODPekFgtNaPYvH99gwQdiVNlrpISYcd0aomEADfW2lPIOiL+fmh4msHNRLmedtS9w6Ax5hEbHbhHFww==}
+  '@lumiscia/lumen-shared@0.5.1':
+    resolution: {integrity: sha512-hZRDvNmhA1YHc/Jf0AKs1a1T649Mq3ZVlwvwSTcvR+SYTUfA/L7ApKu6rtSCYrUKy5MOD4J8dQmrcQPT7a8qFg==}
 
-  '@lumiscia/lumen-types@0.3.1':
-    resolution: {integrity: sha512-0TngZ9ptXuVHHJw/jwoevvXQF7p+EFEiNKqmxQtOkncpFcWxUFqQU4SZv4gaQeV2YSuobvbm5fJsxfNKO5x2JQ==}
+  '@lumiscia/lumen-types@0.5.1':
+    resolution: {integrity: sha512-RwlTp1FsqO7xZ1iyFw4cU7DXjf39hlEl0AP9LGi7C6CEcgk9K9tZI0rlTlyJKIVNnWjN+pHP/kflafU2+Y90NA==}
 
   '@mediabunny/aac-encoder@1.62.0':
     resolution: {integrity: sha512-BtGaX3GVGgfQzbqeuqeKAOvHF2lhV70FO3T2orAr4Lr6YklRBOaggfRsKEp93cd6Y7DQab9GFYAuURa1DksCYw==}
@@ -2610,28 +2745,25 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.2
       '@jridgewell/sourcemap-codec': 1.6.0
 
-  '@lumiscia/lumen-bindings@0.3.1':
+  '@lumiscia/lumen-bindings@0.5.1':
     dependencies:
-      '@lumiscia/lumen-preview': 0.3.1
+      '@lumiscia/lumen-preview': 0.5.1
 
-  '@lumiscia/lumen-preview@0.3.1':
+  '@lumiscia/lumen-preview@0.5.1':
     dependencies:
+      '@lumiscia/lumen-types': 0.5.1
       mediabunny: 1.65.0
 
-  '@lumiscia/lumen-sdk@0.3.1':
+  '@lumiscia/lumen-sdk@0.5.1':
     dependencies:
-      '@lumiscia/lumen-shared': 0.3.1
-      '@lumiscia/lumen-types': 0.3.1
-      ws: 8.22.1
-    transitivePeerDependencies:
-      - bufferutil
-      - utf-8-validate
+      '@lumiscia/lumen-shared': 0.5.1
+      '@lumiscia/lumen-types': 0.5.1
 
-  '@lumiscia/lumen-shared@0.3.1':
+  '@lumiscia/lumen-shared@0.5.1':
     dependencies:
-      '@lumiscia/lumen-types': 0.3.1
+      '@lumiscia/lumen-types': 0.5.1
 
-  '@lumiscia/lumen-types@0.3.1': {}
+  '@lumiscia/lumen-types@0.5.1': {}
 
   '@mediabunny/aac-encoder@1.62.0(mediabunny@1.62.0)':
     dependencies:
@@ -2814,7 +2946,7 @@ snapshots:
       react-refresh: 0.18.0
       remotion: 4.0.539(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       style-loader: 4.0.0(webpack@5.105.0(esbuild@0.28.1)(postcss@8.5.32))
-      webpack: 5.105.0(esbuild@0.28.1)(postcss@8.5.32)
+      webpack: 5.105.0(esbuild@0.28.2)(postcss@8.5.32)
     transitivePeerDependencies:
       - '@minify-html/node'
       - '@remotion/video-matting'
@@ -3354,7 +3486,7 @@ snapshots:
       semver: 7.8.5
     optionalDependencies:
       '@rspack/core': 1.7.11(@swc/helpers@0.5.23)
-      webpack: 5.105.0(esbuild@0.28.1)(postcss@8.5.32)
+      webpack: 5.105.0(esbuild@0.28.2)(postcss@8.5.32)
 
   css-tree@3.2.1:
     dependencies:
@@ -3879,14 +4011,14 @@ snapshots:
 
   scheduler@0.28.0: {}
 
-  schema-utils@4.8.2(webpack@5.105.0(esbuild@0.28.2)(postcss@8.5.32)):
+  schema-utils@4.8.2(webpack@5.105.0(esbuild@0.28.1)(postcss@8.5.32)):
     dependencies:
       '@types/json-schema': 7.0.15
       ajv: 8.20.0
       ajv-formats: 3.0.1(ajv@8.20.0)
       ajv-keywords: 5.1.0(ajv@8.20.0)
     optionalDependencies:
-      webpack: 5.105.0(esbuild@0.28.1)(postcss@8.5.32)
+      webpack: 5.105.0(esbuild@0.28.2)(postcss@8.5.32)
 
   semver@7.5.3:
     dependencies:
@@ -3968,7 +4100,7 @@ snapshots:
 
   style-loader@4.0.0(webpack@5.105.0(esbuild@0.28.1)(postcss@8.5.32)):
     dependencies:
-      webpack: 5.105.0(esbuild@0.28.1)(postcss@8.5.32)
+      webpack: 5.105.0(esbuild@0.28.2)(postcss@8.5.32)
 
   supports-color@8.1.1:
     dependencies:
@@ -3976,13 +4108,13 @@ snapshots:
 
   tapable@2.3.3: {}
 
-  terser-webpack-plugin@5.6.1(esbuild@0.28.1)(postcss@8.5.32)(webpack@5.105.0(esbuild@0.28.2)(postcss@8.5.32)):
+  terser-webpack-plugin@5.6.1(esbuild@0.28.1)(postcss@8.5.32)(webpack@5.105.0(esbuild@0.28.1)(postcss@8.5.32)):
     dependencies:
       '@jridgewell/trace-mapping': 0.3.31
       jest-worker: 27.5.1
-      schema-utils: 4.8.2(webpack@5.105.0(esbuild@0.28.2)(postcss@8.5.32))
+      schema-utils: 4.8.2(webpack@5.105.0(esbuild@0.28.1)(postcss@8.5.32))
       terser: 5.51.2
-      webpack: 5.105.0(esbuild@0.28.1)(postcss@8.5.32)
+      webpack: 5.105.0(esbuild@0.28.2)(postcss@8.5.32)
     optionalDependencies:
       esbuild: 0.28.1
       postcss: 8.5.32
@@ -4067,7 +4199,7 @@ snapshots:
 
   webpack-sources@3.7.0: {}
 
-  webpack@5.105.0(esbuild@0.28.1)(postcss@8.5.32):
+  webpack@5.105.0(esbuild@0.28.2)(postcss@8.5.32):
     dependencies:
       '@types/eslint-scope': 3.7.7
       '@types/estree': 1.0.10
@@ -4089,9 +4221,9 @@ snapshots:
       loader-runner: 4.3.2
       mime-types: 2.1.35
       neo-async: 2.6.2
-      schema-utils: 4.8.2(webpack@5.105.0(esbuild@0.28.2)(postcss@8.5.32))
+      schema-utils: 4.8.2(webpack@5.105.0(esbuild@0.28.1)(postcss@8.5.32))
       tapable: 2.3.3
-      terser-webpack-plugin: 5.6.1(esbuild@0.28.1)(postcss@8.5.32)(webpack@5.105.0(esbuild@0.28.2)(postcss@8.5.32))
+      terser-webpack-plugin: 5.6.1(esbuild@0.28.1)(postcss@8.5.32)(webpack@5.105.0(esbuild@0.28.1)(postcss@8.5.32))
       watchpack: 2.6.3
       webpack-sources: 3.7.0
     transitivePeerDependencies:

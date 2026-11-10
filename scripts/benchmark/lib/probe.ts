@@ -1,6 +1,6 @@
 import { stat } from "node:fs/promises";
 import { video } from "../../../benchmarks/workload/index.js";
-import { nativeEnvironment } from "../../shared/paths.js";
+import { nativeEnvironment } from "@lumen-demos/tooling/native";
 import { capture } from "./process.js";
 export const ffprobeBinary = () => process.env.BENCH_FFPROBE ?? "ffprobe";
 interface VideoStream {

@@ -7,13 +7,14 @@ dev:
 ready:
     pnpm format:check
     pnpm lint
+    pnpm check
     pnpm build
 
 render demo:
-    pnpm render {{demo}}
+    pnpm --filter ./{{demo}} render
 
 frame demo frame:
-    pnpm render {{demo}} --frame {{frame}}
+    pnpm --filter ./{{demo}} render --frame {{frame}}
 
 capture demo frame:
     pnpm capture {{demo}} --frame {{frame}}

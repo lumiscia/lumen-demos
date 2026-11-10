@@ -1,8 +1,9 @@
-import type { DemoDefinition } from "../shared/demo.js";
+import type { Demo } from "@lumen-demos/tooling";
 
-const modules = import.meta.glob<{ default: DemoDefinition }>("../../*/index.ts", {
-  eager: true,
-});
+const modules = import.meta.glob<{ default: Demo }>(
+  ["../../*/src/index.ts", "!../../tooling/src/index.ts"],
+  { eager: true },
+);
 const order = [
   "kinetic",
   "inside-graph",

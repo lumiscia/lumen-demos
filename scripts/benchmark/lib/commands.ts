@@ -1,5 +1,5 @@
 import { resolve } from "node:path";
-import { nativeEnvironment } from "../../shared/paths.js";
+import { nativeEnvironment } from "@lumen-demos/tooling/native";
 import { compositionPath, hyperframesProject, root } from "./paths.js";
 import type { Tool } from "./paths.js";
 import type { Command } from "./process.js";
@@ -25,7 +25,7 @@ export function rendererCommand(
         "--output",
         output,
         "--font-dir",
-        resolve(root, "public/fonts"),
+        resolve(root, "fonts"),
         "--media-root",
         root,
         "--encoder",

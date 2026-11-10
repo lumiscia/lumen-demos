@@ -1,11 +1,17 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { timeline } from "@lumen-demos/tooling";
 import { demos } from "./library.js";
 import { Viewer } from "./components/Viewer.js";
 
 export function App() {
   const [selected, setSelected] = useState(new URLSearchParams(location.search).get("demo"));
   const demo = demos.find((entry) => entry.id === selected) ?? demos[0];
-  if (!demo) return null;
+  const built = useMemo(() => {
+    const composition = demo?.create().toJSON();
+    return composition && { composition, time: timeline(composition) };
+  }, [demo]);
+  if (!demo || !built) return null;
+  const { composition, time } = built;
   const choose = (id: string) => {
     setSelected(id);
     history.replaceState(null, "", `?demo=${id}`);
@@ -39,10 +45,10 @@ export function App() {
               <p>{demo.description}</p>
             </div>
             <span className="format">
-              {demo.durationSeconds}s · {demo.fps}fps · 1080p
+              {Math.round(time.frames / time.fps)}s · {time.fps}fps · {time.height}p
             </span>
           </div>
-          <Viewer key={demo.id} demo={demo} />
+          <Viewer key={demo.id} demo={demo} composition={composition} time={time} />
         </article>
       </div>
     </main>

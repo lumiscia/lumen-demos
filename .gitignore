@@ -1,8 +1,4 @@
 node_modules/
 dist/
 output/
-public/renders/
-.env
-.env.*
-!.env.example
 *.tsbuildinfo

@@ -3,9 +3,9 @@ import { resolve } from "node:path";
 import { bundle } from "@remotion/bundler";
 import { ensureBrowser, selectComposition } from "@remotion/renderer";
 import { build } from "esbuild";
-import demo from "../../../benchmark/index.js";
+import demo from "../../../benchmark/src/index.js";
 import { documentHtml } from "../../../benchmarks/adapters/hyperframes/document.js";
-import { nativeBinary, nativeEnvironment } from "../../shared/paths.js";
+import { lumenBinary, nativeEnvironment } from "@lumen-demos/tooling/native";
 import { capture, execute } from "./process.js";
 import { sourceFingerprint, fileFingerprint } from "./fingerprint.js";
 import {
@@ -43,7 +43,7 @@ export async function prepare(tools: readonly Tool[]): Promise<void> {
   for (const tool of tools) {
     console.log(`Preparing ${tool} (outside render timing)`);
     if (tool === "lumen") {
-      const binary = nativeBinary();
+      const binary = lumenBinary("lumen-local");
       await capture({ binary, args: ["--help"], env: nativeEnvironment() });
       await writeFile(compositionPath, JSON.stringify(demo.create().toJSON(), null, 2) + "\n");
       records.lumen = { binary, binarySha256: await fileFingerprint(binary) };
@@ -55,7 +55,7 @@ export async function prepare(tools: readonly Tool[]): Promise<void> {
       await bundle({
         entryPoint: resolve(root, "benchmarks/adapters/remotion/entry.ts"),
         outDir: remotionBundle,
-        publicDir: resolve(root, "public"),
+        publicDir: resolve(root, "fonts"),
         symlinkPublicDir: true,
         enableCaching: false,
         webpackOverride: (config) => ({
@@ -96,7 +96,7 @@ export async function prepare(tools: readonly Tool[]): Promise<void> {
         resolve(root, "node_modules/gsap/dist/gsap.min.js"),
         resolve(hyperframesProject, "vendor/gsap.min.js"),
       );
-      await cp(resolve(root, "public/fonts"), resolve(hyperframesProject, "fonts"), {
+      await cp(resolve(root, "fonts"), resolve(hyperframesProject, "fonts"), {
         recursive: true,
       });
       await writeFile(resolve(hyperframesProject, "index.html"), documentHtml());

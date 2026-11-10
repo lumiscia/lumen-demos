@@ -27,7 +27,7 @@ export function Workload() {
     createElement(
       "style",
       null,
-      fontCss((file) => staticFile(`fonts/${file}`)),
+      fontCss((file) => staticFile(file)),
     ),
     ...layers.map((layer) =>
       createElement(

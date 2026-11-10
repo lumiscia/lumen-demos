@@ -1,61 +1,55 @@
 # Lumen Demos
 
-TypeScript compositions with local WASM previews and native GPU exports.
+Lumen compositions written in TypeScript, each a small package that exports its JSON and renders natively, plus a WASM gallery that previews them in the browser.
 
 ```sh
 pnpm install
-pnpm dev
+pnpm dev                          # gallery at http://127.0.0.1:5176
+pnpm --filter ./kinetic render    # or: cd kinetic && pnpm render
 ```
 
-The gallery runs at http://127.0.0.1:5176. Each composition lives in its own root directory; the gallery discovers each directory's `index.ts`. All demos share bundled fonts and the same composition data between preview and export.
+## Layout
 
-The prelaunch compositions are `kinetic`, `inside-graph`, `texture-bounds`, `shader-cache`, and `benchmark`. The `direction` composition is a separate motion study, and `a-video-is-a-file` is a 60 fps film cut to music.
+- `tooling/` is `@lumen-demos/tooling`: the `Demo` type every composition exports and the `lumen-demo` CLI that exports and renders it.
+- `fonts/` holds the bundled typefaces, read from disk for native renders and served to the WASM preview.
+- Every other top-level directory with a `package.json` is a composition. Its `src/index.ts` default-exports a `Demo`, and its helpers live in its own `src/`.
 
-## Local rendering
+## Composition commands
 
-Build `lumen-local` in the sibling `../lumen-oss` checkout with the platform features appropriate to your machine. Set `LUMEN_SOURCE` or `LUMEN_LOCAL_BIN` to use another checkout or binary. Native rendering requires a supported GPU and FFmpeg runtime libraries; set `LUMEN_FFMPEG_LIB_DIR` if they are outside the system library path. The renderer also checks `~/.local/ffmpeg/lib`.
+Run these from a composition's directory, or with `pnpm --filter ./<dir> <script>`:
 
 ```sh
-pnpm list
-pnpm render kinetic
-pnpm render inside-graph
-pnpm render texture-bounds
-pnpm render shader-cache
-pnpm render benchmark
-pnpm render kinetic --frame 176
-pnpm composition kinetic
+pnpm export                         # output/composition.json
+pnpm render                         # output/render.mp4
+pnpm render --frame 176             # output/frame-176.png
+pnpm exec lumen-demo check          # validate with lumen-local --check
+pnpm exec lumen-demo info           # size, frame rate and length
 ```
 
-MP4 files go to `public/renders/<demo>.mp4` and appear beside the WASM preview on reload. PNG frames and exported JSON go to `output/<demo>/`. Both output directories are ignored by Git.
+Native rendering uses `lumen-local` from a sibling `../lumen-oss` release build; set `LUMEN_SOURCE` for another checkout or `LUMEN_LOCAL_BIN` for a binary. It needs a supported GPU and FFmpeg's shared libraries, found through `LUMEN_FFMPEG_LIB_DIR` or `~/.local/ffmpeg/lib`. `render` defaults to the `high` quality preset; pass `--quality`, `--codec` or `--encoder` to change it.
 
-To render using the Node SDK, build the sibling `lumen-server` binary with `cli,vulkan` on Linux or `cli,metal` on macOS. Then run these in separate terminals:
+To render through the Node SDK instead, run `pnpm exec lumen-demo serve` (a `lumen-server` with the package's fonts, `LUMEN_SERVER_BIN` to override) and, in another terminal, `pnpm render --server http://127.0.0.1:8080`. Set `LUMISCIA_API_KEY` if the server needs a token.
 
-```sh
-pnpm render:server
-pnpm render:sdk shader-cache
-```
+## Gallery and captures
 
-`pnpm render:server` stages the bundled fonts with the family names expected by the server. It uses the sibling release binary; override it with `LUMEN_SERVER_BIN`. The default server address is `127.0.0.1:8080`; use `pnpm render:server --bind 127.0.0.1:8081` and `LUMISCIA_BASE_URL=http://127.0.0.1:8081` for another port. Set `LUMISCIA_API_KEY` if your server requires a token. Environment options are documented in `.env.example`; export them in your shell before running commands.
-
-## Visual captures
+The gallery renders each composition with Lumen's WASM bindings, beside `output/render.mp4` when one exists, on a shared scrubber.
 
 ```sh
 pnpm exec playwright install chromium
-pnpm capture direction --frame 60
-pnpm capture direction --frame 60 --page
+pnpm capture kinetic --frame 176    # kinetic/output/wasm-176.png
 ```
 
-Capture renders the real WASM composition, reuses the gallery if it is running, and otherwise starts and closes its own temporary Vite server. Add `--output <path>` to choose the PNG destination. A shared scrubber selects the same timeline frame for preview and video. Encoded video may differ in color and compression; pixel comparisons should use native PNGs and WASM frames.
+Capture reuses a running gallery or starts and stops its own. Compare native PNGs and WASM captures for pixel checks; encoded video differs in color and compression.
 
-## Three-tool benchmark
+## Benchmark
 
 ```sh
 pnpm bench:prepare
 pnpm bench --runs 3
 ```
 
-`pnpm bench:lumen`, `pnpm bench:remotion`, and `pnpm bench:hyperframes` rerun each tool independently. Run the benchmark on an otherwise idle machine. Each renderer produces the same 60-second, 1080p30 workload; timing includes startup and encoding. Cold and warm describe the harness-owned workspace cache directories, with a new process on every run. See [benchmark usage and methodology](benchmarks/README.md) for the full protocol and encoder limitations.
+See [benchmark usage and methodology](benchmarks/README.md).
 
 ## Source checks
 
-`pnpm check`, `pnpm lint`, and `pnpm format:check` run focused source checks. `just ready` also builds the gallery. This repository intentionally has no test suite or external composition generators.
+`pnpm check` type-checks every package, and `pnpm lint` and `pnpm format:check` check the source. `just ready` runs them and builds the gallery.
