@@ -144,61 +144,9 @@ importers:
         specifier: workspace:*
         version: link:../tooling
 
-  direction:
-    dependencies:
-      '@lumen-demos/fonts':
-        specifier: workspace:*
-        version: link:../fonts
-      '@lumiscia/lumen-shared':
-        specifier: 'catalog:'
-        version: 0.5.1
-    devDependencies:
-      '@lumen-demos/tooling':
-        specifier: workspace:*
-        version: link:../tooling
-
   fonts: {}
 
-  inside-graph:
-    dependencies:
-      '@lumen-demos/fonts':
-        specifier: workspace:*
-        version: link:../fonts
-      '@lumiscia/lumen-shared':
-        specifier: 'catalog:'
-        version: 0.5.1
-    devDependencies:
-      '@lumen-demos/tooling':
-        specifier: workspace:*
-        version: link:../tooling
-
-  kinetic:
-    dependencies:
-      '@lumen-demos/fonts':
-        specifier: workspace:*
-        version: link:../fonts
-      '@lumiscia/lumen-shared':
-        specifier: 'catalog:'
-        version: 0.5.1
-    devDependencies:
-      '@lumen-demos/tooling':
-        specifier: workspace:*
-        version: link:../tooling
-
-  shader-cache:
-    dependencies:
-      '@lumen-demos/fonts':
-        specifier: workspace:*
-        version: link:../fonts
-      '@lumiscia/lumen-shared':
-        specifier: 'catalog:'
-        version: 0.5.1
-    devDependencies:
-      '@lumen-demos/tooling':
-        specifier: workspace:*
-        version: link:../tooling
-
-  texture-bounds:
+  prelaunch:
     dependencies:
       '@lumen-demos/fonts':
         specifier: workspace:*
@@ -2946,7 +2894,7 @@ snapshots:
       react-refresh: 0.18.0
       remotion: 4.0.539(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       style-loader: 4.0.0(webpack@5.105.0(esbuild@0.28.1)(postcss@8.5.32))
-      webpack: 5.105.0(esbuild@0.28.2)(postcss@8.5.32)
+      webpack: 5.105.0(esbuild@0.28.1)(postcss@8.5.32)
     transitivePeerDependencies:
       - '@minify-html/node'
       - '@remotion/video-matting'
@@ -3486,7 +3434,7 @@ snapshots:
       semver: 7.8.5
     optionalDependencies:
       '@rspack/core': 1.7.11(@swc/helpers@0.5.23)
-      webpack: 5.105.0(esbuild@0.28.2)(postcss@8.5.32)
+      webpack: 5.105.0(esbuild@0.28.1)(postcss@8.5.32)
 
   css-tree@3.2.1:
     dependencies:
@@ -4011,14 +3959,14 @@ snapshots:
 
   scheduler@0.28.0: {}
 
-  schema-utils@4.8.2(webpack@5.105.0(esbuild@0.28.1)(postcss@8.5.32)):
+  schema-utils@4.8.2(webpack@5.105.0(esbuild@0.28.2)(postcss@8.5.32)):
     dependencies:
       '@types/json-schema': 7.0.15
       ajv: 8.20.0
       ajv-formats: 3.0.1(ajv@8.20.0)
       ajv-keywords: 5.1.0(ajv@8.20.0)
     optionalDependencies:
-      webpack: 5.105.0(esbuild@0.28.2)(postcss@8.5.32)
+      webpack: 5.105.0(esbuild@0.28.1)(postcss@8.5.32)
 
   semver@7.5.3:
     dependencies:
@@ -4100,7 +4048,7 @@ snapshots:
 
   style-loader@4.0.0(webpack@5.105.0(esbuild@0.28.1)(postcss@8.5.32)):
     dependencies:
-      webpack: 5.105.0(esbuild@0.28.2)(postcss@8.5.32)
+      webpack: 5.105.0(esbuild@0.28.1)(postcss@8.5.32)
 
   supports-color@8.1.1:
     dependencies:
@@ -4108,13 +4056,13 @@ snapshots:
 
   tapable@2.3.3: {}
 
-  terser-webpack-plugin@5.6.1(esbuild@0.28.1)(postcss@8.5.32)(webpack@5.105.0(esbuild@0.28.1)(postcss@8.5.32)):
+  terser-webpack-plugin@5.6.1(esbuild@0.28.1)(postcss@8.5.32)(webpack@5.105.0(esbuild@0.28.2)(postcss@8.5.32)):
     dependencies:
       '@jridgewell/trace-mapping': 0.3.31
       jest-worker: 27.5.1
-      schema-utils: 4.8.2(webpack@5.105.0(esbuild@0.28.1)(postcss@8.5.32))
+      schema-utils: 4.8.2(webpack@5.105.0(esbuild@0.28.2)(postcss@8.5.32))
       terser: 5.51.2
-      webpack: 5.105.0(esbuild@0.28.2)(postcss@8.5.32)
+      webpack: 5.105.0(esbuild@0.28.1)(postcss@8.5.32)
     optionalDependencies:
       esbuild: 0.28.1
       postcss: 8.5.32
@@ -4199,7 +4147,7 @@ snapshots:
 
   webpack-sources@3.7.0: {}
 
-  webpack@5.105.0(esbuild@0.28.2)(postcss@8.5.32):
+  webpack@5.105.0(esbuild@0.28.1)(postcss@8.5.32):
     dependencies:
       '@types/eslint-scope': 3.7.7
       '@types/estree': 1.0.10
@@ -4221,9 +4169,9 @@ snapshots:
       loader-runner: 4.3.2
       mime-types: 2.1.35
       neo-async: 2.6.2
-      schema-utils: 4.8.2(webpack@5.105.0(esbuild@0.28.1)(postcss@8.5.32))
+      schema-utils: 4.8.2(webpack@5.105.0(esbuild@0.28.2)(postcss@8.5.32))
       tapable: 2.3.3
-      terser-webpack-plugin: 5.6.1(esbuild@0.28.1)(postcss@8.5.32)(webpack@5.105.0(esbuild@0.28.1)(postcss@8.5.32))
+      terser-webpack-plugin: 5.6.1(esbuild@0.28.1)(postcss@8.5.32)(webpack@5.105.0(esbuild@0.28.2)(postcss@8.5.32))
       watchpack: 2.6.3
       webpack-sources: 3.7.0
     transitivePeerDependencies:

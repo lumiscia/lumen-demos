@@ -5,14 +5,17 @@ Lumen compositions written in TypeScript, each a small package that exports its 
 ```sh
 pnpm install
 pnpm dev                          # gallery at http://127.0.0.1:5176
-pnpm --filter ./kinetic render    # or: cd kinetic && pnpm render
+pnpm --filter ./prelaunch render  # or: cd prelaunch && pnpm render
 ```
 
 ## Layout
 
 - `tooling/` is `@lumen-demos/tooling`: the `Demo` type every composition exports and the `lumen-demo` CLI that exports and renders it.
 - `fonts/` holds the bundled typefaces, read from disk for native renders and served to the WASM preview.
-- Every other top-level directory with a `package.json` is a composition. Its `src/index.ts` default-exports a `Demo`, and its helpers live in its own `src/`.
+- Every other top-level directory with a `package.json` is a composition. Its `src/index.ts` default-exports a `Demo`, and its helpers live in its own `src/`:
+  - `prelaunch/` cuts five short films together, each a nested composition under `src/<film>/`.
+  - `a-video-is-a-file/` is a 60 fps film cut to music. Its track isn't in the repository; put it at `a-video-is-a-file/output/track.wav` to render with sound.
+  - `benchmark/` is the Lumen side of the cross-renderer benchmark.
 
 ## Composition commands
 
@@ -36,7 +39,7 @@ The gallery renders each composition with Lumen's WASM bindings, beside `output/
 
 ```sh
 pnpm exec playwright install chromium
-pnpm capture kinetic --frame 176    # kinetic/output/wasm-176.png
+pnpm capture prelaunch --frame 176  # prelaunch/output/wasm-176.png
 ```
 
 Capture reuses a running gallery or starts and stops its own. Compare native PNGs and WASM captures for pixel checks; encoded video differs in color and compression.

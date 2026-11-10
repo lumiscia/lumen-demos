@@ -4,15 +4,7 @@ const modules = import.meta.glob<{ default: Demo }>(
   ["../../*/src/index.ts", "!../../tooling/src/index.ts"],
   { eager: true },
 );
-const order = [
-  "kinetic",
-  "inside-graph",
-  "texture-bounds",
-  "shader-cache",
-  "benchmark",
-  "direction",
-  "a-video-is-a-file",
-];
+const order = ["prelaunch", "a-video-is-a-file", "benchmark"];
 export const demos = Object.values(modules)
   .map((module) => module.default)
   .sort((a, b) => {
