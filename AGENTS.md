@@ -16,18 +16,20 @@ TypeScript compositions, local WASM previews, native video renders, and reproduc
 ## Tooling
 
 - Use pnpm. Run pnpm install when dependencies change.
-- pnpm dev runs the local gallery; check existing processes before starting it.
+- Each composition is a root-level package that depends on @lumen-demos/tooling and default-exports a Demo from src/index.ts. fonts/ holds the bundled fonts, wasm/ the WASM gallery and bench/ the benchmark.
+- pnpm dev runs the WASM gallery; check existing processes before starting it. A composition joins it through wasm/package.json and wasm/src/library.ts.
 - pnpm check, pnpm lint, and pnpm format:check check TypeScript and source quality.
-- pnpm render <demo> renders locally; append --frame <n> for a PNG.
+- In a composition directory, pnpm export writes its JSON and pnpm render renders it natively; append --frame <n> for a PNG. From the root, use pnpm --filter ./<demo> <script>.
 - pnpm capture <demo> --frame <n> captures the real WASM canvas.
+- pnpm bench prepare, stills and run drive the Lumen, Remotion and HyperFrames benchmark.
 - Use just ready before publishing substantial changes.
-- Keep generated images, video, benchmark results, and composition JSON under output/ or public/renders/.
+- Keep generated images, video, benchmark results, and composition JSON under each package's output/.
 
 ## Code style
 
 - Prefer simple, typed functions and explicit public types.
 - Browser compositions import the dependency-free builder from @lumiscia/lumen-shared; Node render clients use @lumiscia/lumen-sdk.
-- Reuse shared design primitives, but give each film its own pacing and visual treatment.
+- Keep helpers inside each composition; tooling/ must not grow composition helpers. Give each film its own pacing and visual treatment.
 - Pin Lumen package versions together. Fix upstream issues upstream rather than writing local binding stubs.
 - Use Conventional Commits. Do not rely on pre-commit hooks.
 
