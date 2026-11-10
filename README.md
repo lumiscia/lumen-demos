@@ -16,6 +16,7 @@ pnpm --filter ./prelaunch render  # or: cd prelaunch && pnpm render
 - `bench/` is the renderer benchmark.
 - Every other top-level directory with a `package.json` is a composition. Its `src/index.ts` default-exports a `Demo`, and its helpers live in its own `src/`:
   - `prelaunch/` cuts five short films together, each a nested composition under `src/<film>/`.
+  - `launch-film/` is the 0.5.0 launch film: one flat graph of cut-paper shots on a switch, each shot under `src/shots/`.
   - `a-video-is-a-file/` is a 60 fps film cut to music. Its track isn't in the repository; put it at `a-video-is-a-file/output/track.wav` to render with sound.
 
 ## Composition commands

@@ -13,6 +13,7 @@
     "@lumen-demos/a-video-is-a-file": "workspace:*",
     "@lumen-demos/bench-lumen": "workspace:*",
     "@lumen-demos/fonts": "workspace:*",
+    "@lumen-demos/launch-film": "workspace:*",
     "@lumen-demos/prelaunch": "workspace:*",
     "@lumen-demos/tooling": "workspace:*",
     "@lumiscia/lumen-bindings": "catalog:",
