@@ -8,7 +8,7 @@ ready:
     pnpm format:check
     pnpm lint
     pnpm check
-    pnpm build
+    pnpm --filter @lumen-demos/wasm build
 
 render demo:
     pnpm --filter ./{{demo}} render

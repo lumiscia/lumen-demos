@@ -1,3 +1,4 @@
+import { realpathSync } from "node:fs";
 import { mkdir } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { chromium } from "playwright";
@@ -10,15 +11,17 @@ const { positionals, values } = parseArgs({
 });
 const [id] = positionals;
 if (!id) throw new Error("Usage: pnpm capture <demo> [--frame <n>] [--output <path>] [--page]");
-const projectRoot = resolve(import.meta.dirname, "../..");
+const projectRoot = resolve(import.meta.dirname, "..");
 const frame = Number(values.frame ?? 60);
 if (!Number.isInteger(frame) || frame < 0) throw new Error("Frame must be a nonnegative integer.");
-const output = resolve(values.output ?? resolve(projectRoot, id, "output", `wasm-${frame}.png`));
+// Each demo's captures go to its own package's output/, beside its native frames.
+const demoRoot = realpathSync(resolve(projectRoot, "node_modules/@lumen-demos", id));
+const output = resolve(values.output ?? resolve(demoRoot, "output", `wasm-${frame}.png`));
 await mkdir(dirname(output), { recursive: true });
 let server: Awaited<ReturnType<typeof createServer>> | undefined;
 let browser: Awaited<ReturnType<typeof chromium.launch>> | undefined;
 try {
-  const existing = await fetch("http://127.0.0.1:5176/src/app/main.tsx")
+  const existing = await fetch("http://127.0.0.1:5176/src/main.tsx")
     .then((response) => response.ok && response.headers.get("content-type")?.includes("javascript"))
     .catch(() => false);
   if (!existing) {

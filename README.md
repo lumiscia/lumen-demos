@@ -12,6 +12,8 @@ pnpm --filter ./prelaunch render  # or: cd prelaunch && pnpm render
 
 - `tooling/` is `@lumen-demos/tooling`: the `Demo` type every composition exports and the `lumen-demo` CLI that exports and renders it.
 - `fonts/` holds the bundled typefaces, read from disk for native renders and served to the WASM preview.
+- `wasm/` is the gallery: a Vite app that previews every composition with Lumen's WASM bindings.
+- `bench/` is the renderer benchmark.
 - Every other top-level directory with a `package.json` is a composition. Its `src/index.ts` default-exports a `Demo`, and its helpers live in its own `src/`:
   - `prelaunch/` cuts five short films together, each a nested composition under `src/<film>/`.
   - `a-video-is-a-file/` is a 60 fps film cut to music. Its track isn't in the repository; put it at `a-video-is-a-file/output/track.wav` to render with sound.
@@ -34,10 +36,10 @@ To render through the Node SDK instead, run `pnpm exec lumen-demo serve` (a `lum
 
 ## Gallery and captures
 
-The gallery renders each composition with Lumen's WASM bindings, beside `output/render.mp4` when one exists, on a shared scrubber.
+The gallery in `wasm/` renders each composition with Lumen's WASM bindings, beside its `output/render.mp4` when one exists, on a shared scrubber. A composition joins the gallery as a dependency of `wasm/package.json` and an entry in `wasm/src/library.ts`.
 
 ```sh
-pnpm exec playwright install chromium
+pnpm --filter @lumen-demos/wasm exec playwright install chromium
 pnpm capture prelaunch --frame 176  # prelaunch/output/wasm-176.png
 ```
 

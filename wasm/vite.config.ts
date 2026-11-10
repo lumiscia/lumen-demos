@@ -5,14 +5,15 @@ import type { Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import wasm from "vite-plugin-wasm";
 
-/** Serves each composition package's `output/render.mp4` at `/renders/<id>.mp4`, with ranges. */
+/** Serves `@lumen-demos/<id>`'s `output/render.mp4` at `/renders/<id>.mp4`, with ranges. */
 function renders(): Plugin {
   return {
     name: "native-renders",
     configureServer(server) {
       server.middlewares.use("/renders", (request, response, next) => {
         const id = request.url?.match(/^\/([a-z0-9-]+)\.mp4$/)?.[1];
-        const path = id && resolve(import.meta.dirname, id, "output/render.mp4");
+        const path =
+          id && resolve(import.meta.dirname, "node_modules/@lumen-demos", id, "output/render.mp4");
         if (!path || !existsSync(path)) return next();
         const size = statSync(path).size;
         const [start = 0, end = size - 1] = (request.headers.range?.match(/\d*/g) ?? [])

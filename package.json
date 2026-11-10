@@ -4,37 +4,20 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite --host 127.0.0.1",
-    "build": "tsc --noEmit && vite build",
-    "check": "tsc --noEmit && pnpm -r check",
+    "dev": "pnpm --filter @lumen-demos/wasm dev",
+    "capture": "pnpm --filter @lumen-demos/wasm capture",
+    "bench": "tsx bench/src/cli.ts",
+    "check": "pnpm -r check",
     "format": "oxfmt --write .",
     "format:check": "oxfmt --check .",
-    "lint": "oxlint .",
-    "capture": "tsx scripts/capture/cli.ts",
-    "bench": "tsx bench/src/cli.ts"
-  },
-  "dependencies": {
-    "@lumen-demos/fonts": "workspace:*",
-    "@lumen-demos/tooling": "workspace:*",
-    "@lumiscia/lumen-bindings": "catalog:",
-    "@lumiscia/lumen-preview": "catalog:",
-    "@lumiscia/lumen-shared": "catalog:",
-    "@lumiscia/lumen-types": "catalog:",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "lint": "oxlint ."
   },
   "devDependencies": {
     "@types/node": "catalog:",
-    "@types/react": "^19.3.0",
-    "@types/react-dom": "^19.3.0",
-    "@vitejs/plugin-react": "^6.1.2",
     "oxfmt": "^0.74.0",
     "oxlint": "^1.89.0",
-    "playwright": "^1.64.1",
     "tsx": "catalog:",
-    "typescript": "catalog:",
-    "vite": "^8.3.5",
-    "vite-plugin-wasm": "^3.6.0"
+    "typescript": "catalog:"
   },
   "engines": {
     "node": ">=22.12.0"

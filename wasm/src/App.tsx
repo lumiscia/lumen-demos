@@ -20,7 +20,7 @@ export function App() {
     <main>
       <header>
         <a href="/" className="wordmark">
-          Lumen<span> / demos</span>
+          Lumen<span> / wasm</span>
         </a>
         <a href="https://github.com/lumiscia/lumen-oss">Source ↗</a>
       </header>
