@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 import { bundle } from "@remotion/bundler";
 import { ensureBrowser, selectComposition } from "@remotion/renderer";
 import { build } from "esbuild";
-import demo from "../../../src/compositions/benchmark/index.js";
+import demo from "../../../benchmark/index.js";
 import { documentHtml } from "../../../benchmarks/adapters/hyperframes/document.js";
 import { nativeBinary, nativeEnvironment } from "../../shared/paths.js";
 import { capture, execute } from "./process.js";

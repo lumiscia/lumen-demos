@@ -1,6 +1,6 @@
 import type { DemoDefinition } from "../shared/demo.js";
 
-const modules = import.meta.glob<{ default: DemoDefinition }>("../compositions/*/index.ts", {
+const modules = import.meta.glob<{ default: DemoDefinition }>("../../*/index.ts", {
   eager: true,
 });
 const order = [
@@ -10,6 +10,7 @@ const order = [
   "shader-cache",
   "benchmark",
   "direction",
+  "a-video-is-a-file",
 ];
 export const demos = Object.values(modules)
   .map((module) => module.default)

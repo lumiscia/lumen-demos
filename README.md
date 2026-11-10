@@ -7,9 +7,9 @@ pnpm install
 pnpm dev
 ```
 
-The gallery runs at http://127.0.0.1:5176. Compositions live in `src/compositions/<demo>/`; the gallery discovers each directory's `index.ts`. All demos share bundled fonts and the same composition data between preview and export.
+The gallery runs at http://127.0.0.1:5176. Each composition lives in its own root directory; the gallery discovers each directory's `index.ts`. All demos share bundled fonts and the same composition data between preview and export.
 
-The prelaunch compositions are `kinetic`, `inside-graph`, `texture-bounds`, `shader-cache`, and `benchmark`. The `direction` composition is a separate motion study.
+The prelaunch compositions are `kinetic`, `inside-graph`, `texture-bounds`, `shader-cache`, and `benchmark`. The `direction` composition is a separate motion study, and `a-video-is-a-file` is a 60 fps film cut to music.
 
 ## Local rendering
 

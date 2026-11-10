@@ -15,5 +15,16 @@
     "noEmit": true,
     "types": ["vite/client", "node"]
   },
-  "include": ["src", "scripts", "vite.config.ts"]
+  "include": [
+    "src",
+    "scripts",
+    "vite.config.ts",
+    "a-video-is-a-file",
+    "benchmark",
+    "direction",
+    "inside-graph",
+    "kinetic",
+    "shader-cache",
+    "texture-bounds"
+  ]
 }

@@ -21,13 +21,9 @@ export async function sourceFingerprint(): Promise<string> {
     resolve(root, "pnpm-lock.yaml"),
     ...(
       await Promise.all(
-        [
-          "benchmarks",
-          "src/compositions/benchmark",
-          "src/shared",
-          "scripts/benchmark",
-          "public/fonts",
-        ].map((directory) => files(resolve(root, directory))),
+        ["benchmarks", "benchmark", "src/shared", "scripts/benchmark", "public/fonts"].map(
+          (directory) => files(resolve(root, directory)),
+        ),
       )
     ).flat(),
   ];
