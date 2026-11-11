@@ -1,6 +1,6 @@
-import demo from "@lumen-demos/a-video-is-a-file";
 import bench from "@lumen-demos/bench-lumen";
-import launch from "@lumen-demos/launch-film";
-import prelaunch from "@lumen-demos/prelaunch";
+import explainers from "@lumen-demos/explainers-0.3";
+import launch from "@lumen-demos/launch-0.5";
+import overview from "@lumen-demos/overview-0.5";
 
-export const demos = [launch, prelaunch, demo, bench];
+export const demos = [launch, overview, explainers, bench];

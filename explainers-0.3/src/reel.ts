@@ -12,7 +12,7 @@ const films: readonly Film[] = [kinetic, insideGraph, textureBounds, shaderCache
 export function createReel(): Composition {
   const frames = films.reduce((sum, film) => sum + film.frames, 0);
   const reel = new Composition({
-    metadata: { name: "Lumen prelaunch" },
+    metadata: { name: "Lumen explainers" },
     renderSettings: { width: 1920, height: 1080 },
     timeline: { fps: 30, duration_frames: frames },
   });

@@ -1,5 +1,5 @@
 {
-  "name": "@lumen-demos/a-video-is-a-file",
+  "name": "@lumen-demos/launch-0.5",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -11,11 +11,9 @@
   },
   "dependencies": {
     "@lumen-demos/fonts": "workspace:*",
-    "@lumiscia/lumen-shared": "catalog:",
-    "fontkit": "^2.0.4"
+    "@lumiscia/lumen-shared": "catalog:"
   },
   "devDependencies": {
-    "@lumen-demos/tooling": "workspace:*",
-    "@types/fontkit": "^2.0.9"
+    "@lumen-demos/tooling": "workspace:*"
   }
 }

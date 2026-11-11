@@ -1,9 +1,5 @@
 <div align="center">
 
-<img src=".github/readme/launch-film.gif" width="720" alt="Excerpt from the Lumen 0.5.0 launch film: cut-paper shots of dashed rings, a sunset, a paper flower, a stacking toy, contour maps and a marble run lighting up lamps." />
-
-<sub>The Lumen 0.5.0 launch film. Every frame above is one JSON composition, written in TypeScript in <code>launch-film/</code> and rendered by Lumen.</sub>
-
 <h1>Lumen Demos</h1>
 
 <p><b>Films written as code with Lumen.</b><br/>Each composition is a small TypeScript package that exports one JSON file, renders natively on a GPU and previews in the browser.</p>
@@ -27,19 +23,19 @@ These are the films and demos made with [Lumen](https://github.com/lumiscia/lume
 <table>
 <tr>
 <td width="33%" valign="top">
-<img src=".github/readme/launch-film.gif" alt="Excerpt from the Lumen 0.5.0 launch film." /><br/>
-<b><a href="launch-film/">Launch film</a></b><br/>
+<img src=".github/readme/launch-0.5.gif" alt="Excerpt from the Lumen 0.5.0 launch film: cut-paper shots of dashed rings, a sunset, a paper flower, a stacking toy, contour maps and a marble run lighting up lamps." /><br/>
+<b><a href="launch-0.5/">Launch 0.5</a></b><br/>
 The 0.5.0 launch film: one flat graph of cut-paper shots on a switch, each shot under <code>src/shots/</code>.
 </td>
 <td width="33%" valign="top">
-<img src=".github/readme/a-video-is-a-file.gif" alt="Excerpt from “A video is a file”: kinetic type over file names, then “Write it”, “Diff it”, “Generate it” and “Render it” over a node graph and generated shapes." /><br/>
-<b><a href="a-video-is-a-file/">A video is a file</a></b><br/>
-A 60 fps film cut to music. Its track isn't committed; put it at <code>a-video-is-a-file/output/track.wav</code> to render with sound.
+<img src=".github/readme/overview-0.5.gif" alt="Excerpt from “A video is a file”: kinetic type over file names, then “Write it”, “Diff it”, “Generate it” and “Render it” over a node graph and generated shapes." /><br/>
+<b><a href="overview-0.5/">Overview 0.5</a></b><br/>
+“A video is a file”: what Lumen is, in a 60 fps film cut to music. Its track isn't committed; put it at <code>overview-0.5/output/track.wav</code> to render with sound.
 </td>
 <td width="33%" valign="top">
-<img src=".github/readme/prelaunch.gif" alt="Excerpt from the prelaunch reel: “A word becomes a wave”, “Round we go”, a node graph making a square move, and texture comparisons." /><br/>
-<b><a href="prelaunch/">Prelaunch</a></b><br/>
-Five short films cut into one reel, each a nested composition under <code>src/&lt;film&gt;/</code>.
+<img src=".github/readme/explainers-0.3.gif" alt="Excerpt from the explainer reel: “A word becomes a wave”, “Round we go”, a node graph making a square move, and texture comparisons." /><br/>
+<b><a href="explainers-0.3/">Explainers 0.3</a></b><br/>
+Five short films from before the launch, made on Lumen 0.3 and cut into one reel, each a nested composition under <code>src/&lt;film&gt;/</code>.
 </td>
 </tr>
 </table>
@@ -49,7 +45,7 @@ Five short films cut into one reel, each a nested composition under <code>src/&l
 ```sh
 pnpm install
 pnpm dev                            # gallery at http://127.0.0.1:5176
-pnpm --filter ./launch-film render  # or: cd launch-film && pnpm render
+pnpm --filter ./launch-0.5 render  # or: cd launch-0.5 && pnpm render
 ```
 
 Native rendering uses `lumen-local` from a sibling `../lumen-oss` release build; set `LUMEN_SOURCE` for another checkout or `LUMEN_LOCAL_BIN` for a binary. It needs a supported GPU and FFmpeg's shared libraries, found through `LUMEN_FFMPEG_LIB_DIR` or `~/.local/ffmpeg/lib`.
@@ -75,15 +71,15 @@ Run `pnpm exec lumen-demo serve` (a `lumen-server` with the package's fonts, `LU
 
 ## What's in this repository
 
-| Directory            | Role                                                                      |
-| -------------------- | ------------------------------------------------------------------------- |
-| `launch-film/`       | The 0.5.0 launch film                                                     |
-| `a-video-is-a-file/` | A film cut to music                                                       |
-| `prelaunch/`         | The prelaunch reel                                                        |
-| `tooling/`           | `@lumen-demos/tooling`: the `Demo` type and the `lumen-demo` CLI          |
-| `fonts/`             | Bundled typefaces, read from disk natively and served to the WASM gallery |
-| `wasm/`              | The gallery: a Vite app that previews every composition through WASM      |
-| `bench/`             | The same workload timed in Lumen, Remotion and HyperFrames                |
+| Directory         | Role                                                                      |
+| ----------------- | ------------------------------------------------------------------------- |
+| `launch-0.5/`     | The 0.5.0 launch film                                                     |
+| `overview-0.5/`   | “A video is a file”                                                       |
+| `explainers-0.3/` | The explainer reel                                                        |
+| `tooling/`        | `@lumen-demos/tooling`: the `Demo` type and the `lumen-demo` CLI          |
+| `fonts/`          | Bundled typefaces, read from disk natively and served to the WASM gallery |
+| `wasm/`           | The gallery: a Vite app that previews every composition through WASM      |
+| `bench/`          | The same workload timed in Lumen, Remotion and HyperFrames                |
 
 Every other top-level directory with a `package.json` is a composition. Its `src/index.ts` default-exports a `Demo`, and its helpers live in its own `src/`.
 
@@ -93,7 +89,7 @@ The gallery renders each composition with Lumen's WASM bindings, beside its `out
 
 ```sh
 pnpm --filter @lumen-demos/wasm exec playwright install chromium
-pnpm capture prelaunch --frame 176  # prelaunch/output/wasm-176.png
+pnpm capture explainers-0.3 --frame 176  # explainers-0.3/output/wasm-176.png
 ```
 
 Capture reuses a running gallery or starts and stops its own. Compare native PNGs and WASM captures for pixel checks; encoded video differs in color and compression.

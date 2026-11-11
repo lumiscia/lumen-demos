@@ -1,5 +1,5 @@
 {
-  "name": "@lumen-demos/prelaunch",
+  "name": "@lumen-demos/overview-0.5",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -11,9 +11,11 @@
   },
   "dependencies": {
     "@lumen-demos/fonts": "workspace:*",
-    "@lumiscia/lumen-shared": "catalog:"
+    "@lumiscia/lumen-shared": "catalog:",
+    "fontkit": "^2.0.4"
   },
   "devDependencies": {
-    "@lumen-demos/tooling": "workspace:*"
+    "@lumen-demos/tooling": "workspace:*",
+    "@types/fontkit": "^2.0.9"
   }
 }
