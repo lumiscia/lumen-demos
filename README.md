@@ -16,7 +16,7 @@
 
 ---
 
-These are the films and demos made with [Lumen](https://github.com/lumiscia/lumen-oss). Each one builds its graph with `@lumiscia/lumen-shared`, and the native render and the WASM preview read the same composition data and bundled fonts.
+These are the films and demos made with [Lumen](https://github.com/lumiscia/lumen-oss). Each one builds its graph as nested node values with `@lumiscia/lumen-shared`'s `nodes`, and the native render and the WASM preview read the same composition data and bundled fonts.
 
 ## Compositions
 
@@ -73,6 +73,7 @@ Run `pnpm exec lumen-demo serve` (a `lumen-server` with the package's fonts, fro
 
 | Directory         | Role                                                                      |
 | ----------------- | ------------------------------------------------------------------------- |
+| `depth-0.6/`      | “Depth”, the 0.6 film in 3D                                               |
 | `launch-0.5/`     | The 0.5.0 launch film                                                     |
 | `overview-0.5/`   | “A video is a file”                                                       |
 | `explainers-0.3/` | The explainer reel                                                        |
