@@ -1,5 +1,5 @@
 import { fonts } from "@lumen-demos/fonts";
-import { AUDIO } from "./track.js";
+import { AUDIO } from "../timing.js";
 
 // The film reads two things from outside itself, and how depends on where it is built: the
 // gallery fetches them and the render scripts read the disk.
@@ -9,7 +9,7 @@ const disk = "node:fs/promises";
 const fs = browser
   ? undefined
   : ((await import(/* @vite-ignore */ disk)) as typeof import("node:fs/promises"));
-const root = new URL("../", import.meta.url);
+const root = new URL("../../", import.meta.url);
 
 async function font(url: URL): Promise<Uint8Array> {
   if (fs !== undefined) {

@@ -14,7 +14,7 @@ fn lum(c: vec3<f32>) -> f32 { return dot(c, vec3<f32>(0.2126, 0.7152, 0.0722)); 
  * hold the same glyphs at a light, a regular and a heavy weight; each cell shows the weight that
  * matches the picture's brightness there, in the picture's colour.
  */
-export const cells = wgslShader({
+export const cellsShader = wgslShader({
   uniforms: {
     cell: "vec2<f32>",
     // Multiplies the picture's brightness before it picks a weight.
@@ -79,7 +79,7 @@ fn cs_main(@builtin(global_invocation_id) id: vec3<u32>) {
  * The glitch and screen pass. Every field is 0 when unset, which leaves the picture as it is.
  * It reads an opaque frame.
  */
-export const screen = wgslShader({
+export const screenShader = wgslShader({
   uniforms: {
     // Leans the picture back as a screen seen off axis would, per axis.
     lean: "vec2<f32>",
