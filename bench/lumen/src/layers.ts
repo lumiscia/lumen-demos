@@ -1,19 +1,23 @@
-import type { Composition, CompositionNode } from "@lumiscia/lumen-shared";
+import { expr, nodes as n, vec2 } from "@lumiscia/lumen-shared";
+import type { NodeValue } from "@lumiscia/lumen-shared";
 import { expression, layers } from "@lumen-demos/bench-workload";
-import { rectangle, text } from "./scene.js";
+import type { Layer } from "@lumen-demos/bench-workload";
 
-export function workloadLayers(composition: Composition): CompositionNode[] {
-  return layers.map((layer) => {
-    const common = {
-      position: `=vec2(${expression(layer.x)}, ${expression(layer.y)})` as const,
-      scale: `=vec2(${expression(layer.scaleX)}, ${expression(layer.scaleY)})` as const,
-      rotation: `=${expression(layer.rotation)}` as const,
-      opacity: `=${expression(layer.opacity)}` as const,
+/** The workload's motion AST, compiled to a native expression. */
+const scalar = (value: Layer["x"]) => expr<number>(expression(value));
+
+export const workloadLayers = (): NodeValue<"raster">[] =>
+  layers.map((layer) => {
+    const motion = {
+      position: vec2(scalar(layer.x), scalar(layer.y)),
+      scale: vec2(scalar(layer.scaleX), scalar(layer.scaleY)),
+      rotation: scalar(layer.rotation),
+      opacity: scalar(layer.opacity),
       motion_blur: 0,
     };
     if (layer.kind === "text")
-      return text(composition, {
-        ...common,
+      return n.text({
+        ...motion,
         content: layer.content,
         font_family: layer.font,
         font_size: layer.size,
@@ -21,8 +25,8 @@ export function workloadLayers(composition: Composition): CompositionNode[] {
         line_height: layer.size * 1.2,
         color: layer.color,
       });
-    return rectangle(composition, {
-      ...common,
+    return n.shape({
+      ...motion,
       geometry_kind: layer.kind,
       width: layer.width,
       height: layer.height,
@@ -30,4 +34,3 @@ export function workloadLayers(composition: Composition): CompositionNode[] {
       fill_paint: layer.color,
     });
   });
-}

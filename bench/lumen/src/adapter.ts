@@ -4,13 +4,7 @@ import { resolve } from "node:path";
 import { encoding } from "@lumen-demos/bench-workload/adapter";
 import type { Adapter } from "@lumen-demos/bench-workload/adapter";
 import { capture, execute } from "@lumen-demos/bench-workload/process";
-import {
-  lumenBinary,
-  lumenSource,
-  nativeCommand,
-  nativeEnvironment,
-  stageFonts,
-} from "@lumen-demos/tooling/native";
+import { lumenCli, nativeCommand, stageFonts } from "@lumen-demos/tooling/native";
 import demo from "./index.js";
 
 function native(directory: string, output: string, frame?: number) {
@@ -31,7 +25,7 @@ function native(directory: string, output: string, frame?: number) {
   });
 }
 
-/** Lumen renders the exported composition JSON natively with lumen-local and linked FFmpeg. */
+/** Lumen renders the exported composition JSON natively with the lumen CLI and its linked FFmpeg. */
 export const adapter: Adapter = {
   tool: "lumen",
   async prepare(directory) {
@@ -46,17 +40,14 @@ export const adapter: Adapter = {
     await execute(native(directory, output, frame));
   },
   async describe() {
-    const binary = lumenBinary("lumen-local");
-    const git = (...args: string[]) =>
-      capture({ binary: "git", args: ["-C", lumenSource, ...args] }).catch(() => "unavailable");
+    const binary = lumenCli();
     return {
       binary,
       binarySha256: createHash("sha256")
         .update(await readFile(binary))
         .digest("hex"),
       version: await capture({ ...native(".", "check"), args: ["--version"] }),
-      sourceRevision: await git("rev-parse", "HEAD"),
-      linkedLibraries: await capture({ binary: "ldd", args: [binary], env: nativeEnvironment() })
+      linkedLibraries: await capture({ binary: "ldd", args: [binary] })
         // Load addresses change with every process.
         .then((libraries) => libraries.replace(/ \(0x[0-9a-f]+\)/g, ""))
         .catch(() => "unavailable"),
