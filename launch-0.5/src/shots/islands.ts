@@ -1,5 +1,4 @@
-import { expr } from "../clock.js";
-import type { Shot } from "../graph.js";
+import { defineComposition, frame, nodes as n } from "@lumiscia/lumen-shared";
 import {
   FOREST,
   GREEN,
@@ -13,7 +12,7 @@ import {
   W,
   YELLOW,
   type Hex,
-} from "../palette.js";
+} from "../theme.js";
 
 /** A 1D LUT of flat colour bands, each up to its upper edge in 0..1. */
 function lut(bands: readonly (readonly [edge: number, color: Hex])[]): string {
@@ -44,19 +43,19 @@ const BANDS = lut([
 ]);
 
 /** Fractal noise cut into flat bands, drifting like a map. */
-export const islands: Shot = (g, t) => {
-  const noise = g.add({
-    type: "fractal_noise",
-    params: {
+export const islands = defineComposition({
+  name: "islands",
+  build: () => {
+    const noise = n.fractal_noise({
       width: W,
       height: H,
       scale: 700,
       octaves: 4,
       seed: 21,
       contrast: 1.5,
-      evolution: expr(`${t.L} * 0.0035`),
-      offset_x: expr(`${t.L} * 2.2`),
-    },
-  });
-  return g.fx("color_grade", noise, { lut_source: BANDS });
-};
+      evolution: frame.mul(0.0035),
+      offset_x: frame.mul(2.2),
+    });
+    return n.color_grade({ lut: BANDS, source: noise });
+  },
+});

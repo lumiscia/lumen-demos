@@ -1,7 +1,9 @@
-import { FPS } from "../../palette.js";
-import { fly, rail, roll, Turtle, type Point, type Sample } from "./track.js";
+import { FPS } from "../../theme.js";
+import { fixed } from "../geometry.js";
+import { fly, roll, type Sample } from "./physics.js";
+import { arc, fwd, lay, rail, type Point } from "./track.js";
 
-/** A moment of the run: where it happens and the film frame it happens on. */
+/** A moment of the run: where it happens and the shot frame it happens on. */
 export interface Beat {
   readonly x: number;
   readonly y: number;
@@ -10,8 +12,8 @@ export interface Beat {
 
 export interface Run {
   readonly length: number;
-  /** `key(..)` arguments for the ball's centre on every frame. */
-  readonly keys: string;
+  /** The ball's centre on every frame, and on the frames it lands, as `[frame, x, y]`. */
+  readonly path: readonly Sample[];
   readonly railA: string;
   readonly railB: string;
   readonly loop: Beat;
@@ -29,21 +31,23 @@ const beat = ([t, x, y]: Sample): Beat => ({ x, y, frame: t * FPS });
 /** Simulates the marble run once: where the ball is on every frame, and when it reaches each piece. */
 function simulate(): Run {
   const trace: Sample[] = [];
-  const a = new Turtle(-60, 76, 34).fwd(400).turn(160, -34).fwd(110);
-  a.turn(115, -360);
-  const [loop, loopOut] = [a.centre, a.last];
-  a.fwd(110).turn(170, -32);
+  const a = lay([-60, 76], 34, [
+    fwd(400),
+    arc(160, -34),
+    fwd(110),
+    arc(115, -360),
+    fwd(110),
+    arc(170, -32),
+  ]);
+  const loop = a.legs[3]!;
   const upper = roll(trace, a.pts, 540);
   const hop = fly(trace, upper.vx, upper.vy, 520);
   const pad = trace[trace.length - 1]!;
   const spring = fly(trace, 600, -984, 650);
   const [, x, y] = trace[trace.length - 1]!;
   const heading = Math.atan2(spring.vy, spring.vx) * (180 / Math.PI);
-  const b = new Turtle(x, y, heading).turn(150, 176 - heading);
-  const [turnEnd, turn] = [b.last, b.centre];
-  b.fwd(1000);
-  const flatEnd = b.last;
-  b.turn(150, 84);
+  const b = lay([x, y], heading, [arc(150, 176 - heading), fwd(1000), arc(150, 84)]);
+  const [turn, flat] = [b.legs[0]!, b.legs[1]!];
   const lower = roll(trace, b.pts, Math.hypot(spring.vx, spring.vy), 360);
   fly(trace, lower.vx, lower.vy, 640);
   const cup = trace[trace.length - 1]!;
@@ -66,29 +70,31 @@ function simulate(): Run {
   const length = Math.ceil(cup[0] * FPS) + 38;
   const stamps = [...new Set([...Array.from({ length }, (_, f) => f), pad[0] * FPS, cup[0] * FPS])];
   stamps.sort((p, q) => p - q);
-  const keys = stamps
-    .map((f) => {
-      const [kx, ky] = at(f / FPS);
-      return `key(${f.toFixed(2)}, vec2(${kx.toFixed(1)}, ${ky.toFixed(1)}))`;
-    })
-    .join(", ");
+  const path = stamps.map((f): Sample => {
+    const [px, py] = at(f / FPS);
+    return [fixed(f, 2), fixed(px, 1), fixed(py, 1)];
+  });
   const chimes: Beat[] = [];
-  for (let i = turnEnd + 22; i < flatEnd - 10; i += 20) {
+  for (let i = turn.end + 22; i < flat.end - 10; i += 20) {
     const [cx, cy] = b.pts[i]!;
     chimes.push({ x: cx, y: cy, frame: lower.times[i]! * FPS });
   }
   return {
     length,
-    keys,
+    path,
     railA: rail(a.pts, 1),
     railB: rail(b.pts, -1),
-    loop: { x: loop[0], y: loop[1], frame: upper.times[loopOut]! * FPS },
+    loop: { x: loop.centre![0], y: loop.centre![1], frame: upper.times[loop.end]! * FPS },
     first: upper.times[60]! * FPS,
     apex: beat(hop.apex),
     pad: beat(pad),
-    turn: { x: turn[0], y: turn[1], frame: lower.times[Math.floor(turnEnd / 2)]! * FPS },
+    turn: {
+      x: turn.centre![0],
+      y: turn.centre![1],
+      frame: lower.times[Math.floor(turn.end / 2)]! * FPS,
+    },
     chimes,
-    chimeRail: [b.pts[turnEnd + 10]!, b.pts[flatEnd]!],
+    chimeRail: [b.pts[turn.end + 10]!, b.pts[flat.end]!],
     cup: beat(cup),
   };
 }

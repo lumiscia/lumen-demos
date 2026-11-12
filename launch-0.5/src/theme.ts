@@ -16,6 +16,8 @@ export const GREEN: Hex = "#1fa463";
 export const FOREST: Hex = "#0f4c3a";
 export const MINT: Hex = "#b9ecd4";
 export const PEACH: Hex = "#ffc7a6";
+/** Shadows are warm, so paper reads as lying on paper. */
+export const SHADOW: Hex = "#1c0a04";
 
 export const SERIF = "Instrument Serif";
 export const MONO = "Geist Mono";

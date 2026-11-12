@@ -1,25 +1,44 @@
-import { expr } from "../clock.js";
-import type { Shot } from "../graph.js";
-import { CX, CY, INK, ORANGE, PINK, RED, YELLOW } from "../palette.js";
+import {
+  abs,
+  defineComposition,
+  frame,
+  min,
+  nodes as n,
+  noise,
+  pow,
+  vec2,
+} from "@lumiscia/lumen-shared";
+import { bg, stack } from "../components/layers.js";
+import { fixed } from "../lib/geometry.js";
+import { CX, CY, INK, ORANGE, PINK, RED, YELLOW } from "../theme.js";
 
 const RAMP = [YELLOW, ORANGE, RED, PINK];
+const [BARS, PITCH, BW] = [44, 42, 24];
 
 /** A waveform driven by seeded noise. */
-export const wave: Shot = (g, t) => {
-  const [n, pitch, bw] = [44, 42, 24];
-  const x0 = CX - ((n - 1) * pitch) / 2;
-  const bars = Array.from({ length: n }, (_, i) => {
-    const centre = Math.abs(i - (n - 1) / 2) / ((n - 1) / 2);
-    const env = 0.25 + 0.75 * Math.sin((Math.PI * i) / (n - 1)) ** 1.5;
-    const height = `min(940, 30 + ${(1700 * env).toFixed(0)} * pow(abs(noise(5, ${(i * 0.13).toFixed(2)} + ${t.L} * 0.055)), 1.2))`;
-    return g.shape({
-      geometry_kind: "rectangle",
-      position: expr(`vec2(${(x0 + i * pitch - bw / 2).toFixed(1)}, ${CY} - ${height} / 2)`),
-      width: bw,
-      height: expr(height),
-      border_radius: bw / 2,
-      fill_paint: RAMP[Math.min(3, Math.trunc(centre * 4))]!,
+export const wave = defineComposition({
+  name: "wave",
+  build: () => {
+    const x0 = CX - ((BARS - 1) * PITCH) / 2;
+    const bars = Array.from({ length: BARS }, (_, i) => {
+      const centre = Math.abs(i - (BARS - 1) / 2) / ((BARS - 1) / 2);
+      const env = 0.25 + 0.75 * Math.sin((Math.PI * i) / (BARS - 1)) ** 1.5;
+      const level = abs(noise(5, frame.mul(0.055).add(fixed(i * 0.13, 2))));
+      const height = min(
+        940,
+        pow(level, 1.2)
+          .mul(fixed(1700 * env))
+          .add(30),
+      );
+      return n.shape({
+        geometry_kind: "rectangle",
+        position: vec2(fixed(x0 + i * PITCH - BW / 2, 1), height.div(-2).add(CY)),
+        width: BW,
+        height,
+        border_radius: BW / 2,
+        fill_paint: RAMP[Math.min(3, Math.trunc(centre * 4))]!,
+      });
     });
-  });
-  return g.stack(g.bg(INK), ...bars);
-};
+    return stack(bg(INK), ...bars);
+  },
+});

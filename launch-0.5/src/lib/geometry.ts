@@ -1,4 +1,9 @@
-import { Random } from "./random.js";
+import { seeded } from "./random.js";
+
+/** `value` rounded to `digits` decimals, as `toFixed` rounds. */
+export function fixed(value: number, digits = 0): number {
+  return Number(value.toFixed(digits));
+}
 
 export function circleD(cx: number, cy: number, r: number): string {
   const f = (v: number) => v.toFixed(1);
@@ -17,7 +22,7 @@ export function polarD(fn: (theta: number) => number, radius: number, n = 144): 
 
 /** A soft irregular blob as a closed polyline. */
 export function blobD(cx: number, cy: number, radius: number, seed: number, n = 96): string {
-  const rnd = new Random(seed);
+  const rnd = seeded(seed);
   const waves = [2, 3, 5].map((k) => [k, rnd.uniform(0.05, 0.16), rnd.uniform(0, 6.28)] as const);
   const points = Array.from({ length: n }, (_, i) => {
     const th = (2 * Math.PI * i) / n;

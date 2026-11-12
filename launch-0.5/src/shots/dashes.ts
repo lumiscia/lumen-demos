@@ -1,6 +1,14 @@
-import { expr } from "../clock.js";
-import type { Shot } from "../graph.js";
-import { CY, GREEN, INK, ORANGE, PAPER, PINK, RED, W, YELLOW, type Hex } from "../palette.js";
+import {
+  defineComposition,
+  frame,
+  nodes as n,
+  outBack,
+  progress,
+  vec2,
+} from "@lumiscia/lumen-shared";
+import { shadow } from "../components/effects.js";
+import { bg, path, stack } from "../components/layers.js";
+import { CY, GREEN, INK, ORANGE, PAPER, PINK, RED, W, YELLOW, type Hex } from "../theme.js";
 
 const ROWS: readonly (readonly [
   row: number,
@@ -19,17 +27,28 @@ const ROWS: readonly (readonly [
 ];
 
 /** The line splits into rows of marching dashes. */
-export const dashes: Shot = (g, t) => {
-  const rows = ROWS.map(([k, dash, v, color, width]) => {
-    const a = Math.abs(k) * 1.5 - 2;
-    return g.path(`M -400 0 L ${W + 400} 0`, {
-      stroke: color,
-      width: expr(`${width} * (0.2 + 0.8 * ${t.ez(a, a + 18, "out_back")})`),
-      position: expr(`vec2(0, ${CY} + ${k * 138} * ${t.ez(a, a + 22, "out_back")})`),
-      stroke_dash: dash,
-      stroke_dash_offset: expr(`${t.L} * ${v} + ${k * 37}`),
+export const dashes = defineComposition({
+  name: "dashes",
+  build: () => {
+    const rows = ROWS.map(([k, dash, v, color, width]) => {
+      const a = Math.abs(k) * 1.5 - 2;
+      return path(`M -400 0 L ${W + 400} 0`, {
+        stroke: color,
+        width: outBack(progress(a, a + 18))
+          .mul(0.8)
+          .add(0.2)
+          .mul(width),
+        position: vec2(
+          0,
+          outBack(progress(a, a + 22))
+            .mul(k * 138)
+            .add(CY),
+        ),
+        stroke_dash: dash,
+        stroke_dash_offset: frame.mul(v).add(k * 37),
+      });
     });
-  });
-  const blurred = g.fx("motion_blur", g.stack(...rows), { samples: 12 });
-  return g.stack(g.bg(PAPER), g.shadow(blurred, { dx: 5, dy: 8, radius: 9, opacity: 0.22 }));
-};
+    const blurred = n.motion_blur({ samples: 12, source: stack(...rows) });
+    return stack(bg(PAPER), shadow(blurred, { dx: 5, dy: 8, radius: 9, opacity: 0.22 }));
+  },
+});

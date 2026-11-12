@@ -1,43 +1,47 @@
-import { expr } from "../clock.js";
-import type { Shape, Shot } from "../graph.js";
-import { CX, CY, INK, PAPER, PINK, YELLOW } from "../palette.js";
+import {
+  defineComposition,
+  frame,
+  max,
+  nodes as n,
+  spring,
+  vec2,
+  type Expr,
+} from "@lumiscia/lumen-shared";
+import { bg, stack, type ShapeProps } from "../components/layers.js";
+import { CX, CY, INK, PAPER, PINK, YELLOW, type Hex } from "../theme.js";
+
+const D = 680;
+const DISC: ShapeProps = { geometry_kind: "ellipse", width: D, height: D, motion_blur: 180 };
+
+/** A disc's left edge, flying in from `side` and settling just off centre. */
+const flight = (side: -1 | 1, delay: number) =>
+  spring(max(0, frame.sub(delay).div(60)), 150, 11)
+    .mul(-side * 1300)
+    .add(CX + side * 1500)
+    .sub(frame.mul(side * 0.8))
+    .sub(D / 2);
 
 /** Two inks crossing: where yellow prints over pink, the brand orange appears. */
-export const overprint: Shot = (g, t) => {
-  const d = 680;
-  const xa = `(${CX - 1500} + ${1500 - 200} * spring(max(0, (${t.L} + 2) / 60), 150, 11) + ${t.L} * 0.8)`;
-  const xb = `(${CX + 1500} - ${1500 - 200} * spring(max(0, (${t.L} - 4) / 60), 150, 11) - ${t.L} * 0.8)`;
-  const ink = (x: string, dy: number, fill: typeof YELLOW) =>
-    g.shape({
-      geometry_kind: "ellipse",
-      position: expr(`vec2(${x} - ${d / 2}, ${CY - d / 2 + dy})`),
-      width: d,
-      height: d,
-      fill_paint: fill,
-      motion_blur: 180,
+export const overprint = defineComposition({
+  name: "overprint",
+  build: () => {
+    const [a, b] = [flight(-1, -2), flight(1, 4)];
+    const ink = (x: Expr<number>, dy: number, fill: Hex) =>
+      n.shape({ ...DISC, position: vec2(x, CY - D / 2 + dy), fill_paint: fill });
+    const keyline = (x: Expr<number>, y: number) =>
+      n.shape({
+        ...DISC,
+        position: vec2(x, y),
+        fill_enabled: false,
+        stroke_enabled: true,
+        stroke_paint: INK,
+        stroke_width: 4,
+      });
+    const printed = n.merge({
+      base: n.merge({ base: bg(PAPER), overlay: ink(a, -40, YELLOW), blend_mode: "multiply" }),
+      overlay: ink(b, 40, PINK),
+      blend_mode: "multiply",
     });
-  const a = ink(xa, -40, YELLOW);
-  const b = ink(xb, 40, PINK);
-  const keyline: Shape = {
-    geometry_kind: "ellipse",
-    width: d,
-    height: d,
-    fill_enabled: false,
-    stroke_enabled: true,
-    stroke_paint: INK,
-    stroke_width: 4,
-    motion_blur: 180,
-  };
-  const la = g.shape({
-    position: expr(`vec2(${xa} - ${d / 2} + 14, ${CY - d / 2 - 52})`),
-    ...keyline,
-  });
-  const lb = g.shape({
-    position: expr(`vec2(${xb} - ${d / 2} - 12, ${CY - d / 2 + 54})`),
-    ...keyline,
-  });
-  const printed = g.merge(g.merge(g.bg(PAPER), a, { blend_mode: "multiply" }), b, {
-    blend_mode: "multiply",
-  });
-  return g.stack(printed, la, lb);
-};
+    return stack(printed, keyline(a.add(14), CY - D / 2 - 52), keyline(b.sub(12), CY - D / 2 + 54));
+  },
+});

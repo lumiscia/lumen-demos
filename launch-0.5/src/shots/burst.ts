@@ -1,34 +1,47 @@
-import { expr } from "../clock.js";
-import type { Shot } from "../graph.js";
-import { CX, CY, FOREST, ORANGE, PAPER, PINK, RED, YELLOW } from "../palette.js";
+import {
+  defineComposition,
+  fract,
+  frame,
+  max,
+  nodes as n,
+  pow,
+  sin,
+  vec2,
+} from "@lumiscia/lumen-shared";
+import { shadow } from "../components/effects.js";
+import { bg, disc, stack } from "../components/layers.js";
+import { fixed } from "../lib/geometry.js";
+import { CX, CY, FOREST, ORANGE, PAPER, PINK, RED, YELLOW } from "../theme.js";
 
 const COLORS = [RED, PAPER, FOREST, YELLOW];
+const [RINGS, SPOKES] = [7, 16];
 
 /** Flying through rings of dashes that grow as they pass. */
-export const burst: Shot = (g, t) => {
-  const [rings, spokes] = [7, 16];
-  const dashes = Array.from({ length: rings }, (_, j) => {
-    const u = `fract(${t.L} / 34 + ${(j / rings).toFixed(3)})`;
-    const rad = `(40 * pow(44, ${u}))`;
-    const [w, h] = [`max(1, 0.3 * ${rad})`, `max(1, 0.06 * ${rad})`];
-    return g.shape({
-      geometry_kind: "rectangle",
-      position: expr(`vec2(${CX} + ${rad}, ${CY} - ${h} / 2)`),
-      width: expr(w),
-      height: expr(h),
-      border_radius: expr(`${h} / 2`),
-      anchor: expr(`vec2(0 - ${rad}, ${h} / 2)`),
-      rotation: j * 9,
-      fill_paint: COLORS[j % 4]!,
-      opacity: expr(`clamp(${u} * 8, 0, 1)`),
-      repeat: { count: spokes, rotation_offset: 360 / spokes },
+export const burst = defineComposition({
+  name: "burst",
+  build: () => {
+    const dashes = Array.from({ length: RINGS }, (_, j) => {
+      const u = fract(frame.div(34).add(fixed(j / RINGS, 3)));
+      const rad = pow(44, u).mul(40);
+      const [w, h] = [max(1, rad.mul(0.3)), max(1, rad.mul(0.06))];
+      return n.shape({
+        geometry_kind: "rectangle",
+        position: vec2(rad.add(CX), h.div(-2).add(CY)),
+        width: w,
+        height: h,
+        border_radius: h.div(2),
+        anchor: vec2(rad.mul(-1), h.div(2)),
+        rotation: j * 9,
+        fill_paint: COLORS[j % 4]!,
+        opacity: u.mul(8).clamp(0, 1),
+        repeat: { count: SPOKES, rotation_offset: 360 / SPOKES },
+      });
     });
-  });
-  const core = g.disc(CX, CY, 60, ORANGE, {
-    scale: expr(`vec2(1, 1) * (1 + 0.25 * sin(${t.L} * 0.4))`),
-  });
-  return g.stack(
-    g.bg(PINK),
-    g.shadow(g.stack(...dashes, core), { dx: 4, dy: 6, radius: 7, opacity: 0.25 }),
-  );
-};
+    const pulse = sin(frame.mul(0.4)).mul(0.25).add(1);
+    const core = disc(CX, CY, 60, ORANGE, { scale: vec2(1, 1).mul(pulse) });
+    return stack(
+      bg(PINK),
+      shadow(stack(...dashes, core), { dx: 4, dy: 6, radius: 7, opacity: 0.25 }),
+    );
+  },
+});

@@ -25,7 +25,7 @@ These are the films and demos made with [Lumen](https://github.com/lumiscia/lume
 <td width="33%" valign="top">
 <img src=".github/readme/launch-0.5.gif" alt="Excerpt from the Lumen 0.5.0 launch film: cut-paper shots of dashed rings, a sunset, a paper flower, a stacking toy, contour maps and a marble run lighting up lamps." /><br/>
 <b><a href="launch-0.5/">Launch 0.5</a></b><br/>
-The 0.5.0 launch film: one flat graph of cut-paper shots on a switch, each shot under <code>src/shots/</code>.
+The 0.5.0 launch film: cut-paper shots on a switch, each a nested composition under <code>src/shots/</code>.
 </td>
 <td width="33%" valign="top">
 <img src=".github/readme/overview-0.5.gif" alt="Excerpt from “A video is a file”: kinetic type over file names, then “Write it”, “Diff it”, “Generate it” and “Render it” over a node graph and generated shapes." /><br/>
