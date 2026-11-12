@@ -3,7 +3,6 @@ import { resolve } from "node:path";
 import { defineConfig } from "vite";
 import type { Plugin } from "vite";
 import react from "@vitejs/plugin-react";
-import wasm from "vite-plugin-wasm";
 
 /** Serves `@lumen-demos/<id>`'s `output/render.mp4` at `/renders/<id>.mp4`, with ranges. */
 function renders(): Plugin {
@@ -33,10 +32,9 @@ function renders(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [wasm(), react(), renders()],
+  plugins: [react(), renders()],
   publicDir: false,
   build: { target: "esnext" },
-  optimizeDeps: { exclude: ["@lumiscia/lumen-bindings"] },
   server: {
     port: 5176,
     strictPort: true,

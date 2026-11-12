@@ -48,11 +48,7 @@ try {
   );
   const error = await page.evaluate(() => window.__lumenDemo?.error);
   if (error) throw new Error(error);
-  await page.evaluate(async (requested) => {
-    await window.__lumenDemo?.seek(requested);
-  }, frame);
-  if (values.page) await page.screenshot({ path: output, fullPage: true });
-  else {
+  if (!values.page) {
     await page.setViewportSize({ width: 1920, height: 1080 });
     await page
       .locator(".surface")
@@ -67,11 +63,14 @@ try {
           zIndex: "100",
         });
       });
-    await page.evaluate(async (requested) => {
-      await window.__lumenDemo?.seek(requested);
-    }, frame);
-    await page.locator("canvas[data-canvas=lumen]").screenshot({ path: output });
   }
+  // The seek resolves once the frame is submitted; two animation frames let the page composite it.
+  await page.evaluate(async (requested) => {
+    await window.__lumenDemo?.seek(requested);
+    for (let i = 0; i < 2; i++) await new Promise(requestAnimationFrame);
+  }, frame);
+  if (values.page) await page.screenshot({ path: output, fullPage: true });
+  else await page.locator(".preview canvas").screenshot({ path: output });
   console.log(output);
 } finally {
   await browser?.close();

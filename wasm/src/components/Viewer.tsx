@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Player, createLumenPreview, useLumenPreview } from "@lumiscia/lumen-react";
+import type { LumenPreviewTimeUpdate } from "@lumiscia/lumen-react";
 import type { Demo, Timeline } from "@lumen-demos/tooling";
 import type { LumenComposition } from "@lumiscia/lumen-shared";
-import { usePreview } from "../preview/use-preview.js";
 import { Transport } from "./Transport.js";
 
 declare global {
@@ -22,11 +23,22 @@ interface ViewerProps {
   readonly time: Timeline;
 }
 
+/** How far the native video may drift from the preview before it is moved back, in seconds. */
+const DRIFT = 0.15;
+
 export function Viewer({ demo, composition, time }: ViewerProps) {
-  const [playing, setPlaying] = useState(false);
+  const preview = useMemo(createLumenPreview, []);
+  const state = useLumenPreview(preview);
+  const fonts = useMemo(
+    () => Object.fromEntries(demo.fonts.map(({ family, url }) => [family, url.href])),
+    [demo],
+  );
   const [artifact, setArtifact] = useState(false);
   const video = useRef<HTMLVideoElement>(null);
-  const preview = usePreview(demo, composition, time, playing && !artifact);
+
+  useEffect(() => {
+    void preview.seek(Number(new URLSearchParams(location.search).get("frame") ?? 0));
+  }, [preview]);
 
   useEffect(() => {
     const abort = new AbortController();
@@ -41,17 +53,18 @@ export function Viewer({ demo, composition, time }: ViewerProps) {
   }, [demo]);
 
   const seek = async (frame: number) => {
-    setPlaying(false);
+    preview.pause();
     if (video.current) video.current.currentTime = frame / time.fps;
     await preview.seek(frame);
+    await preview.whenReady();
   };
 
   useEffect(() => {
     window.__lumenDemo = {
       id: demo.id,
-      ready: preview.ready,
-      frame: preview.frame,
-      error: preview.error,
+      ready: state.isLoaded,
+      frame: state.frame,
+      error: state.error,
       seek,
     };
     return () => {
@@ -60,30 +73,17 @@ export function Viewer({ demo, composition, time }: ViewerProps) {
   });
 
   useEffect(() => {
-    if (!video.current) return;
-    if (playing) void video.current.play().catch(() => setPlaying(false));
-    else video.current.pause();
-  }, [playing]);
-
-  useEffect(() => {
     const element = video.current;
-    if (!artifact || !element || !playing) return;
-    let handle = 0;
-    let stopped = false;
-    const next = (_now: number, metadata: VideoFrameCallbackMetadata) => {
-      void preview
-        .seek(Math.round(metadata.mediaTime * time.fps))
-        .catch(() => setPlaying(false))
-        .finally(() => {
-          if (!stopped) handle = element.requestVideoFrameCallback(next);
-        });
-    };
-    handle = element.requestVideoFrameCallback(next);
-    return () => {
-      stopped = true;
-      element.cancelVideoFrameCallback(handle);
-    };
-  }, [artifact, playing, time, preview.seek]);
+    if (!element) return;
+    if (state.isPlaying) void element.play().catch(() => {});
+    else element.pause();
+  }, [state.isPlaying, artifact]);
+
+  const follow = useCallback(({ timeMs }: LumenPreviewTimeUpdate) => {
+    const element = video.current;
+    if (element && !element.paused && Math.abs(element.currentTime - timeMs / 1000) > DRIFT)
+      element.currentTime = timeMs / 1000;
+  }, []);
 
   return (
     <section className="viewer">
@@ -91,13 +91,16 @@ export function Viewer({ demo, composition, time }: ViewerProps) {
         <figure>
           <figcaption>WASM preview</figcaption>
           <div className="surface">
-            <canvas
-              ref={preview.canvas}
-              width={time.width}
-              height={time.height}
-              data-canvas="lumen"
+            <Player
+              preview={preview}
+              composition={composition}
+              fonts={fonts}
+              loop
+              logLevel="error"
+              onTimeUpdate={follow}
+              className="preview"
             />
-            {!preview.ready && !preview.error ? (
+            {!state.isLoaded && !state.error ? (
               <div className="loading">Loading renderer…</div>
             ) : null}
           </div>
@@ -119,19 +122,19 @@ export function Viewer({ demo, composition, time }: ViewerProps) {
         ) : null}
       </div>
       <Transport
-        frame={preview.frame}
+        frame={state.frame}
         total={time.frames}
         fps={time.fps}
-        playing={playing}
-        disabled={!preview.ready}
-        onToggle={() => setPlaying(!playing)}
+        playing={state.isPlaying}
+        disabled={!state.isLoaded}
+        onToggle={() => (state.isPlaying ? preview.pause() : preview.play())}
         onSeek={(frame) => {
           void seek(frame);
         }}
       />
-      {preview.error ? (
+      {state.error ? (
         <pre className="error" role="alert">
-          {preview.error}
+          {state.error}
         </pre>
       ) : null}
     </section>
