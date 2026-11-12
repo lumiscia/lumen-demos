@@ -2,7 +2,7 @@ import { spawn } from "node:child_process";
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { Lumen } from "@lumiscia/lumen-sdk";
-import { lumenBinary, nativeEnvironment, stageFonts } from "./native.js";
+import { serverBinary, nativeEnvironment, stageFonts } from "./native.js";
 import type { Project } from "./project.js";
 
 /** Runs `lumen-server` with this package's fonts and media root until it is interrupted. */
@@ -12,7 +12,7 @@ export async function serve(project: Project, bind: string): Promise<void> {
   );
   if (existing) throw new Error(`A server already responds at http://${bind}; reuse it.`);
   const fontDir = await stageFonts(project.demo.fonts, resolve(project.output, "fonts"));
-  const child = spawn(lumenBinary("lumen-server"), ["--bind", bind], {
+  const child = spawn(serverBinary(), ["--bind", bind], {
     cwd: project.root,
     env: { ...nativeEnvironment(), LUMEN_FONT_DIR: fontDir, LUMEN_MEDIA_ROOT: project.root },
     stdio: "inherit",

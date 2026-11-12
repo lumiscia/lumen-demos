@@ -15,6 +15,7 @@
     "check": "tsc --noEmit"
   },
   "dependencies": {
+    "@lumiscia/lumen-cli": "catalog:",
     "@lumiscia/lumen-sdk": "catalog:",
     "@lumiscia/lumen-shared": "catalog:",
     "tsx": "catalog:"

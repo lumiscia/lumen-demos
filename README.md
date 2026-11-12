@@ -48,7 +48,7 @@ pnpm dev                            # gallery at http://127.0.0.1:5176
 pnpm --filter ./launch-0.5 render  # or: cd launch-0.5 && pnpm render
 ```
 
-Native rendering uses `lumen-local` from a sibling `../lumen-oss` release build; set `LUMEN_SOURCE` for another checkout or `LUMEN_LOCAL_BIN` for a binary. It needs a supported GPU and FFmpeg's shared libraries, found through `LUMEN_FFMPEG_LIB_DIR` or `~/.local/ffmpeg/lib`.
+Native rendering uses the `lumen` CLI that `@lumiscia/lumen-cli` installs, with FFmpeg linked in; set `LUMEN_BIN` for another binary. It needs a GPU with Vulkan on Linux or Metal on macOS.
 
 Run these from a composition's directory, or with `pnpm --filter ./<dir> <script>`:
 
@@ -56,7 +56,7 @@ Run these from a composition's directory, or with `pnpm --filter ./<dir> <script
 pnpm export                         # output/composition.json
 pnpm render                         # output/render.mp4
 pnpm render --frame 176             # output/frame-176.png
-pnpm exec lumen-demo check          # validate with lumen-local --check
+pnpm exec lumen-demo check          # validate with lumen --check
 pnpm exec lumen-demo info           # size, frame rate and length
 ```
 
@@ -65,7 +65,7 @@ pnpm exec lumen-demo info           # size, frame rate and length
 <details>
 <summary>Rendering through the Node SDK</summary>
 
-Run `pnpm exec lumen-demo serve` (a `lumen-server` with the package's fonts, `LUMEN_SERVER_BIN` to override) and, in another terminal, `pnpm render --server http://127.0.0.1:8080`. Set `LUMISCIA_API_KEY` if the server needs a token.
+Run `pnpm exec lumen-demo serve` (a `lumen-server` with the package's fonts, from a sibling `../lumen-oss` release build, `LUMEN_SOURCE` or `LUMEN_SERVER_BIN` to override) and, in another terminal, `pnpm render --server http://127.0.0.1:8080`. Set `LUMISCIA_API_KEY` if the server needs a token.
 
 </details>
 

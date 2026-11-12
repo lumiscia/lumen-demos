@@ -9,7 +9,7 @@ const usage = `Usage: lumen-demo <command> [options], run from a composition pac
 
   info                        Print the composition's size, frame rate and length
   export [--output <path>]    Write the composition JSON (output/composition.json)
-  check                       Validate the composition with lumen-local --check
+  check                       Validate the composition with lumen --check
   render [--frame <n>]        Render natively to output/render.mp4, or one frame to a PNG
          [--output <path>]
          [--quality <preset>] [--codec <codec>] [--encoder <name>]

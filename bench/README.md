@@ -24,7 +24,7 @@ pnpm bench stills             # render the same frames with each tool and compar
 pnpm bench run --runs 3
 ```
 
-`--tool lumen` (or `remotion`, `hyperframes`, repeatable) limits any command to some tools. Preparation exports and checks the Lumen JSON, ensures each browser tool's managed Chrome, bundles Remotion with its CLI, and generates and lints the HyperFrames project. It needs a release `../lumen-oss/target/release/lumen-local` (or `LUMEN_LOCAL_BIN`), system FFmpeg/FFprobe, and FFmpeg's libraries for Lumen (`LUMEN_FFMPEG_LIB_DIR` when needed). It never rebuilds the engine.
+`--tool lumen` (or `remotion`, `hyperframes`, repeatable) limits any command to some tools. Preparation exports and checks the Lumen JSON, ensures each browser tool's managed Chrome, bundles Remotion with its CLI, and generates and lints the HyperFrames project. It needs the `lumen` CLI from `@lumiscia/lumen-cli` (or `LUMEN_BIN`) and system FFmpeg/FFprobe. It never rebuilds the engine.
 
 The source fingerprint covers `bench/`, the fonts, tooling and the lockfile, and each tool's `describe` (package versions, browser, encoder, the Lumen binary's SHA-256 and linked libraries) must match what it was prepared with; otherwise run and stills refuse, and you prepare again. Default `--cache mixed` means one cold workspace run then warm workspace repetitions. `--cache fresh` empties controlled directories before every repetition. Three runs provide two warm samples; increase repetitions for stronger estimates.
 
@@ -36,7 +36,7 @@ Everything is written under `bench/output/`: `prepared/<tool>/` holds the built 
 
 ## Methodology
 
-A sample measures wall time immediately before spawning the tool's own render CLI as a **fresh process** (`lumen-local`, `remotion render` on the prepared bundle, `hyperframes render` on the prepared project) through process exit: startup, assets/fonts, rendering/capture, encode, and mux. Installation, export/bundling, machine probing, artifact validation, and report generation are excluded. All-tools runs are sequential and rotate starting order each repetition: Lumen/Remotion/HyperFrames, Remotion/HyperFrames/Lumen, HyperFrames/Lumen/Remotion.
+A sample measures wall time immediately before spawning the tool's own render CLI as a **fresh process** (`lumen`, `remotion render` on the prepared bundle, `hyperframes render` on the prepared project) through process exit: startup, assets/fonts, rendering/capture, encode, and mux. Installation, export/bundling, machine probing, artifact validation, and report generation are excluded. All-tools runs are sequential and rotate starting order each repetition: Lumen/Remotion/HyperFrames, Remotion/HyperFrames/Lumen, HyperFrames/Lumen/Remotion.
 
 Target: MP4, software libx264, medium, CRF 18, yuv420p, no audio. Both browser tools use one capture worker and JPEG quality 100; Lumen uses native pixels. Installed HyperFrames 0.8.225 maps `standard` to medium/18. Encoder libraries, internal threading, pipeline overlap, color conversion, capture methods, and browser versions differ. Matching flags **do not establish encoder binary parity**. This measures end-to-end tool performance, not isolated rasterizer throughput or equal resource usage.
 

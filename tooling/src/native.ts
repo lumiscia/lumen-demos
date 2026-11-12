@@ -1,20 +1,37 @@
 import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
 import { copyFile, mkdir, rm } from "node:fs/promises";
+import { createRequire } from "node:module";
 import { homedir } from "node:os";
 import { basename, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { DemoFont } from "./index.js";
 
 const workspace = fileURLToPath(new URL("../../", import.meta.url));
-/** The Lumen checkout whose release binaries render natively: `LUMEN_SOURCE`, or `../lumen-oss`. */
+/** The Lumen checkout whose release `lumen-server` serves renders: `LUMEN_SOURCE`, or `../lumen-oss`. */
 export const lumenSource = resolve(workspace, process.env.LUMEN_SOURCE ?? "../lumen-oss");
 
-export function lumenBinary(name: "lumen-local" | "lumen-server"): string {
-  const variable = name === "lumen-local" ? "LUMEN_LOCAL_BIN" : "LUMEN_SERVER_BIN";
-  const binary = process.env[variable] ?? resolve(lumenSource, "target/release", name);
+/** The `lumen` CLI from `@lumiscia/lumen-cli`, or `LUMEN_BIN`. */
+export function lumenCli(): string {
+  if (process.env.LUMEN_BIN) return process.env.LUMEN_BIN;
+  const platform = `@lumiscia/lumen-cli-${process.platform}-${process.arch}`;
+  const cli = createRequire(
+    createRequire(import.meta.url).resolve("@lumiscia/lumen-cli/package.json"),
+  );
+  try {
+    return cli.resolve(`${platform}/bin/lumen`);
+  } catch {
+    throw new Error(`${platform} is not installed; set LUMEN_BIN to a lumen binary.`);
+  }
+}
+
+export function serverBinary(): string {
+  const binary =
+    process.env.LUMEN_SERVER_BIN ?? resolve(lumenSource, "target/release/lumen-server");
   if (!existsSync(binary))
-    throw new Error(`${name} missing: ${binary}. Build it in ${lumenSource} or set ${variable}.`);
+    throw new Error(
+      `lumen-server missing: ${binary}. Build it in ${lumenSource} or set LUMEN_SERVER_BIN.`,
+    );
   return binary;
 }
 
@@ -45,7 +62,7 @@ export interface NativeRender {
   readonly mediaRoot: string;
   /** Renders one PNG frame instead of the whole video. */
   readonly frame?: number;
-  /** Extra `lumen-local` flags for video, such as `--encoder libx264 --crf 18`. */
+  /** Extra `lumen` flags for video, such as `--encoder libx264 --crf 18`. */
   readonly videoArgs?: readonly string[];
 }
 
@@ -67,7 +84,7 @@ export function nativeCommand(render: NativeRender): Command {
   ];
   if (render.frame !== undefined) args.push("--frame", String(render.frame));
   else args.push(...(render.videoArgs ?? []));
-  return { binary: lumenBinary("lumen-local"), args, env: nativeEnvironment() };
+  return { binary: lumenCli(), args, env: process.env };
 }
 
 /** Runs a command with inherited stdio, rejecting on a nonzero exit. */
