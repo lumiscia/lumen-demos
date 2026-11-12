@@ -1,9 +1,4 @@
-export const timing = {
-  fps: 30,
-  durationSeconds: 12,
-  frames: 360,
-  poster: 250,
-} as const;
+export const duration = 360;
 
 /** Frames where one movement hands its energy to the next. */
 export const beats = {

@@ -1,32 +1,31 @@
-import type { Composition } from "@lumiscia/lumen-shared";
-import type { Film } from "../shared/film.js";
-import { palette } from "../shared/palette.js";
-import { composite, rectangle } from "../shared/scene.js";
-import { beats } from "./motion.js";
-import { planCard, keyFlight } from "./parts/plans.js";
-import { programBlock } from "./parts/program.js";
-import { sockets } from "./parts/sockets.js";
-import { headline } from "./parts/type.js";
-
-function build(composition: Composition) {
-  const flights = [0, 1, 2].flatMap((index) =>
-    (["S", "T"] as const).map((id) => keyFlight(composition, index, id)),
-  );
-  return composite(composition, [
-    rectangle(composition, { width: 1920, height: 1080, fill_paint: palette.paper }),
-    ...flights.map((flight) => flight.tether),
-    ...programBlock(composition, "T"),
-    ...programBlock(composition, "S"),
-    ...[0, 1, 2].flatMap((index) => planCard(composition, index)),
-    ...flights.flatMap((flight) => flight.key),
-    ...sockets(composition),
-    ...headline(composition),
-  ]);
-}
+import { defineComposition, nodes as n } from "@lumiscia/lumen-shared";
+import { backdrop } from "../components/primitives.js";
+import { headline } from "./components/headline.js";
+import { keyFlight } from "./components/key.js";
+import { planCard } from "./components/plan-card.js";
+import { programBlock } from "./components/program.js";
+import { bindings } from "./scenes/bindings.js";
+import { beats } from "./timing.js";
 
 /** Compile once, keep what works: matching plans share one compiled shader program. */
-export const shaderCache: Film = {
+export const shaderCache = defineComposition({
   name: "compile-once",
-  frames: beats.duration * beats.fps,
-  build,
-};
+  duration: beats.duration * beats.fps,
+  build: () => {
+    const flights = [0, 1, 2].flatMap((index) =>
+      (["S", "T"] as const).map((id) => keyFlight(index, id)),
+    );
+    return n.raster_multimerge({
+      layers: [
+        backdrop(),
+        ...flights.map((flight) => flight.tether),
+        ...programBlock("T"),
+        ...programBlock("S"),
+        ...[0, 1, 2].flatMap((index) => planCard(index)),
+        ...flights.flatMap((flight) => flight.key),
+        ...bindings(),
+        ...headline(),
+      ],
+    });
+  },
+});

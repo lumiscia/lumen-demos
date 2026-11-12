@@ -1,50 +1,52 @@
-import type { Composition } from "@lumiscia/lumen-shared";
-import { palette } from "../../shared/palette.js";
-import { rectangle } from "../../shared/scene.js";
-import { between, expression, tween } from "../../shared/tween.js";
-import { beats, half, square } from "../stage.js";
+import { ease, tween, vec2 } from "@lumiscia/lumen-shared";
+import { rect } from "../../components/primitives.js";
+import { between } from "../../lib/clock.js";
+import { palette } from "../../theme.js";
+import { beats, half, square } from "../timing.js";
 
 /** The square at rest; it opens into the aperture and is rebuilt at the end. */
-export function hero(composition: Composition) {
-  const shrink = `(${tween(1, 0, beats.aperture, 12, "in_back")} + ${tween(0, 1, beats.rest - 1, 1, "linear")})`;
-  const squash = `${tween(0, 0.14, 2, 4, "out_quad")} * ${tween(1, 0, 6, 10, "out_back")}`;
-  return rectangle(composition, {
+export function hero() {
+  const shrink = tween(1, 0, beats.aperture, 12, ease.inBack).add(
+    tween(0, 1, beats.rest - 1, 1, ease.linear),
+  );
+  const squash = tween(0, 0.14, 2, 4, ease.outQuad).mul(tween(1, 0, 6, 10, ease.outBack));
+  return rect({
     width: square.size,
     height: square.size,
     position: [square.x - half, square.y - half],
     anchor: [half, half],
-    scale: expression(`vec2((1 + ${squash}) * ${shrink}, (1 - ${squash}) * ${shrink})`),
-    rotation: expression(tween(0, 90, beats.end - 22, 18, "in_out_back")),
+    scale: vec2(squash.add(1).mul(shrink), squash.oneMinus().mul(shrink)),
+    rotation: tween(0, 90, beats.end - 22, 18, ease.inOutBack),
     fill_paint: palette.orange,
-    opacity: expression(
-      `${between(0, beats.aperture + 12)} + ${between(beats.rest, beats.end + 1)}`,
-    ),
+    opacity: between(0, beats.aperture + 12).add(between(beats.rest, beats.end + 1)),
     motion_blur: 180,
   });
 }
 
 /** A hole opens where the square was; the ring falls through, then the hole takes the frame. */
-export function aperture(composition: Composition) {
-  const diving = Array.from(
-    { length: 8 },
-    (_, index) =>
-      tween(0, 18, beats.dive + index * 2.5 + 12, 6, "out_quad") +
-      ` * ${tween(1, 0, beats.dive + index * 2.5 + 18, 8)}`,
-  );
-  const size = `(${tween(0, 340, beats.aperture + 2, 16, "out_back")} + ${diving.join(" + ")} + ${tween(0, 2400, beats.open, 20, "in_out_cubic")})`;
-  return rectangle(composition, {
+export function aperture() {
+  const diving = Array.from({ length: 8 }, (_, index) => {
+    const start = beats.dive + index * 2.5 + 12;
+    return tween(0, 18, start, 6, ease.outQuad).mul(tween(1, 0, start + 6, 8, ease.outCubic));
+  });
+  const size = diving
+    .reduce((total, dip) => total.add(dip), tween(0, 340, beats.aperture + 2, 16, ease.outBack))
+    .add(tween(0, 2400, beats.open, 20, ease.inOutCubic));
+  const corner = size.div(-2);
+  return rect({
     geometry_kind: "ellipse",
-    width: expression(size),
-    height: expression(size),
-    position: expression(`vec2(${square.x} - ${size} / 2, ${square.y} - ${size} / 2)`),
+    width: size,
+    height: size,
+    position: vec2(corner.add(square.x), corner.add(square.y)),
     fill_paint: palette.paper,
-    opacity: expression(between(beats.aperture, beats.end + 1)),
+    opacity: between(beats.aperture, beats.end + 1),
     motion_blur: 180,
   });
 }
 
 /** Eight slivers burst out of the open frame and lock back together as the square. */
-export function rebuild(composition: Composition) {
+export function rebuild() {
+  const centre = { x: square.x - half / 2, y: square.y - half / 4 };
   return Array.from({ length: 8 }, (_, index) => {
     const column = index % 2;
     const row = Math.floor(index / 2);
@@ -55,20 +57,21 @@ export function rebuild(composition: Composition) {
       y: square.y + Math.sin(angle) * 330 - half / 4,
     };
     const start = beats.scatter + index;
-    const burst = tween(0, 1, start, 10, "out_expo");
-    const lock = tween(0, 1, start + 12, 18, "in_out_back");
-    const x = `${square.x - half / 2} + ${burst} * ${far.x - (square.x - half / 2)} + ${lock} * ${slot.x - far.x}`;
-    const y = `${square.y - half / 4} + ${burst} * ${far.y - (square.y - half / 4)} + ${lock} * ${slot.y - far.y}`;
-    return rectangle(composition, {
+    const burst = tween(0, 1, start, 10, ease.outExpo);
+    const lock = tween(0, 1, start + 12, 18, ease.inOutBack);
+    const axis = (key: "x" | "y") =>
+      burst
+        .mul(far[key] - centre[key])
+        .add(lock.mul(slot[key] - far[key]))
+        .add(centre[key]);
+    return rect({
       width: half,
       height: half / 2,
       anchor: [half / 2, half / 4],
-      position: expression(`vec2(${x}, ${y})`),
-      rotation: expression(
-        `${tween(0, index % 2 ? 140 : -140, start, 10, "out_cubic")} * (1 - ${lock})`,
-      ),
+      position: vec2(axis("x"), axis("y")),
+      rotation: tween(0, index % 2 ? 140 : -140, start, 10, ease.outCubic).mul(lock.oneMinus()),
       fill_paint: palette.orange,
-      opacity: expression(between(start, beats.rest)),
+      opacity: between(start, beats.rest),
       motion_blur: 180,
     });
   });

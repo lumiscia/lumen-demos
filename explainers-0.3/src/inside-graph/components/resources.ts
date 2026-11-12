@@ -1,21 +1,22 @@
-import { fonts, palette } from "../../shared/palette.js";
-import { product } from "../clock.js";
-import type { Scalar } from "../clock.js";
-import { block, paper, square, words } from "../frame/artwork.js";
-import { at, local, zoom } from "../graph/drawing.js";
-import type { Drawing, Pose } from "../graph/drawing.js";
+import type { Num, NodeValue } from "@lumiscia/lumen-shared";
+import { times } from "../../lib/num.js";
+import { fonts, palette } from "../../theme.js";
+import { at, local, zoom } from "../lib/pose.js";
+import type { Pose } from "../lib/pose.js";
+import { paper, block, square, words } from "./artwork.js";
+import { shape, text } from "./ink.js";
 
 export interface Resource {
   readonly width: number;
   readonly height: number;
-  readonly draw: (draw: Drawing, pose: Pose, opacity: Scalar) => void;
+  readonly draw: (pose: Pose, opacity: Num) => NodeValue<"raster">[];
 }
 
-function frame(draw: Drawing, pose: Pose, width: number, height: number, opacity: Scalar): void {
-  draw.shape({
+function frame(pose: Pose, width: number, height: number, opacity: Num) {
+  return shape({
     position: at(pose, 0, 0),
-    width: product(width, pose.scale),
-    height: product(height, pose.scale),
+    width: times(width, pose.scale),
+    height: times(height, pose.scale),
     fill_paint: palette.paper,
     stroke_enabled: true,
     stroke_paint: palette.ink,
@@ -28,10 +29,12 @@ function frame(draw: Drawing, pose: Pose, width: number, height: number, opacity
 const texture: Resource = {
   width: 132,
   height: 132,
-  draw(draw, pose, opacity) {
-    frame(draw, pose, 132, 132, opacity);
+  draw(pose, opacity) {
     const centre = local(pose, 66, 66);
-    block(draw, centre.x, centre.y, product(92, pose.scale), { opacity });
+    return [
+      frame(pose, 132, 132, opacity),
+      block(centre.x, centre.y, times(92, pose.scale), { opacity }),
+    ];
   },
 };
 
@@ -53,33 +56,38 @@ const glyphs = [
 const atlas: Resource = {
   width: 300,
   height: 100,
-  draw(draw, pose, opacity) {
-    for (let cell = 0; cell < 12; cell++) {
+  draw(pose, opacity) {
+    return Array.from({ length: 12 }, (_, cell) => {
       const x = (cell % 6) * 50;
       const y = Math.floor(cell / 6) * 54;
-      draw.shape({
-        position: at(pose, x, y),
-        width: product(46, pose.scale),
-        height: product(46, pose.scale),
-        fill_paint: palette.paper,
-        stroke_enabled: true,
-        stroke_paint: palette.ink,
-        stroke_width: 1.5,
-        opacity,
-      });
       const glyph = glyphs[cell];
-      if (glyph)
-        draw.text({
-          content: glyph[0],
-          font_family: glyph[1],
-          font_size: 36,
-          font_weight: glyph[1] === fonts.sans ? 600 : 400,
-          position: at(pose, x + 12, y - 1),
-          scale: zoom(pose),
-          render_mode: "msdf",
+      return [
+        shape({
+          position: at(pose, x, y),
+          width: times(46, pose.scale),
+          height: times(46, pose.scale),
+          fill_paint: palette.paper,
+          stroke_enabled: true,
+          stroke_paint: palette.ink,
+          stroke_width: 1.5,
           opacity,
-        });
-    }
+        }),
+        ...(glyph
+          ? [
+              text({
+                content: glyph[0],
+                font_family: glyph[1],
+                font_size: 36,
+                font_weight: glyph[1] === fonts.sans ? 600 : 400,
+                position: at(pose, x + 12, y - 1),
+                scale: zoom(pose),
+                render_mode: "msdf",
+                opacity,
+              }),
+            ]
+          : []),
+      ];
+    }).flat();
   },
 };
 
@@ -87,11 +95,13 @@ const atlas: Resource = {
 const target: Resource = {
   width: 192,
   height: 108,
-  draw(draw, pose, opacity) {
-    const inner: Pose = { ...pose, scale: product(pose.scale, 0.2) };
-    paper(draw, inner, opacity, false);
-    words(draw, inner, { opacity });
-    square(draw, inner, { opacity });
+  draw(pose, opacity) {
+    const inner: Pose = { ...pose, scale: times(pose.scale, 0.2) };
+    return [
+      ...paper(inner, opacity, false),
+      ...words(inner, { opacity }),
+      square(inner, { opacity }),
+    ];
   },
 };
 
@@ -99,18 +109,19 @@ const target: Resource = {
 const buffer: Resource = {
   width: 320,
   height: 24,
-  draw(draw, pose, opacity) {
-    for (let cell = 0; cell < 10; cell++)
-      draw.shape({
+  draw(pose, opacity) {
+    return Array.from({ length: 10 }, (_, cell) =>
+      shape({
         position: at(pose, cell * 32, 0),
-        width: product(28, pose.scale),
-        height: product(24, pose.scale),
+        width: times(28, pose.scale),
+        height: times(24, pose.scale),
         fill_paint: [palette.orange, palette.ink, palette.paper, palette.ink][cell % 4]!,
         stroke_enabled: cell % 4 === 2,
         stroke_paint: palette.ink,
         stroke_width: 1.5,
         opacity,
-      });
+      }),
+    );
   },
 };
 
