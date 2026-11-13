@@ -28,9 +28,9 @@ These are the films and demos made with [Lumen](https://github.com/lumiscia/lume
 The 0.5.0 launch film: cut-paper shots on a switch, each a nested composition under <code>src/shots/</code>.
 </td>
 <td width="33%" valign="top">
-<img src=".github/readme/overview-0.5.gif" alt="Excerpt from “A video is a file”: kinetic type over file names, then “Write it”, “Diff it”, “Generate it” and “Render it” over a node graph and generated shapes." /><br/>
-<b><a href="overview-0.5/">Overview 0.5</a></b><br/>
-“A video is a file”: what Lumen is, in a 60 fps film cut to music. Its track isn't committed; put it at <code>overview-0.5/output/track.wav</code> to render with sound.
+<img src=".github/readme/overview-0.6.gif" alt="Excerpt from “A video is a file”: its picture turned side-on into a stack of named nodes, then “On a GPU.”, “In a browser.” and “On a server.” over a wall of 100,000 tiles, and pieces hung in depth lining up into the word “Lumen”." /><br/>
+<b><a href="overview-0.6/">Overview 0.6</a></b><br/>
+“A video is a file”: what Lumen is, in a 60 fps film cut to music, with its closing shots in 3D. Its track isn't committed; put it at <code>overview-0.6/output/track.wav</code> to render with sound.
 </td>
 <td width="33%" valign="top">
 <img src=".github/readme/explainers-0.3.gif" alt="Excerpt from the explainer reel: “A word becomes a wave”, “Round we go”, a node graph making a square move, and texture comparisons." /><br/>

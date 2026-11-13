@@ -6,7 +6,7 @@ export default {
   id: "overview-0.6",
   title: "A video is a file",
   description:
-    "What Lumen is, cut to the sixteenth notes of a 170 BPM track and printed in its own JSON.",
+    "What Lumen is, cut to the sixteenth notes of a 170 BPM track and printed in its own JSON, with its closing shots in 3D.",
   fonts,
   create: createFilm,
 } satisfies Demo;
