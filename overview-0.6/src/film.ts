@@ -11,7 +11,6 @@ import { generate } from "./shots/generate.js";
 import { hero } from "./shots/hero.js";
 import { or } from "./shots/or.js";
 import { page } from "./shots/page.js";
-import { browser, server } from "./shots/places.js";
 import { preroll } from "./shots/preroll.js";
 import { render } from "./shots/render.js";
 import type { Shot } from "./shots/shot.js";
@@ -19,6 +18,7 @@ import { stack } from "./shots/stack.js";
 import { stomps } from "./shots/stomps.js";
 import { storm } from "./shots/storm.js";
 import { thesis } from "./shots/thesis.js";
+import { wall } from "./shots/wall.js";
 import { write } from "./shots/write.js";
 import { FPS, H, W } from "./theme.js";
 import { AUDIO, BARS, FRAMES, clock } from "./timing.js";
@@ -40,8 +40,7 @@ function shots(kilobytes: number): readonly Shot[] {
     hero,
     storm,
     stack,
-    browser,
-    server,
+    wall,
     stomps(kilobytes),
     end,
   ];

@@ -115,10 +115,10 @@ export function snaps(rest: number, steps: readonly Step[], end = 0, move = SNAP
 const FAST = 4;
 
 /** `source` with its motion smeared over the shutter on the fast frames of each snap that starts on one of `hits`. */
-export function whipped(source: Raster, hits: readonly number[]): Layer {
+export function whipped(source: Raster, hits: readonly number[], samples = 8): Layer {
   const moving = hits.map((hit) => flag(between(hit, hit + FAST))).reduce((sum, on) => sum.add(on));
   return n.switch({
     selected_layer: moving,
-    layers: [source, n.motion_blur({ samples: 8, shutter: 220, source })],
+    layers: [source, n.motion_blur({ samples, shutter: 220, source })],
   });
 }

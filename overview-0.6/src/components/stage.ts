@@ -35,13 +35,26 @@ export function sheet(source: Raster, params: PlaneParams = {}): Scene {
 
 const RAD = Math.PI / 180;
 
-/** A point `distance` from the origin, `yaw` degrees round from +Z and `pitch` degrees up. */
-export function orbit(yaw: Num, pitch: Num, distance: Num): Expr<Vec3Value> {
+type Point = readonly [number, number, number];
+
+/** A point `distance` from `about`, `yaw` degrees round from +Z and `pitch` degrees up. */
+export function orbit(
+  yaw: Num,
+  pitch: Num,
+  distance: Num,
+  about: Point = [0, 0, 0],
+): Expr<Vec3Value> {
   const [a, b] = [mul(yaw, RAD), mul(pitch, RAD)];
   const flat = mul(cos(b), distance);
-  return vec3(sin(a).mul(flat), mul(sin(b), distance), cos(a).mul(flat));
+  return vec3(
+    sin(a).mul(flat).add(about[0]),
+    sin(b).mul(distance).add(about[1]),
+    cos(a).mul(flat).add(about[2]),
+  );
 }
 
+function mul(a: Expr<number>, b: Num): Expr<number>;
+function mul(a: Num, b: number): Num;
 function mul(a: Num, b: Num): Num {
   if (typeof a !== "number") return a.mul(b);
   return typeof b === "number" ? a * b : b.mul(a);
