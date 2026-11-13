@@ -1,8 +1,9 @@
-import { ease, frame, glyph, mod, nodes as n, tween, vec2 } from "@lumiscia/lumen-shared";
+import { ease, frame, mod, nodes as n, tween, vec2 } from "@lumiscia/lumen-shared";
 
-import { move } from "../components/motion.js";
-import { stack, white } from "../components/layers.js";
-import { rect } from "../components/shapes.js";
+import { pick, show, stack, white, type Layer } from "../components/layers.js";
+import { move, SNAP, snaps, whipped } from "../components/motion.js";
+import { outline, rect } from "../components/shapes.js";
+import { FOV, LOCK, orbit, sheet } from "../components/stage.js";
 import { wipe } from "../components/wipe.js";
 import { measure, top } from "../lib/measure.js";
 import { flag } from "../lib/signals.js";
@@ -12,6 +13,40 @@ import type { Shot } from "./shot.js";
 
 const WIPE = 10;
 const ADDRESS = "github.com/lumiscia/lumen-oss";
+
+/** The corner of the box round the name, which is cut into `COLUMNS` cells. */
+const BOX = [576, 366] as const;
+const CELL = [192, 256] as const;
+const COLUMNS = 4;
+/** The depths the pieces hang between, in world units from the card toward the camera. */
+const DEPTHS = [-6, 4.5] as const;
+
+interface Piece {
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+  readonly z: number;
+}
+
+/** The name's box cut into pieces of three sizes, each hung at a depth of its own. */
+function pieces(): Piece[] {
+  let drawn = 0;
+  // Multiples of the golden ratio: scattered evenly over 0..1, and the same on every build.
+  const next = () => ((drawn += 1) * 0.6180339887) % 1;
+  const split = (x: number, y: number, width: number, height: number, chance: number): Piece[] => {
+    if (next() > chance) {
+      return [{ x, y, width, height, z: DEPTHS[0] + next() * (DEPTHS[1] - DEPTHS[0]) }];
+    }
+    const [w, h] = [width / 2, height / 2];
+    return [0, 1, 2, 3].flatMap((q) =>
+      split(x + (q % 2) * w, y + Math.floor(q / 2) * h, w, h, chance - 0.5),
+    );
+  };
+  return Array.from({ length: COLUMNS }, (_, cell) =>
+    split(BOX[0] + cell * CELL[0], BOX[1], ...CELL, 0.85),
+  ).flat();
+}
 
 /** A centred line of small type that rises into place from frame `at`. */
 function small(content: string, y: number, size: number, color: Hex, at: number) {
@@ -27,7 +62,7 @@ function small(content: string, y: number, size: number, color: Hex, at: number)
   });
 }
 
-/** The name, as the melody comes in. */
+/** The name, as the melody comes in: pieces hung in depth that are one word from one place. */
 export const end: Shot = {
   name: "end",
   sixteenths: 65,
@@ -36,24 +71,70 @@ export const end: Shot = {
     const size = 300;
     const base = 600;
     const { width } = measure("Lumen", size, 400, SERIF);
-    // Each letter rises four frames after the one before it.
-    const rise = glyph.mul(4).add(beat(t, 1) - 2);
-    const risen = ease(ease.outExpo, frame.sub(rise).div(36).clamp(0, 1));
     const word = n.text({
       content: "Lumen",
       font_family: SERIF,
       font_size: size,
       color: BLACK,
       position: [(W - width) / 2, top(base, size)],
-      glyph_offset: vec2(0, risen.oneMinus().mul(size * 0.5)),
-      glyph_opacity: flag(frame.gte(rise)),
       font_features: { liga: 0 },
     });
-    const linked = beat(t, 9);
+    const turns = [beat(t, 5), beat(t, 12)] as const;
+    const locked = beat(t, 21);
+    // Each place the lens stops is nearer the one where the pieces line up.
+    const yaw = snaps(-60, [
+      [0, -42, 0.1],
+      [turns[0], 30, -0.09],
+      [turns[1], -16, 0.08],
+      [locked, 0],
+    ]);
+    const pitch = snaps(20, [
+      [0, 12],
+      [turns[0], -12],
+      [turns[1], 16],
+      [locked, 0],
+    ]);
+    const back = snaps(0.74, [
+      [0, 0.8],
+      [turns[0], 0.86],
+      [turns[1], 0.93],
+      [locked, 1],
+    ]);
+    const all = pieces();
+    const edges = stack(
+      ...all.map((piece) =>
+        outline({
+          x: piece.x + 3,
+          y: piece.y + 3,
+          width: piece.width - 6,
+          height: piece.height - 6,
+          stroke: "#b4b4b4",
+        }),
+      ),
+    );
+    const cut = stack(word, show(edges, tween(1, 0, locked, SNAP, ease.outCubic)));
+    const scene = n.merge_3d({
+      objects: [
+        n.camera_3d({ fov: FOV, position: orbit(yaw, pitch, back.mul(LOCK)), look_at: true }),
+        // A piece nearer the lens is drawn smaller by as much, so from the lens's last place
+        // each one covers exactly its own part of the word.
+        ...all.map((piece) => {
+          const scale = (LOCK - piece.z) / LOCK;
+          return sheet(cut, {
+            region: [piece.x, piece.y, piece.width, piece.height],
+            position: [0, 0, piece.z],
+            scale: [scale, scale, 1],
+          });
+        }),
+      ],
+    });
+    const hung = whipped(n.render_3d({ supersample: 1, scene }), [0, ...turns, locked]);
+    const linked = beat(t, 25);
     const half = measure(ADDRESS, 30, 500, MONO).width / 2;
-    const card = stack(
+    const card: Layer = stack(
       white(),
-      word,
+      // Once the pieces line up they are the word, so the word itself takes their place.
+      pick(flag(frame.gte(locked + SNAP)), hung, word),
       small(ADDRESS, 712, 30, BLACK, linked),
       // A cursor after the address, blinking on the beat.
       rect({
@@ -69,10 +150,11 @@ export const end: Shot = {
         962,
         24,
         "#00000099",
-        beat(t, 17),
+        beat(t, 29),
       ),
     );
-    // The card drifts toward the camera until the film ends.
-    return wipe(move(card, { scale: tween(1, 1.05, 0, t.frames, ease.outQuad) }), WIPE);
+    // The card drifts toward the camera from the lock until the film ends.
+    const drift = tween(1, 1.04, locked, t.frames - locked, ease.outQuad);
+    return wipe(move(card, { scale: drift }), WIPE);
   },
 };
