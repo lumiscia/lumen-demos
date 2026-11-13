@@ -69,13 +69,12 @@ export function steps(frames: readonly number[], values: readonly number[]): Exp
   );
 }
 
-/** `steps` for text, which keys can't hold. */
-export function words(frames: readonly number[], values: readonly string[]): string | Expr<string> {
-  const last = values.length - 1;
-  return values
-    .slice(0, last)
-    .reduceRight<string | Expr<string>>(
-      (rest, value, i) => when(frame.lt(frames[i + 1] ?? 0), value, rest),
-      values[last] ?? "",
-    );
+/** `steps` for text. */
+export function words(frames: readonly number[], values: readonly string[]): Expr<string> {
+  return keyframes(
+    frame,
+    "hold",
+    key(-1, values[0] ?? ""),
+    ...frames.map((hit, i) => key(hit, values[i] ?? "")),
+  );
 }

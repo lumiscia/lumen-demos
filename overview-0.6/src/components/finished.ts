@@ -2,8 +2,8 @@ import { frame, key, keyframes, nodes as n, type Expr, type Key } from "@lumisci
 
 import { form } from "../lib/forms.js";
 import { clock, hits, type Clock } from "../timing.js";
-import type { Layer } from "./layers.js";
-import { picture } from "./picture.js";
+import type { Layer, Raster } from "./layers.js";
+import { stages, type Stages } from "./picture.js";
 
 // Where the picture sits when it shares the frame with a headline.
 export const PX = 1400;
@@ -51,22 +51,27 @@ function outline(phase: number, frames: number): Expr<string> {
   return keyframes(frame, key(-100, shape(first), "hold"), ...keys);
 }
 
+/** The finished picture's stages about `(cx, cy)`, in the motion it has reached by the shot that `t` is the clock of. */
+export function finishedStages(t: Clock, cx = PX, cy = PY): Stages {
+  const phase = t.start - RUN.start;
+  return stages({
+    cx,
+    cy,
+    form: outline(phase, t.frames + 30),
+    rotation: frame.add(phase).mul(0.45),
+    scale: 0.96,
+    shutter: 200,
+    flow: 0.02,
+    phase,
+  });
+}
+
+/** The glow the finished picture is seen through. */
+export function glowing(source: Raster): Layer {
+  return n.glow({ threshold: 0.55, radius: 44, intensity: 0.4, source });
+}
+
 /** The picture at full quality, in the motion it has reached by the shot that `t` is the clock of. */
 export function finished(t: Clock): Layer {
-  const phase = t.start - RUN.start;
-  return n.glow({
-    threshold: 0.55,
-    radius: 44,
-    intensity: 0.4,
-    source: picture({
-      cx: PX,
-      cy: PY,
-      form: outline(phase, t.frames + 30),
-      rotation: frame.add(phase).mul(0.45),
-      scale: 0.96,
-      shutter: 200,
-      flow: 0.02,
-      phase,
-    }),
-  });
+  return glowing(finishedStages(t).full);
 }

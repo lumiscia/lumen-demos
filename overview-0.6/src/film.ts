@@ -11,10 +11,11 @@ import { generate } from "./shots/generate.js";
 import { hero } from "./shots/hero.js";
 import { or } from "./shots/or.js";
 import { page } from "./shots/page.js";
-import { browser, gpu, server } from "./shots/places.js";
+import { browser, server } from "./shots/places.js";
 import { preroll } from "./shots/preroll.js";
 import { render } from "./shots/render.js";
 import type { Shot } from "./shots/shot.js";
+import { stack } from "./shots/stack.js";
 import { stomps } from "./shots/stomps.js";
 import { storm } from "./shots/storm.js";
 import { thesis } from "./shots/thesis.js";
@@ -38,7 +39,7 @@ function shots(kilobytes: number): readonly Shot[] {
     render,
     hero,
     storm,
-    gpu,
+    stack,
     browser,
     server,
     stomps(kilobytes),

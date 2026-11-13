@@ -1,6 +1,15 @@
-import { ease, nodes as n, tween, type Num } from "@lumiscia/lumen-shared";
+import {
+  ease,
+  frame,
+  key,
+  keyframes,
+  nodes as n,
+  tween,
+  type Expr,
+  type Num,
+} from "@lumiscia/lumen-shared";
 
-import { pulse } from "../lib/signals.js";
+import { between, flag, pulse } from "../lib/signals.js";
 import { H, W } from "../theme.js";
 import type { Layer, Raster } from "./layers.js";
 
@@ -77,4 +86,39 @@ export function punch(
     scale: pulse(hits, 7, amount).add(1),
   });
   return zoom(moved, pulse(hits, 5, amount * 3), pivot);
+}
+
+/** Frames a snap takes: a camera in this film holds, then moves for this long. */
+export const SNAP = 9;
+
+/** A hit, the value to snap to on it, and how far the value then creeps each frame until the next. */
+export type Step = readonly [hit: number, value: number, creep?: number];
+
+/**
+ * A value that snaps to the next of `steps` on its hit, and between snaps holds or creeps. After the
+ * last snap it creeps until `end`.
+ */
+export function snaps(rest: number, steps: readonly Step[], end = 0, move = SNAP): Expr<number> {
+  let from = rest;
+  const keys = steps.flatMap(([hit, value, creep = 0], i) => {
+    const next = steps[i + 1]?.[0] ?? Math.max(end, hit + move);
+    const leave = key(hit, from, ease.outExpo);
+    from = value + creep * (next - hit - move);
+    return [leave, key(hit + move, value, creep === 0 ? "hold" : "linear")];
+  });
+  const last = steps.at(-1);
+  const rested = last === undefined ? [] : [key(Math.max(end, last[0] + move) + 1, from, "hold")];
+  return keyframes(frame, key(-1, rest, "hold"), ...keys, ...rested);
+}
+
+/** Frames of a snap that move far enough to smear: it eases out, so the rest are all but still. */
+const FAST = 4;
+
+/** `source` with its motion smeared over the shutter on the fast frames of each snap that starts on one of `hits`. */
+export function whipped(source: Raster, hits: readonly number[]): Layer {
+  const moving = hits.map((hit) => flag(between(hit, hit + FAST))).reduce((sum, on) => sum.add(on));
+  return n.switch({
+    selected_layer: moving,
+    layers: [source, n.motion_blur({ samples: 8, shutter: 220, source })],
+  });
 }

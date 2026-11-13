@@ -46,8 +46,13 @@ export interface Stages {
   readonly levels: Layer;
   /** `color_grade`: the field as light. */
   readonly light: Layer;
+  /** The `path` filled solid: what the light is seen through. */
+  readonly shape: Layer;
   /** `merge`, masked by the `path`: the light seen through the form. */
   readonly cut: Layer;
+  readonly rim: Layer;
+  readonly echoes: Layer;
+  readonly ticks: Layer;
   /** Everything: the form's rim, its echoes and the ring of ticks. */
   readonly full: Layer;
 }
@@ -68,7 +73,8 @@ export function stages(options: PictureOptions): Stages {
 
   const clock = frame.add(options.phase ?? 0);
   const { noise, levels, light } = field(300, options.seed ?? 11, clock.mul(options.flow ?? 0.012));
-  const cut = masked(light, n.path({ data: form, fill_paint: WHITE, ...pose }));
+  const shape = n.path({ data: form, fill_paint: WHITE, ...pose });
+  const cut = masked(light, shape);
 
   const rim = stroke({ data: form, paint: WHITE, width: 5, ...pose });
   const echoes = stroke({
@@ -87,7 +93,8 @@ export function stages(options: PictureOptions): Stages {
     stroke_dash: [2, 34],
     opacity: 0.8,
   });
-  return { noise, levels, light, cut, full: stack(ticks, echoes, cut, rim) };
+  const full = stack(ticks, echoes, cut, rim);
+  return { noise, levels, light, shape, cut, rim, echoes, ticks, full };
 }
 
 export function picture(options: PictureOptions): Layer {
