@@ -79,7 +79,7 @@ export const end: Shot = {
       position: [(W - width) / 2, top(base, size)],
       font_features: { liga: 0 },
     });
-    const turns = [beat(t, 5), beat(t, 12)] as const;
+    const turns = [beat(t, 5), beat(t, 11)] as const;
     const locked = beat(t, 21);
     // Each place the lens stops is nearer the one where the pieces line up.
     const yaw = snaps(-60, [
