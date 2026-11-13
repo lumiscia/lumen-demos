@@ -75,7 +75,8 @@ Run `pnpm exec lumen-demo serve` (a `lumen-server` with the package's fonts, fro
 | ----------------- | ------------------------------------------------------------------------- |
 | `depth-0.6/`      | “Depth”, the 0.6 film in 3D                                               |
 | `launch-0.5/`     | The 0.5.0 launch film                                                     |
-| `overview-0.5/`   | “A video is a file”                                                       |
+| `overview-0.6/`   | “A video is a file”, with its 0.6 shots in 3D                             |
+| `overview-0.5/`   | “A video is a file”, as cut on 0.5                                        |
 | `explainers-0.3/` | The explainer reel                                                        |
 | `tooling/`        | `@lumen-demos/tooling`: the `Demo` type and the `lumen-demo` CLI          |
 | `fonts/`          | Bundled typefaces, read from disk natively and served to the WASM gallery |

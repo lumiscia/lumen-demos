@@ -185,6 +185,25 @@ importers:
         specifier: ^2.0.9
         version: 2.0.9
 
+  overview-0.6:
+    dependencies:
+      '@lumen-demos/fonts':
+        specifier: workspace:*
+        version: link:../fonts
+      '@lumiscia/lumen-shared':
+        specifier: 'catalog:'
+        version: 0.6.0-beta.1
+      fontkit:
+        specifier: ^2.0.4
+        version: 2.0.4
+    devDependencies:
+      '@lumen-demos/tooling':
+        specifier: workspace:*
+        version: link:../tooling
+      '@types/fontkit':
+        specifier: ^2.0.9
+        version: 2.0.9
+
   tooling:
     dependencies:
       '@lumiscia/lumen-cli':
@@ -220,6 +239,9 @@ importers:
       '@lumen-demos/overview-0.5':
         specifier: workspace:*
         version: link:../overview-0.5
+      '@lumen-demos/overview-0.6':
+        specifier: workspace:*
+        version: link:../overview-0.6
       '@lumen-demos/tooling':
         specifier: workspace:*
         version: link:../tooling

@@ -16,6 +16,7 @@
     "@lumen-demos/fonts": "workspace:*",
     "@lumen-demos/launch-0.5": "workspace:*",
     "@lumen-demos/overview-0.5": "workspace:*",
+    "@lumen-demos/overview-0.6": "workspace:*",
     "@lumen-demos/tooling": "workspace:*",
     "@lumiscia/lumen-react": "catalog:",
     "@lumiscia/lumen-shared": "catalog:",
