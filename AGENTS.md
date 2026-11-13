@@ -36,6 +36,6 @@ TypeScript compositions, local WASM previews, native video renders, and reproduc
 ## Glossary
 
 - Composition: the serializable Lumen node graph and its timeline.
-- Native render: local wgpu rendering through lumen-local, encoded with FFmpeg.
+- Native render: local GPU rendering through the `lumen` CLI from `@lumiscia/lumen-cli`, which has FFmpeg linked in.
 - WASM preview: the browser rendering of the same composition using Lumen's published bindings.
 - Cold/warm: benchmark cache and process states explicitly recorded by the harness.
