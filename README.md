@@ -56,7 +56,7 @@ Run these from a composition's directory, or with `pnpm --filter ./<dir> <script
 pnpm export                         # output/composition.json
 pnpm render                         # output/render.mp4
 pnpm render --frame 176             # output/frame-176.png
-pnpm exec lumen-demo check          # validate with lumen --check
+pnpm exec lumen-demo check          # validate with lumen check
 pnpm exec lumen-demo info           # size, frame rate and length
 ```
 

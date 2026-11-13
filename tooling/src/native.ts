@@ -62,7 +62,7 @@ export interface NativeRender {
   readonly mediaRoot: string;
   /** Renders one PNG frame instead of the whole video. */
   readonly frame?: number;
-  /** Extra `lumen` flags for video, such as `--encoder libx264 --crf 18`. */
+  /** Extra `lumen render` flags for video, such as `--encoder libx264 --crf 18`. */
   readonly videoArgs?: readonly string[];
 }
 
@@ -73,17 +73,18 @@ export interface Command {
 }
 
 export function nativeCommand(render: NativeRender): Command {
-  const args = [
-    "--composition",
-    render.composition,
-    ...(render.output === "check" ? ["--check"] : ["--output", render.output]),
+  const shared = [
     "--font-dir",
     render.fontDir,
     "--media-root",
     render.mediaRoot,
+    render.composition,
   ];
-  if (render.frame !== undefined) args.push("--frame", String(render.frame));
-  else args.push(...(render.videoArgs ?? []));
+  if (render.output === "check")
+    return { binary: lumenCli(), args: ["check", ...shared], env: process.env };
+  const what =
+    render.frame === undefined ? (render.videoArgs ?? []) : ["--frame", String(render.frame)];
+  const args = ["render", "--output", render.output, ...what, ...shared];
   return { binary: lumenCli(), args, env: process.env };
 }
 
