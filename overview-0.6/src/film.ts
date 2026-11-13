@@ -17,7 +17,7 @@ import type { Shot } from "./shots/shot.js";
 import { stack } from "./shots/stack.js";
 import { stomps } from "./shots/stomps.js";
 import { storm } from "./shots/storm.js";
-import { thesis } from "./shots/thesis.js";
+import { rise } from "./shots/rise.js";
 import { wall } from "./shots/wall.js";
 import { write } from "./shots/write.js";
 import { FPS, H, W } from "./theme.js";
@@ -31,7 +31,7 @@ function shots(kilobytes: number): readonly Shot[] {
     final,
     or,
     page,
-    thesis,
+    rise,
     edit,
     write,
     diff,

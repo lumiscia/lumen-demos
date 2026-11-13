@@ -1,24 +1,17 @@
-import { ease, floor, frame, nodes as n, tween, vec2 } from "@lumiscia/lumen-shared";
+import { ease, floor, frame, tween, vec2 } from "@lumiscia/lumen-shared";
 
 import { cells } from "../components/cells.js";
+import { FRAGMENT, HELD, PIVOT, X, Y, found } from "../components/found.js";
 import { black, pick, show, stack } from "../components/layers.js";
-import { tracker } from "../components/marks.js";
 import { move } from "../components/motion.js";
 import { lamp, picture } from "../components/picture.js";
-import { THESIS } from "../components/poster.js";
 import { screen } from "../components/screen.js";
 import { morph } from "../lib/forms.js";
 import { count, flag, pulse, stepped, steps } from "../lib/signals.js";
 import { offsetAt, offsetOf } from "../lib/source.js";
-import { BLACK, H, LARGE, MEDIUM, MONO, SMALL, W, WHITE } from "../theme.js";
+import { H, LARGE, MEDIUM, SMALL, W } from "../theme.js";
 import { beat, hitFrames } from "../timing.js";
 import type { Shot } from "./shot.js";
-
-// The string the shot ends on, set on the grid where the page prints the same characters.
-const FRAGMENT = `"content":"${THESIS}"`;
-const CELL = SMALL * 0.6;
-const X = Math.round((W - FRAGMENT.length * CELL) / 2 / CELL) * CELL;
-const Y = 16 * SMALL;
 
 /** Inside the file: its text runs past in the film's colours until one string of it is left. */
 export const page: Shot = {
@@ -37,7 +30,7 @@ export const page: Shot = {
         flow: 0.04,
       }),
     );
-    const found = beat(t, 11);
+    const seen = beat(t, 11);
     const alone = beat(t, 12);
     const views = [
       cells(light, {
@@ -69,8 +62,8 @@ export const page: Shot = {
         seed: stepped(2),
       }),
     ];
-    const mirrors = steps([0, beat(t, 8), beat(t, 9), found], [1, 2, 3, 1]);
-    const back = screen(stack(black(), pick(count([beat(t, 4), beat(t, 8), found]), ...views)), {
+    const mirrors = steps([0, beat(t, 8), beat(t, 9), seen], [1, 2, 3, 1]);
+    const back = screen(stack(black(), pick(count([beat(t, 4), beat(t, 8), seen]), ...views)), {
       tile: vec2(mirrors, mirrors),
       block: [192, 54],
       mosh: pulse([beat(t, 4), beat(t, 9)], 3, 0.25),
@@ -80,32 +73,14 @@ export const page: Shot = {
       seed: stepped(2),
     });
 
-    const width = FRAGMENT.length * CELL;
-    const string = n.text({
-      content: FRAGMENT,
-      font_family: MONO,
-      font_weight: 900,
-      font_size: SMALL,
-      line_height: SMALL,
-      color: WHITE,
-      position: [X, Y],
-      highlight: { paint: BLACK, padding: [10, 4] },
-      font_features: { liga: 0, calt: 0 },
-    });
-    const marks = tracker({
-      x: X - 14,
-      y: Y - 8,
-      width: width + 28,
-      height: SMALL + 16,
-      readout: "text   params.content",
-    });
+    // The string is left where the next shot stands its letters up.
     const kept = show(
-      move(stack(string, marks), {
-        pivot: [X + width / 2, Y + SMALL / 2],
-        scale: tween(1, 2.5, alone, t.frames - alone, ease.inOutCubic),
-        y: tween(0, H / 2 - Y - SMALL / 2, alone, t.frames - alone, ease.inOutCubic),
+      move(found(FRAGMENT), {
+        pivot: PIVOT,
+        scale: tween(1, HELD.scale, alone, t.frames - alone, ease.inOutCubic),
+        y: tween(0, HELD.y + HELD.size / 2 - PIVOT[1], alone, t.frames - alone, ease.inOutCubic),
       }),
-      flag(frame.gte(found)),
+      flag(frame.gte(seen)),
     );
     return stack(back, kept);
   },
