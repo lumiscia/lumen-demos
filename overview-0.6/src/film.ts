@@ -69,7 +69,9 @@ function build(source: string, kilobytes: number): Composition {
       description: "A film about Lumen, written with the Lumen SDK.",
     },
   }).addOutput(n.raster_multimerge({ layers: [black(), ...clips] }));
-  return hasTrack ? film.addAudio({ source: AUDIO, start: 0, duration: FRAMES / FPS }) : film;
+  return hasTrack
+    ? film.addAudio({ source: AUDIO, startSeconds: 0, durationSeconds: FRAMES / FPS })
+    : film;
 }
 
 export function createFilm(): Composition {
