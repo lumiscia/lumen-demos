@@ -15,9 +15,7 @@ export const lumenSource = resolve(workspace, process.env.LUMEN_SOURCE ?? "../lu
 export function lumenCli(): string {
   if (process.env.LUMEN_BIN) return process.env.LUMEN_BIN;
   const platform = `@lumiscia/lumen-cli-${process.platform}-${process.arch}`;
-  const cli = createRequire(
-    createRequire(import.meta.url).resolve("@lumiscia/lumen-cli/package.json"),
-  );
+  const cli = createRequire(createRequire(import.meta.url).resolve("@lumiscia/lumen-cli"));
   try {
     return cli.resolve(`${platform}/bin/lumen`);
   } catch {

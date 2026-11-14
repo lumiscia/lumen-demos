@@ -7,17 +7,17 @@ settings:
 catalogs:
   default:
     '@lumiscia/lumen-cli':
-      specifier: 0.6.0-beta.1
-      version: 0.6.0-beta.1
+      specifier: 0.6.0-beta.3
+      version: 0.6.0-beta.3
     '@lumiscia/lumen-react':
-      specifier: 0.6.0-beta.1
-      version: 0.6.0-beta.1
+      specifier: 0.6.0-beta.3
+      version: 0.6.0-beta.3
     '@lumiscia/lumen-sdk':
-      specifier: 0.6.0-beta.1
-      version: 0.6.0-beta.1
+      specifier: 0.6.0-beta.3
+      version: 0.6.0-beta.3
     '@lumiscia/lumen-shared':
-      specifier: 0.6.0-beta.1
-      version: 0.6.0-beta.1
+      specifier: 0.6.0-beta.3
+      version: 0.6.0-beta.3
     '@types/node':
       specifier: ^22.20.5
       version: 22.20.5
@@ -92,7 +92,7 @@ importers:
         version: link:../../fonts
       '@lumiscia/lumen-shared':
         specifier: 'catalog:'
-        version: 0.6.0-beta.1
+        version: 0.6.0-beta.3
     devDependencies:
       '@lumen-demos/tooling':
         specifier: workspace:*
@@ -132,7 +132,7 @@ importers:
         version: link:../fonts
       '@lumiscia/lumen-shared':
         specifier: 'catalog:'
-        version: 0.6.0-beta.1
+        version: 0.6.0-beta.3
     devDependencies:
       '@lumen-demos/tooling':
         specifier: workspace:*
@@ -145,7 +145,7 @@ importers:
         version: link:../fonts
       '@lumiscia/lumen-shared':
         specifier: 'catalog:'
-        version: 0.6.0-beta.1
+        version: 0.6.0-beta.3
     devDependencies:
       '@lumen-demos/tooling':
         specifier: workspace:*
@@ -160,7 +160,7 @@ importers:
         version: link:../fonts
       '@lumiscia/lumen-shared':
         specifier: 'catalog:'
-        version: 0.6.0-beta.1
+        version: 0.6.0-beta.3
     devDependencies:
       '@lumen-demos/tooling':
         specifier: workspace:*
@@ -173,7 +173,7 @@ importers:
         version: link:../fonts
       '@lumiscia/lumen-shared':
         specifier: 'catalog:'
-        version: 0.6.0-beta.1
+        version: 0.6.0-beta.3
       fontkit:
         specifier: ^2.0.4
         version: 2.0.4
@@ -192,7 +192,7 @@ importers:
         version: link:../fonts
       '@lumiscia/lumen-shared':
         specifier: 'catalog:'
-        version: 0.6.0-beta.1
+        version: 0.6.0-beta.3
       fontkit:
         specifier: ^2.0.4
         version: 2.0.4
@@ -208,13 +208,13 @@ importers:
     dependencies:
       '@lumiscia/lumen-cli':
         specifier: 'catalog:'
-        version: 0.6.0-beta.1
+        version: 0.6.0-beta.3
       '@lumiscia/lumen-sdk':
         specifier: 'catalog:'
-        version: 0.6.0-beta.1
+        version: 0.6.0-beta.3
       '@lumiscia/lumen-shared':
         specifier: 'catalog:'
-        version: 0.6.0-beta.1
+        version: 0.6.0-beta.3
       tsx:
         specifier: 'catalog:'
         version: 4.23.15
@@ -247,10 +247,10 @@ importers:
         version: link:../tooling
       '@lumiscia/lumen-react':
         specifier: 'catalog:'
-        version: 0.6.0-beta.1(react@19.3.1)
+        version: 0.6.0-beta.3(react@19.3.1)
       '@lumiscia/lumen-shared':
         specifier: 'catalog:'
-        version: 0.6.0-beta.1
+        version: 0.6.0-beta.3
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -860,48 +860,48 @@ packages:
   '@jridgewell/trace-mapping@0.3.31':
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
 
-  '@lumiscia/lumen-bindings@0.6.0-beta.1':
-    resolution: {integrity: sha512-tRtnltBDlnliGesY9qHF/l4Bstn0RBxtupOEbWmRjixohoDe1GLbH+qa2E08d9GPmQNi1LCLR7B1iLPT393+pA==}
+  '@lumiscia/lumen-bindings@0.6.0-beta.3':
+    resolution: {integrity: sha512-Drw7ypdUT3UIywnzu7djUp98EP4B69zfa4++MBajRJYhmmgdKy6tq/Onuab/Fv7+laboajyF5ihOCQO9nI4ryg==}
 
-  '@lumiscia/lumen-cli-darwin-arm64@0.6.0-beta.1':
-    resolution: {integrity: sha512-pMcj3bITmAckryrDdRgOtOHYyv2JEZS/k/qwjqCd+vx+hR7fTo17spwddf0Fd/LJBIBnsgJgx+7uqiQ/CS9uHg==}
+  '@lumiscia/lumen-cli-darwin-arm64@0.6.0-beta.3':
+    resolution: {integrity: sha512-+xxevsUQSN0kI5EWHt9nUkW15ZR29pL/4DuFzWiLKWOBHm/zQMU7req8BzGp+P8q3abrvLFFzNwUfKG1gbECrg==}
     cpu: [arm64]
     os: [darwin]
 
-  '@lumiscia/lumen-cli-linux-arm64@0.6.0-beta.1':
-    resolution: {integrity: sha512-8L1m4Tg9IzUgUeuics/Lmwdpjc68Z2o1siBhsweUtBwy2jnpa45VbZNJI5DZc+qSEFIkAncMmn8GA8nl94p6oQ==}
+  '@lumiscia/lumen-cli-linux-arm64@0.6.0-beta.3':
+    resolution: {integrity: sha512-0JoXFuDuc8lpOkUKXaTIa0AazRN9OYI8GRxMISwXAKzpkDzG0Bg5/a1rY5pPVjpBMiOwSGBFQZ5h9cAFDMhNyg==}
     cpu: [arm64]
     os: [linux]
     libc: [glibc]
 
-  '@lumiscia/lumen-cli-linux-x64@0.6.0-beta.1':
-    resolution: {integrity: sha512-R1PoZ3CvOYyHMNVnvxNe8ygp+s/U+7DvtNZ6DvPmtYYH7uBOu9kc3F3bfHFiWawQuvq4NE7bSn2Cf468/GZ4Sw==}
+  '@lumiscia/lumen-cli-linux-x64@0.6.0-beta.3':
+    resolution: {integrity: sha512-S5O5AXPqoyUyE/FwQ6Xzg7XkwGX8Dy2yVc/shGzaaCeNSZcRQ/1cRAZYAE6S+nbhudMpiMrJlKyoAzdsGDBjlA==}
     cpu: [x64]
     os: [linux]
     libc: [glibc]
 
-  '@lumiscia/lumen-cli@0.6.0-beta.1':
-    resolution: {integrity: sha512-/HnMyGMExrG13YSCvwtk3tioGhOl9bJLdCSQ9aHWXTnSKNMCP0NBZzYuVBBAoo40tNs8C9ycB2JUAe7vK5UVMw==}
+  '@lumiscia/lumen-cli@0.6.0-beta.3':
+    resolution: {integrity: sha512-T8Gp7pZQpwOEoI3murYqP/0OneOte3jzd+xQUMBdmujtX4KHvWKxdyO+znsvZxot8UJ2pLdCOU5VKg3Eli5a6Q==}
     engines: {node: '>=18'}
     hasBin: true
 
-  '@lumiscia/lumen-preview@0.6.0-beta.1':
-    resolution: {integrity: sha512-aXTuxQZY1uOM1vX/yd0Saf7NmursLDa6y4XmbnwXHFIwO2Gp98a7GRRYYK8rVut3dahpWDHhWTtmLM2DDzzFDA==}
+  '@lumiscia/lumen-preview@0.6.0-beta.3':
+    resolution: {integrity: sha512-gZHP5z7FDNT9uiiOqP81dw2h3fvQbSKL7TtR1d7sjgE07ADuDjm7XBWnAArNyVddEXvYSCw8kU5EtNeEHSGglQ==}
 
-  '@lumiscia/lumen-react@0.6.0-beta.1':
-    resolution: {integrity: sha512-wnmCnpmOtL/RDCCVxXolj0MV6r56WEBwCKWtnheT5IXLYvHPR7SsYOhHreU+mKOJtCpRTEaUalMcWnz8gFC+VQ==}
+  '@lumiscia/lumen-react@0.6.0-beta.3':
+    resolution: {integrity: sha512-zf6Uo8+L57VFi+mqhzbjXSA/v/ZygxNdjMQooBWY6YCU6dN8gZDRyh1S7zmMBCeV5WG7jTPDSjDqCVeVBFBuCw==}
     peerDependencies:
       react: '>=18'
 
-  '@lumiscia/lumen-sdk@0.6.0-beta.1':
-    resolution: {integrity: sha512-LcvaOdlPMKxGVtZ5FTrvblOvaYmVNtMRmAYZ5brlHG0i6b1SQNekFprxT2eJjX7uaLQc2TV+nAIWiJ7L1u0PDA==}
+  '@lumiscia/lumen-sdk@0.6.0-beta.3':
+    resolution: {integrity: sha512-8IfWZM46q3lKDmJcZEWGbt/iml322Z7rS+wv8VLqBFK9Gb4Sl43g+7cUjWI2LzkLV/UBnQEwEOeEAZZJhN/+sA==}
     engines: {node: '>=22'}
 
-  '@lumiscia/lumen-shared@0.6.0-beta.1':
-    resolution: {integrity: sha512-vkvFsG5lu97FyRCYu4dQmbr7pzsK7K7dWvcra1xdEkfF9oVJ86wLme0p0o97IOOQk5FRCL+36t9/owxd+9RHIg==}
+  '@lumiscia/lumen-shared@0.6.0-beta.3':
+    resolution: {integrity: sha512-q6Z7EHAAwT5T7Apn8EnSATluVobisySfmqxH7VTeq5CCvXRUU1D2JgJ0EhcLzPHuYtDWQWE/Wg7pLEG7wM0x9g==}
 
-  '@lumiscia/lumen-types@0.6.0-beta.1':
-    resolution: {integrity: sha512-DcQtuje4VclsM+vMlaWy0ijGmbbDeHIIvOFsGhKafeWcKUAPrTo5GdAUhYnhDyTxZ5JiZfp4ycw0iw3qK1bmnQ==}
+  '@lumiscia/lumen-types@0.6.0-beta.3':
+    resolution: {integrity: sha512-yEiaXFoOP2HfWsaHA5nlFlToxEwcpkUcyBbXsMnTLcSXojDjWEhAzHhf6pdFQ60r4EWCtkGocFJ8l5s+hJmUOA==}
 
   '@mediabunny/aac-encoder@1.62.0':
     resolution: {integrity: sha512-BtGaX3GVGgfQzbqeuqeKAOvHF2lhV70FO3T2orAr4Lr6YklRBOaggfRsKEp93cd6Y7DQab9GFYAuURa1DksCYw==}
@@ -3184,46 +3184,48 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.2
       '@jridgewell/sourcemap-codec': 1.6.0
 
-  '@lumiscia/lumen-bindings@0.6.0-beta.1':
+  '@lumiscia/lumen-bindings@0.6.0-beta.3':
     dependencies:
-      '@lumiscia/lumen-preview': 0.6.0-beta.1
+      '@lumiscia/lumen-preview': 0.6.0-beta.3
 
-  '@lumiscia/lumen-cli-darwin-arm64@0.6.0-beta.1':
+  '@lumiscia/lumen-cli-darwin-arm64@0.6.0-beta.3':
     optional: true
 
-  '@lumiscia/lumen-cli-linux-arm64@0.6.0-beta.1':
+  '@lumiscia/lumen-cli-linux-arm64@0.6.0-beta.3':
     optional: true
 
-  '@lumiscia/lumen-cli-linux-x64@0.6.0-beta.1':
+  '@lumiscia/lumen-cli-linux-x64@0.6.0-beta.3':
     optional: true
 
-  '@lumiscia/lumen-cli@0.6.0-beta.1':
+  '@lumiscia/lumen-cli@0.6.0-beta.3':
+    dependencies:
+      '@lumiscia/lumen-types': 0.6.0-beta.3
     optionalDependencies:
-      '@lumiscia/lumen-cli-darwin-arm64': 0.6.0-beta.1
-      '@lumiscia/lumen-cli-linux-arm64': 0.6.0-beta.1
-      '@lumiscia/lumen-cli-linux-x64': 0.6.0-beta.1
+      '@lumiscia/lumen-cli-darwin-arm64': 0.6.0-beta.3
+      '@lumiscia/lumen-cli-linux-arm64': 0.6.0-beta.3
+      '@lumiscia/lumen-cli-linux-x64': 0.6.0-beta.3
 
-  '@lumiscia/lumen-preview@0.6.0-beta.1':
+  '@lumiscia/lumen-preview@0.6.0-beta.3':
     dependencies:
-      '@lumiscia/lumen-types': 0.6.0-beta.1
+      '@lumiscia/lumen-types': 0.6.0-beta.3
       mediabunny: 1.65.0
 
-  '@lumiscia/lumen-react@0.6.0-beta.1(react@19.3.1)':
+  '@lumiscia/lumen-react@0.6.0-beta.3(react@19.3.1)':
     dependencies:
-      '@lumiscia/lumen-bindings': 0.6.0-beta.1
-      '@lumiscia/lumen-preview': 0.6.0-beta.1
+      '@lumiscia/lumen-bindings': 0.6.0-beta.3
+      '@lumiscia/lumen-preview': 0.6.0-beta.3
       react: 19.3.1
 
-  '@lumiscia/lumen-sdk@0.6.0-beta.1':
+  '@lumiscia/lumen-sdk@0.6.0-beta.3':
     dependencies:
-      '@lumiscia/lumen-shared': 0.6.0-beta.1
-      '@lumiscia/lumen-types': 0.6.0-beta.1
+      '@lumiscia/lumen-shared': 0.6.0-beta.3
+      '@lumiscia/lumen-types': 0.6.0-beta.3
 
-  '@lumiscia/lumen-shared@0.6.0-beta.1':
+  '@lumiscia/lumen-shared@0.6.0-beta.3':
     dependencies:
-      '@lumiscia/lumen-types': 0.6.0-beta.1
+      '@lumiscia/lumen-types': 0.6.0-beta.3
 
-  '@lumiscia/lumen-types@0.6.0-beta.1': {}
+  '@lumiscia/lumen-types@0.6.0-beta.3': {}
 
   '@mediabunny/aac-encoder@1.62.0(mediabunny@1.62.0)':
     dependencies:

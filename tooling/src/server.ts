@@ -41,7 +41,6 @@ export async function renderRemote(project: Project, baseUrl: string, output: st
   const render = await client.waitForRender(queued, {
     onProgress: ({ progress }) => console.log(`${Math.round(progress * 100)}%`),
   });
-  if (render.status !== "succeeded") throw new Error(JSON.stringify(render.error ?? render));
   const artifact = await client.download(render);
   await mkdir(dirname(output), { recursive: true });
   await writeFile(output, new Uint8Array(await artifact.arrayBuffer()));
