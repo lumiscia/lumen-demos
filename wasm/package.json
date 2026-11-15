@@ -10,6 +10,7 @@
     "capture": "tsx scripts/capture.ts"
   },
   "dependencies": {
+    "@fontsource-variable/inter-tight": "^5.3.0",
     "@lumen-demos/bench-lumen": "workspace:*",
     "@lumen-demos/depth-0.6": "workspace:*",
     "@lumen-demos/explainers-0.3": "workspace:*",
@@ -20,6 +21,7 @@
     "@lumen-demos/tooling": "workspace:*",
     "@lumiscia/lumen-react": "catalog:",
     "@lumiscia/lumen-shared": "catalog:",
+    "lucide-react": "1.65.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

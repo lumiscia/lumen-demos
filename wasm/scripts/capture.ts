@@ -61,6 +61,7 @@ try {
           width: "1920px",
           height: "1080px",
           zIndex: "100",
+          borderRadius: "0",
         });
       });
   }
