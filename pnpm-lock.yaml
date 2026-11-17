@@ -204,6 +204,19 @@ importers:
         specifier: ^2.0.9
         version: 2.0.9
 
+  text-story-0.6:
+    dependencies:
+      '@lumen-demos/fonts':
+        specifier: workspace:*
+        version: link:../fonts
+      '@lumiscia/lumen-shared':
+        specifier: 'catalog:'
+        version: 0.6.0-beta.3
+    devDependencies:
+      '@lumen-demos/tooling':
+        specifier: workspace:*
+        version: link:../tooling
+
   tooling:
     dependencies:
       '@lumiscia/lumen-cli':
