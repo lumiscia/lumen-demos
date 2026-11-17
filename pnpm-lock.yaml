@@ -258,6 +258,19 @@ importers:
         specifier: workspace:*
         version: link:../tooling
 
+  velocity-0.6:
+    dependencies:
+      '@lumen-demos/fonts':
+        specifier: workspace:*
+        version: link:../fonts
+      '@lumiscia/lumen-shared':
+        specifier: 'catalog:'
+        version: 0.6.0-beta.3
+    devDependencies:
+      '@lumen-demos/tooling':
+        specifier: workspace:*
+        version: link:../tooling
+
   wasm:
     dependencies:
       '@lumen-demos/bench-lumen':
