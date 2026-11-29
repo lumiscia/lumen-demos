@@ -23,19 +23,19 @@ These are the films and demos made with [Lumen](https://github.com/lumiscia/lume
 <table>
 <tr>
 <td width="33%" valign="top">
-<img src=".github/readme/launch-0.5.gif" alt="Excerpt from the Lumen 0.5.0 launch film: cut-paper shots of dashed rings, a sunset, a paper flower, a stacking toy, contour maps and a marble run lighting up lamps." /><br/>
-<b><a href="launch-0.5/">Launch 0.5</a></b><br/>
-The 0.5.0 launch film: cut-paper shots on a switch, each a nested composition under <code>src/shots/</code>.
+<img src=".github/readme/launch.gif" alt="Excerpt from the launch film: cut-paper shots of dashed rings, a sunset, a paper flower, a stacking toy, contour maps and a marble run lighting up lamps." /><br/>
+<b><a href="launch/">Launch</a></b><br/>
+A launch film: cut-paper shots on a switch, each a nested composition under <code>src/shots/</code>.
 </td>
 <td width="33%" valign="top">
-<img src=".github/readme/overview-0.6.gif" alt="Excerpt from “A video is a file”: its picture turned side-on into a stack of named nodes, then “On a GPU.”, “In a browser.” and “On a server.” over a wall of 100,000 tiles, and pieces hung in depth lining up into the word “Lumen”." /><br/>
-<b><a href="overview-0.6/">Overview 0.6</a></b><br/>
-“A video is a file”: what Lumen is, in a 60 fps film cut to music, with its closing shots in 3D. Its track isn't committed; put it at <code>overview-0.6/output/track.wav</code> to render with sound.
+<img src=".github/readme/overview.gif" alt="Excerpt from “A video is a file”: its picture turned side-on into a stack of named nodes, then “On a GPU.”, “In a browser.” and “On a server.” over a wall of 100,000 tiles, and pieces hung in depth lining up into the word “Lumen”." /><br/>
+<b><a href="overview/">Overview</a></b><br/>
+“A video is a file”: what Lumen is, in a 60 fps film cut to music, with its closing shots in 3D. Its track isn't committed; put it at <code>overview/output/track.wav</code> to render with sound.
 </td>
 <td width="33%" valign="top">
-<img src=".github/readme/explainers-0.3.gif" alt="Excerpt from the explainer reel: “A word becomes a wave”, “Round we go”, a node graph making a square move, and texture comparisons." /><br/>
-<b><a href="explainers-0.3/">Explainers 0.3</a></b><br/>
-Five short films from before the launch, made on Lumen 0.3 and cut into one reel, each a nested composition under <code>src/&lt;film&gt;/</code>.
+<img src=".github/readme/explainers.gif" alt="Excerpt from the explainer reel: “A word becomes a wave”, “Round we go”, a node graph making a square move, and texture comparisons." /><br/>
+<b><a href="explainers/">Explainers</a></b><br/>
+Five short films from before the launch, cut into one reel, each a nested composition under <code>src/&lt;film&gt;/</code>.
 </td>
 </tr>
 </table>
@@ -45,7 +45,7 @@ Five short films from before the launch, made on Lumen 0.3 and cut into one reel
 ```sh
 pnpm install
 pnpm dev                            # gallery at http://127.0.0.1:5176
-pnpm --filter ./launch-0.5 render  # or: cd launch-0.5 && pnpm render
+pnpm --filter ./launch render  # or: cd launch && pnpm render
 ```
 
 Native rendering uses the `lumen` CLI that `@lumiscia/lumen-cli` installs, with FFmpeg linked in; set `LUMEN_BIN` for another binary. It needs a GPU with Vulkan on Linux or Metal on macOS.
@@ -73,11 +73,16 @@ Run `pnpm exec lumen-demo serve` (a `lumen-server` with the package's fonts, fro
 
 | Directory         | Role                                                                      |
 | ----------------- | ------------------------------------------------------------------------- |
-| `depth-0.6/`      | “Depth”, the 0.6 film in 3D                                               |
-| `launch-0.5/`     | The 0.5.0 launch film                                                     |
-| `overview-0.6/`   | “A video is a file”, with its 0.6 shots in 3D                             |
-| `overview-0.5/`   | “A video is a file”, as cut on 0.5                                        |
-| `explainers-0.3/` | The explainer reel                                                        |
+| `overview/`       | “A video is a file”, what Lumen is, cut to music                          |
+| `launch/`         | The launch film, in cut paper                                             |
+| `explainers/`     | The explainer reel                                                        |
+| `type-3d/`        | “Type in depth”, a 3D type edit                                           |
+| `year-in-review/` | A year-in-review recap card built from one row of data                    |
+| `overview-loop/`  | Landing loop: a node pipeline that makes frames                           |
+| `chat-story/`     | Landing loop: a chat about making a tiny video                            |
+| `bar-chart/`      | Landing loop: bars re-ranking on every beat                               |
+| `graph-sim/`      | Landing loop: Fourier circles drawing a flower                            |
+| `diorama/`        | Landing loop: a pixel-art floating island                                 |
 | `tooling/`        | `@lumen-demos/tooling`: the `Demo` type and the `lumen-demo` CLI          |
 | `fonts/`          | Bundled typefaces, read from disk natively and served to the WASM gallery |
 | `wasm/`           | The gallery: a Vite app that previews every composition through WASM      |
@@ -91,7 +96,7 @@ The gallery renders each composition with Lumen's WASM bindings, beside its `out
 
 ```sh
 pnpm --filter @lumen-demos/wasm exec playwright install chromium
-pnpm capture explainers-0.3 --frame 176  # explainers-0.3/output/wasm-176.png
+pnpm capture explainers --frame 176  # explainers/output/wasm-176.png
 ```
 
 Capture reuses a running gallery or starts and stops its own. Compare native PNGs and WASM captures for pixel checks; encoded video differs in color and compression.
