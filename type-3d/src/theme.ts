@@ -41,9 +41,6 @@ export const CHERRY: Palette = {
   second: "#2E294E",
 };
 
-/** The crop bars. */
-export const BAR: Hex = "#060508";
-
 /** The heavy sans every plain word is set in, and the italic serif of the word that matters. */
 export const SANS = { family: "Bricolage Grotesque", style: "normal", weight: 800 } as const;
 export const SERIF = { family: "Fraunces", style: "italic", weight: 480 } as const;

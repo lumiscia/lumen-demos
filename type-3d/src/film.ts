@@ -1,6 +1,6 @@
 import { Composition, frame, nodes as n, when, type Expr } from "@lumiscia/lumen-shared";
 import { camera, lens, type Lens, type Path, type Scene } from "./components/camera.js";
-import { ASPECT, bars, finish } from "./components/finish.js";
+import { finish } from "./components/finish.js";
 import type { Raster } from "./components/sky.js";
 import { BLACK } from "./components/word.js";
 import { add } from "./lib/space.js";
@@ -9,7 +9,7 @@ import { inside } from "./shots/inside.js";
 import { open } from "./shots/open.js";
 import { round } from "./shots/round.js";
 import { FPS, FRAMES, H, W } from "./theme.js";
-import { CROSSINGS, SETTLES, beat } from "./timing.js";
+import { CROSSINGS, SETTLES } from "./timing.js";
 
 const ROOMS: readonly Room[] = [open, inside, round];
 
@@ -94,16 +94,6 @@ export function createFilm(): Composition {
   const stages = views.map((here, i) => through(here, through(nth(i + 1), nth(i + 2).colour)));
   const [first, second, third] = CROSSINGS;
   const room = when(frame.lt(first), 0, when(frame.lt(second), 1, when(frame.lt(third), 2, 0)));
-  // The crop eases in toward the first way out, and is wide again at the end.
-  const sides = bars(
-    ASPECT.wide,
-    [
-      [beat(3) - 18, ASPECT.classic],
-      [beat(9) - 18, ASPECT.tall],
-      [beat(11) - 18, ASPECT.wide],
-    ],
-    36,
-  );
   return new Composition({
     timeline: { fps: FPS, duration_frames: FRAMES },
     renderSettings: { width: W, height: H },
@@ -112,5 +102,5 @@ export function createFilm(): Composition {
       description:
         "Three phrases hung in depth, and one camera passing through a petal, a frame and a letter.",
     },
-  }).addOutput(finish(n.switch({ selected_layer: room, layers: stages }), sides));
+  }).addOutput(finish(n.switch({ selected_layer: room, layers: stages })));
 }

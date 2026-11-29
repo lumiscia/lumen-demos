@@ -28,20 +28,3 @@ export function table(index: Expr<number>, values: readonly number[]): Expr<numb
   if (first === undefined) throw new Error("`table` needs at least one value.");
   return keyframes(index, "linear", first, ...rest);
 }
-
-/** A value that moves to each `[at, value]` over `length` frames of `clock`, one move after another. */
-export function moves(
-  clock: Num,
-  from: number,
-  steps: readonly (readonly [number, number])[],
-  length: number,
-  easing: EasingArg = SMOOTH,
-): Expr<number> {
-  let last = from;
-  const keys = steps.flatMap(([at, value]) => {
-    const pair = [key(at, last, easing), key(at + length, value, easing)];
-    last = value;
-    return pair;
-  });
-  return keyframes(clock, key(-1e4, from, "hold"), ...keys);
-}
