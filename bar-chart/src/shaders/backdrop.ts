@@ -1,39 +1,42 @@
-import { float } from "../lib/wgsl.js";
-import { CHART } from "../theme.js";
+import { f32, vec2 } from "../lib/wgsl.js";
+import { CHART, SKY, WIPE_NORMAL, WIPE_SPAN } from "../layout.js";
 
 /**
- * The flat backdrop: the sky, a lower band and the ground the bars stand on, with the sun and a
- * crescent moon on one orbit half a day apart. The sun is overhead at noon, sets on the left at dusk and rises on the
- * right at dawn. A slanted edge sweeps each new phase in over the old one.
+ * The flat backdrop: the sky, its lower band and the ground the bars stand on, with the sun and a
+ * crescent moon on one orbit. The next phase's backdrop sweeps in over the current one behind a
+ * hard, leaning edge.
  */
-export const BACKDROP_WGSL = /* wgsl */ `
-const BASE: f32 = ${float(CHART.base)};
-const FLOOR: f32 = BASE - ${float(CHART.floor)};
-const BAND: f32 = FLOOR - 200.0;
-const ORBIT_CENTRE: vec2<f32> = vec2<f32>(820.0, BASE);
-const ORBIT: vec2<f32> = vec2<f32>(760.0, 650.0);
-const SUN: f32 = 74.0;
-const EDGE: vec2<f32> = vec2<f32>(0.951, -0.309);
+export const backdropWgsl = /* wgsl */ `
+const GROUND: f32 = ${f32(CHART.base - CHART.ground)};
+const BAND: f32 = ${f32(CHART.base - CHART.ground - CHART.band)};
+const ORBIT_CENTRE: vec2<f32> = ${vec2(SKY.centre)};
+const ORBIT_RADII: vec2<f32> = ${vec2(SKY.radii)};
+const SUN: f32 = ${f32(SKY.sun)};
+const MOON: f32 = ${f32(SKY.sun * SKY.moon)};
+const BITE: f32 = ${f32(SKY.sun * SKY.bite)};
+const BITE_OFFSET: vec2<f32> = ${vec2(SKY.offset)};
+const WIPE_NORMAL: vec2<f32> = ${vec2(WIPE_NORMAL)};
+const WIPE_SPAN: vec2<f32> = ${vec2(WIPE_SPAN)};
 
-fn orbit(day: f32) -> vec2<f32> {
-  let a = -TAU * day;
-  return ORBIT_CENTRE + ORBIT * vec2<f32>(sin(a), -cos(a));
+fn orbit(t: f32) -> vec2<f32> {
+  let a = -TAU * t;
+  return ORBIT_CENTRE + ORBIT_RADII * vec2<f32>(sin(a), -cos(a));
 }
 
-fn phase_backdrop(phase: u32, c: Clock, q: vec2<f32>) -> vec3<f32> {
-  var colour = mix(swatch(phase, SKY), swatch(phase, LOW), cover(BAND - q.y));
-  colour = mix(colour, swatch(phase, LIGHT), cover(length(q - orbit(c.day)) - SUN));
-  let moon = orbit(c.day + 0.5);
-  let crescent = cover(length(q - moon) - SUN * 0.8) * (1.0 - cover(length(q - moon - vec2<f32>(26.0, -18.0)) - SUN * 0.7));
-  colour = mix(colour, WHITE, crescent);
-  return mix(colour, swatch(phase, LAND), cover(FLOOR - q.y));
+fn phase_backdrop(phase: u32, day: Day, q: vec2<f32>, px: f32) -> vec3<f32> {
+  var colour = mix(swatch(phase, SKY), swatch(phase, LOW), cover(BAND - q.y, px));
+  colour = mix(colour, swatch(phase, LIGHT), cover(length(q - orbit(day.t)) - SUN, px));
+  let moon = q - orbit(day.t + 0.5);
+  let crescent = max(length(moon) - MOON, BITE - length(moon - BITE_OFFSET));
+  colour = mix(colour, WHITE, cover(crescent, px));
+  return mix(colour, swatch(phase, LAND), cover(GROUND - q.y, px));
 }
 
-fn backdrop(c: Clock, q: vec2<f32>) -> vec3<f32> {
-  let now = phase_backdrop(c.beat, c, q);
-  let t = wipe(c);
+fn backdrop(day: Day, q: vec2<f32>, px: f32) -> vec3<f32> {
+  let now = phase_backdrop(day.beat, day, q, px);
+  let t = wipe(day);
   if (t <= 0.0) { return now; }
-  let reach = mix(-380.0, 1900.0, t);
-  return mix(now, phase_backdrop(c.beat + 1u, c, q), cover(dot(q, EDGE) - reach));
+  let edge = mix(WIPE_SPAN.x, WIPE_SPAN.y, t);
+  return mix(now, phase_backdrop(day.beat + 1u, day, q, px), cover(dot(q, WIPE_NORMAL) - edge, px));
 }
 `;
