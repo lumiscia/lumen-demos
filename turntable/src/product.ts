@@ -1,4 +1,4 @@
-import type { Hex } from "./theme.js";
+import type { HexColor } from "@lumiscia/lumen-sdk";
 
 /** One row of a product catalogue: everything the turntable says about the product. */
 export interface Product {
@@ -6,7 +6,7 @@ export interface Product {
   readonly collection: string;
   readonly finish: string;
   /** The finish's colour, for its swatch. */
-  readonly swatch: Hex;
+  readonly swatch: HexColor;
   readonly price: number;
   readonly currency: string;
   /** The product's glTF model, from the package directory. */
@@ -23,9 +23,10 @@ export const product: Product = {
   model: "media/SheenChair.glb",
 };
 
-export const price = (row: Product) =>
+/** The price in whole units of its currency, such as `$1,290`. */
+export const formatPrice = ({ price, currency }: Product): string =>
   new Intl.NumberFormat("en-US", {
     style: "currency",
-    currency: row.currency,
+    currency,
     maximumFractionDigits: 0,
-  }).format(row.price);
+  }).format(price);
