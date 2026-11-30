@@ -6,11 +6,9 @@
   "main": "src/main.ts",
   "scripts": {
     "check": "tsc --noEmit",
-    "models": "tsx src/island/write.ts",
     "render": "tsx src/main.ts"
   },
   "dependencies": {
-    "@lumen-demos/fonts": "workspace:*",
     "@lumiscia/lumen-cli": "catalog:",
     "@lumiscia/lumen-sdk": "catalog:"
   }
