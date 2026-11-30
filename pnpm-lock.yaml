@@ -42,9 +42,6 @@ importers:
 
   bar-chart:
     dependencies:
-      '@lumen-demos/fonts':
-        specifier: workspace:*
-        version: link:../fonts
       '@lumiscia/lumen-cli':
         specifier: link:../../lumen-oss/packages/lumen-cli
         version: link:../../lumen-oss/packages/lumen-cli
@@ -130,9 +127,6 @@ importers:
 
   captions:
     dependencies:
-      '@lumen-demos/fonts':
-        specifier: workspace:*
-        version: link:../fonts
       '@lumiscia/lumen-cli':
         specifier: link:../../lumen-oss/packages/lumen-cli
         version: link:../../lumen-oss/packages/lumen-cli
@@ -142,9 +136,6 @@ importers:
 
   chat-story:
     dependencies:
-      '@lumen-demos/fonts':
-        specifier: workspace:*
-        version: link:../fonts
       '@lumiscia/lumen-cli':
         specifier: link:../../lumen-oss/packages/lumen-cli
         version: link:../../lumen-oss/packages/lumen-cli
@@ -154,9 +145,6 @@ importers:
 
   diorama:
     dependencies:
-      '@lumen-demos/fonts':
-        specifier: workspace:*
-        version: link:../fonts
       '@lumiscia/lumen-cli':
         specifier: link:../../lumen-oss/packages/lumen-cli
         version: link:../../lumen-oss/packages/lumen-cli
@@ -166,9 +154,6 @@ importers:
 
   emu-war:
     dependencies:
-      '@lumen-demos/fonts':
-        specifier: workspace:*
-        version: link:../fonts
       '@lumiscia/lumen-cli':
         specifier: link:../../lumen-oss/packages/lumen-cli
         version: link:../../lumen-oss/packages/lumen-cli
@@ -178,9 +163,6 @@ importers:
 
   explainers:
     dependencies:
-      '@lumen-demos/fonts':
-        specifier: workspace:*
-        version: link:../fonts
       '@lumiscia/lumen-cli':
         specifier: link:../../lumen-oss/packages/lumen-cli
         version: link:../../lumen-oss/packages/lumen-cli
@@ -192,9 +174,6 @@ importers:
 
   graph-sim:
     dependencies:
-      '@lumen-demos/fonts':
-        specifier: workspace:*
-        version: link:../fonts
       '@lumiscia/lumen-cli':
         specifier: link:../../lumen-oss/packages/lumen-cli
         version: link:../../lumen-oss/packages/lumen-cli
@@ -204,9 +183,6 @@ importers:
 
   launch:
     dependencies:
-      '@lumen-demos/fonts':
-        specifier: workspace:*
-        version: link:../fonts
       '@lumiscia/lumen-cli':
         specifier: link:../../lumen-oss/packages/lumen-cli
         version: link:../../lumen-oss/packages/lumen-cli
@@ -216,9 +192,6 @@ importers:
 
   listing:
     dependencies:
-      '@lumen-demos/fonts':
-        specifier: workspace:*
-        version: link:../fonts
       '@lumiscia/lumen-cli':
         specifier: link:../../lumen-oss/packages/lumen-cli
         version: link:../../lumen-oss/packages/lumen-cli
@@ -228,9 +201,6 @@ importers:
 
   order-update:
     dependencies:
-      '@lumen-demos/fonts':
-        specifier: workspace:*
-        version: link:../fonts
       '@lumiscia/lumen-cli':
         specifier: link:../../lumen-oss/packages/lumen-cli
         version: link:../../lumen-oss/packages/lumen-cli
@@ -259,9 +229,6 @@ importers:
 
   overview-loop:
     dependencies:
-      '@lumen-demos/fonts':
-        specifier: workspace:*
-        version: link:../fonts
       '@lumiscia/lumen-cli':
         specifier: link:../../lumen-oss/packages/lumen-cli
         version: link:../../lumen-oss/packages/lumen-cli
@@ -271,9 +238,6 @@ importers:
 
   product-ad:
     dependencies:
-      '@lumen-demos/fonts':
-        specifier: workspace:*
-        version: link:../fonts
       '@lumiscia/lumen-cli':
         specifier: link:../../lumen-oss/packages/lumen-cli
         version: link:../../lumen-oss/packages/lumen-cli
@@ -283,9 +247,6 @@ importers:
 
   recap:
     dependencies:
-      '@lumen-demos/fonts':
-        specifier: workspace:*
-        version: link:../fonts
       '@lumiscia/lumen-cli':
         specifier: link:../../lumen-oss/packages/lumen-cli
         version: link:../../lumen-oss/packages/lumen-cli
@@ -295,9 +256,6 @@ importers:
 
   record-heat:
     dependencies:
-      '@lumen-demos/fonts':
-        specifier: workspace:*
-        version: link:../fonts
       '@lumiscia/lumen-cli':
         specifier: link:../../lumen-oss/packages/lumen-cli
         version: link:../../lumen-oss/packages/lumen-cli
@@ -307,9 +265,6 @@ importers:
 
   reframe:
     dependencies:
-      '@lumen-demos/fonts':
-        specifier: workspace:*
-        version: link:../fonts
       '@lumiscia/lumen-cli':
         specifier: link:../../lumen-oss/packages/lumen-cli
         version: link:../../lumen-oss/packages/lumen-cli
@@ -319,9 +274,6 @@ importers:
 
   savings:
     dependencies:
-      '@lumen-demos/fonts':
-        specifier: workspace:*
-        version: link:../fonts
       '@lumiscia/lumen-cli':
         specifier: link:../../lumen-oss/packages/lumen-cli
         version: link:../../lumen-oss/packages/lumen-cli
@@ -331,9 +283,6 @@ importers:
 
   turntable:
     dependencies:
-      '@lumen-demos/fonts':
-        specifier: workspace:*
-        version: link:../fonts
       '@lumiscia/lumen-cli':
         specifier: link:../../lumen-oss/packages/lumen-cli
         version: link:../../lumen-oss/packages/lumen-cli
@@ -343,9 +292,6 @@ importers:
 
   type-3d:
     dependencies:
-      '@lumen-demos/fonts':
-        specifier: workspace:*
-        version: link:../fonts
       '@lumiscia/lumen-cli':
         specifier: link:../../lumen-oss/packages/lumen-cli
         version: link:../../lumen-oss/packages/lumen-cli
@@ -355,9 +301,6 @@ importers:
 
   year-in-review:
     dependencies:
-      '@lumen-demos/fonts':
-        specifier: workspace:*
-        version: link:../fonts
       '@lumiscia/lumen-cli':
         specifier: link:../../lumen-oss/packages/lumen-cli
         version: link:../../lumen-oss/packages/lumen-cli
