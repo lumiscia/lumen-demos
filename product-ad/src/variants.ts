@@ -1,4 +1,4 @@
-import type { Hex } from "./theme.js";
+import type { HexColor } from "@lumiscia/lumen-sdk";
 
 /** The data one template render takes: everything that differs between the ads. */
 export interface Variant {
@@ -7,21 +7,13 @@ export interface Variant {
   readonly angle: string;
   /** The hook as its lines, broken where an editor would break them. */
   readonly hook: string;
-  readonly accent: Hex;
+  readonly accent: HexColor;
   readonly offer: string;
   readonly price: number;
   readonly was: number;
   /** Frames this variant runs behind the first. */
   readonly lag: number;
 }
-
-export const PRODUCT = {
-  brand: "Fern & Dew",
-  name: "Barrier Repair Serum",
-  size: "30 ml dropper",
-  rating: "4.8",
-  reviews: "2,140",
-} as const;
 
 export const variants: readonly Variant[] = [
   {
