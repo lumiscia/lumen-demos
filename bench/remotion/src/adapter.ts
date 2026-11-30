@@ -1,9 +1,10 @@
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { encoding } from "@lumen-demos/bench-workload/adapter";
+import { encoding, frameFormat, tunedWorkers } from "@lumen-demos/bench-workload/adapter";
 import type { Adapter, Command } from "@lumen-demos/bench-workload/adapter";
 import { capture, execute } from "@lumen-demos/bench-workload/process";
+import { stagePublic } from "./stage.js";
 
 const project = fileURLToPath(new URL("..", import.meta.url));
 const remotion = (args: readonly string[]): Command => ({
@@ -18,41 +19,64 @@ const version = async (name: string) =>
     }
   ).version;
 
-/** Remotion renders the bundled React composition with its own CLI and bundled FFmpeg. */
+/** Remotion renders each section's composition from one bundle with its CLI and bundled FFmpeg. */
 export const adapter: Adapter = {
   tool: "remotion",
+  // The bundle always holds every section; Remotion picks one composition per render.
   async prepare(directory) {
+    const publicDirectory = `${directory}.public`;
+    await stagePublic(publicDirectory);
     await execute(remotion(["browser", "ensure"]));
-    await execute(remotion(["bundle", "src/index.ts", "--out-dir", directory]));
+    await execute(
+      remotion([
+        "bundle",
+        "src/index.ts",
+        "--out-dir",
+        directory,
+        "--public-dir",
+        publicDirectory,
+        "--bundle-cache=false",
+      ]),
+    );
   },
-  render: (directory, output) =>
+  render: (directory, section, output, { tier, lane, concurrency }) =>
     remotion([
       "render",
       directory,
-      "benchmark",
+      section,
       output,
-      "--codec=h264",
-      `--crf=${encoding.crf}`,
-      `--x264-preset=${encoding.preset}`,
-      `--pixel-format=${encoding.pixelFormat}`,
-      "--muted",
-      "--concurrency=1",
-      "--image-format=jpeg",
-      "--jpeg-quality=100",
-      "--hardware-acceleration=disable",
+      ...(lane === "frames"
+        ? ["--sequence", `--image-format=${frameFormat}`]
+        : [
+            "--codec=h264",
+            `--crf=${encoding.crf}`,
+            `--x264-preset=${encoding.preset}`,
+            `--pixel-format=${encoding.pixelFormat}`,
+            "--muted",
+          ]),
+      // `angle` is the --gl value that reaches the GPU headless on this machine; the default does not.
+      ...(tier === "tuned" ? [`--concurrency=${tunedWorkers(concurrency)}`, "--gl=angle"] : []),
     ]),
-  async still(directory, frame, output) {
+  async still(directory, section, frame, output) {
     await execute(
-      remotion(["still", directory, "benchmark", output, `--frame=${frame}`, "--image-format=png"]),
+      remotion(["still", directory, section, output, `--frame=${frame}`, "--image-format=png"]),
     );
   },
   async describe() {
+    const ensured = await capture(remotion(["browser", "ensure"]));
+    const browser = ensured.match(/browser at (\S+)/)?.[1];
     return {
       packages: {
         remotion: await version("remotion"),
         "@remotion/cli": await version("@remotion/cli"),
+        "@remotion/three": await version("@remotion/three"),
+        "@react-three/fiber": await version("@react-three/fiber"),
+        three: await version("three"),
         react: await version("react"),
       },
+      browser: browser
+        ? { path: browser, version: await capture({ binary: browser, args: ["--version"] }) }
+        : ensured,
       ffmpeg: (await capture(remotion(["ffmpeg", "-version"]))).split("\n")[0],
     };
   },

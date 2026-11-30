@@ -1,13 +1,7 @@
-import type { gsap } from "gsap";
-import { layers, video } from "@lumen-demos/bench-workload";
-import { layerStyle } from "@lumen-demos/bench-workload/css";
+import { layers, spec } from "@lumen-demos/bench-workload/sections/motion";
+import { layerStyle } from "@lumen-demos/bench-workload/sections/motion/css";
+import { registerTimeline } from "../../browser.js";
 
-declare global {
-  interface Window {
-    gsap: typeof gsap;
-    __timelines: Record<string, gsap.core.Timeline>;
-  }
-}
 const elements = layers.map((layer) => {
   const element = document.getElementById(layer.id);
   if (!element) throw new Error(`Missing benchmark layer: ${layer.id}`);
@@ -35,9 +29,8 @@ const timeline = window.gsap.timeline({ paused: true });
 timeline.fromTo(
   clock,
   { seconds: 0 },
-  { seconds: video.seconds, duration: video.seconds, ease: "none", immediateRender: true },
+  { seconds: spec.seconds, duration: spec.seconds, ease: "none", immediateRender: true },
   0,
 );
-window.__timelines = window.__timelines || {};
-window.__timelines.benchmark = timeline;
+registerTimeline(spec.id, timeline);
 paint(0);

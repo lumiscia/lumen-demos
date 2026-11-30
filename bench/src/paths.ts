@@ -7,7 +7,8 @@ import { adapter as remotion } from "@lumen-demos/bench-remotion/adapter";
 
 export const bench = fileURLToPath(new URL("..", import.meta.url));
 export const workspace = resolve(bench, "..");
-export const output = resolve(bench, "output");
+/** `BENCH_OUTPUT` moves every prepared project, still and run, e.g. to keep parallel work apart. */
+export const output = resolve(process.env.BENCH_OUTPUT ?? resolve(bench, "output"));
 export const manifestPath = resolve(output, "prepared/manifest.json");
 export const preparedDirectory = (tool: Tool) => resolve(output, "prepared", tool);
 

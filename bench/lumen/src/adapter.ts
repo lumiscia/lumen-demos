@@ -1,12 +1,13 @@
 import { createHash } from "node:crypto";
-import { copyFile, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
-import { basename, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
-import { encoding } from "@lumen-demos/bench-workload/adapter";
+import { resolve } from "node:path";
+import { sections as specs } from "@lumen-demos/bench-workload";
+import { encoding, frameFormat } from "@lumen-demos/bench-workload/adapter";
 import type { Adapter, Command } from "@lumen-demos/bench-workload/adapter";
 import { capture, execute } from "@lumen-demos/bench-workload/process";
-import demo from "./index.js";
+import { stageFonts, stageMedia } from "@lumen-demos/bench-workload/stage";
+import { sections } from "./sections/index.js";
 
 /** The `lumen` binary that `@lumiscia/lumen-cli` installed for this platform, or `LUMEN_BIN`. */
 function lumenBinary(): string {
@@ -15,40 +16,60 @@ function lumenBinary(): string {
   return cli.resolve(`@lumiscia/lumen-cli-${process.platform}-${process.arch}/bin/lumen`);
 }
 
-function native(directory: string, output: string, frame?: number): Command {
-  const shared = ["--font-dir", resolve(directory, "fonts"), "--media-root", directory];
-  const composition = resolve(directory, "composition.json");
-  if (output === "check") return { binary: lumenBinary(), args: ["check", ...shared, composition] };
-  const what =
-    frame === undefined
-      ? ["--encoder", encoding.codec, "--crf", String(encoding.crf), "--preset", encoding.preset]
-      : ["--frame", String(frame)];
-  return { binary: lumenBinary(), args: ["render", "-o", output, ...what, ...shared, composition] };
+/** `lumen <verb>` on one prepared section, with the project's fonts and media. */
+function lumen(directory: string, verb: string, section: string, args: readonly string[]): Command {
+  return {
+    binary: lumenBinary(),
+    args: [
+      verb,
+      ...args,
+      "--font-dir",
+      resolve(directory, "fonts"),
+      "--media-root",
+      directory,
+      resolve(directory, `${section}.json`),
+    ],
+  };
 }
 
-/** Copies the demo's fonts into `directory`, so the prepared project holds everything it reads. */
-async function stageFonts(directory: string): Promise<void> {
-  await rm(directory, { recursive: true, force: true });
-  await mkdir(directory, { recursive: true });
-  for (const { url } of demo.fonts) {
-    const path = fileURLToPath(url);
-    await copyFile(path, resolve(directory, basename(path)));
-  }
-}
-
-/** Lumen renders the exported composition JSON natively with the lumen CLI and its linked FFmpeg. */
+/** Lumen renders each section's exported composition JSON natively with the lumen CLI. */
 export const adapter: Adapter = {
   tool: "lumen",
-  async prepare(directory) {
+  async prepare(directory, selected) {
+    await rm(directory, { recursive: true, force: true });
     await mkdir(directory, { recursive: true });
-    const json = JSON.stringify(demo.create().toJSON(), null, 2) + "\n";
-    await writeFile(resolve(directory, "composition.json"), json);
     await stageFonts(resolve(directory, "fonts"));
-    await execute(native(directory, "check"));
+    await stageMedia(
+      resolve(directory, "media"),
+      selected.flatMap((section) => specs[section].media),
+    );
+    for (const section of selected) {
+      const json = JSON.stringify(sections[section]().toJSON(), null, 2) + "\n";
+      await writeFile(resolve(directory, `${section}.json`), json);
+      await execute(lumen(directory, "check", section, []));
+    }
   },
-  render: (directory, output) => native(directory, output),
-  async still(directory, frame, output) {
-    await execute(native(directory, output, frame));
+  // Lumen has no worker or GL option, so its tuned tier is its default.
+  render: (directory, section, output, { lane }) =>
+    lumen(
+      directory,
+      "render",
+      section,
+      lane === "frames"
+        ? ["-o", resolve(output, `%d.${frameFormat}`)]
+        : [
+            "-o",
+            output,
+            "--encoder",
+            encoding.codec,
+            "--crf",
+            String(encoding.crf),
+            "--preset",
+            encoding.preset,
+          ],
+    ),
+  async still(directory, section, frame, output) {
+    await execute(lumen(directory, "render", section, ["-o", output, "--frame", String(frame)]));
   },
   async describe() {
     const binary = lumenBinary();
@@ -57,7 +78,7 @@ export const adapter: Adapter = {
       binarySha256: createHash("sha256")
         .update(await readFile(binary))
         .digest("hex"),
-      version: await capture({ ...native(".", "check"), args: ["--version"] }),
+      version: await capture({ binary, args: ["--version"] }),
       linkedLibraries: await capture({ binary: "ldd", args: [binary] })
         // Load addresses change with every process.
         .then((libraries) => libraries.replace(/ \(0x[0-9a-f]+\)/g, ""))

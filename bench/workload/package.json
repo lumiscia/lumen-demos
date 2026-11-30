@@ -7,10 +7,16 @@
   "exports": {
     ".": "./src/index.ts",
     "./adapter": "./src/adapter.ts",
-    "./css": "./src/css.ts",
-    "./process": "./src/process.ts"
+    "./media": "./src/media.ts",
+    "./process": "./src/process.ts",
+    "./stage": "./src/stage.ts",
+    "./sections/*": "./src/sections/*/index.ts",
+    "./sections/motion/css": "./src/sections/motion/css.ts"
   },
   "scripts": {
     "check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@lumen-demos/fonts": "workspace:*"
   }
 }

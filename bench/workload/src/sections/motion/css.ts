@@ -1,14 +1,6 @@
-import { evaluate, fontAssets } from "./index.js";
-import type { Layer } from "./index.js";
+import { evaluate } from "./scalar.js";
+import type { Layer } from "./types.js";
 
-export function fontCss(url: (file: string) => string): string {
-  return fontAssets
-    .map(
-      (font) =>
-        `@font-face{font-family:'${font.family}';src:url('${url(font.file)}') format('truetype');font-weight:${font.weight};font-style:normal;font-display:block;}`,
-    )
-    .join("\n");
-}
 export function layerStyle(layer: Layer, seconds: number) {
   return {
     position: "absolute" as const,

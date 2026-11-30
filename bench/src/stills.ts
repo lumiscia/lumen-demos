@@ -1,35 +1,46 @@
 import { mkdir } from "node:fs/promises";
 import { resolve } from "node:path";
+import { sections as specs } from "@lumen-demos/bench-workload";
+import type { SectionId } from "@lumen-demos/bench-workload";
 import type { Tool } from "@lumen-demos/bench-workload/adapter";
-import { capture, execute } from "@lumen-demos/bench-workload/process";
+import { execute } from "@lumen-demos/bench-workload/process";
 import { adapters, output, preparedDirectory } from "./paths.js";
-import { requirePreparation } from "./preparation.js";
-
-const ffmpeg = () => process.env.BENCH_FFMPEG ?? "ffmpeg";
+import { prepare } from "./preparation.js";
+import { ffmpegBinary, similarity } from "./similarity.js";
 
 /** Mean SSIM of `b` against `a`; 1 is identical. */
-async function ssim(a: string, b: string): Promise<number> {
-  const stats = await capture({
-    binary: ffmpeg(),
-    args: ["-v", "error", "-i", a, "-i", b, "-lavfi", "ssim=stats_file=-", "-f", "null", "-"],
-  });
-  return Number(stats.match(/All:([\d.]+)/)?.[1]);
-}
+const ssim = async (a: string, b: string) =>
+  (await similarity({ kind: "image", path: a }, { kind: "image", path: b })).ssim;
 
 /**
- * Renders the same frames with every tool, scores each against the first tool, and writes one
- * contact sheet with a row per frame and a column per tool, for checking that the renders line up.
+ * Prepares the sections, renders each section's frames with every tool, scores each against the
+ * first tool, and writes a contact sheet per section with a row per frame and a column per tool.
  */
-export async function stills(tools: readonly Tool[], frames: readonly number[]): Promise<void> {
-  await requirePreparation(tools);
-  const directory = resolve(output, "stills");
+export async function stills(
+  tools: readonly Tool[],
+  sections: readonly SectionId[],
+  frames?: readonly number[],
+): Promise<void> {
+  await prepare(tools, sections);
+  for (const section of sections)
+    await sectionStills(tools, section, frames ?? specs[section].stills);
+}
+
+async function sectionStills(
+  tools: readonly Tool[],
+  section: SectionId,
+  frames: readonly number[],
+): Promise<void> {
+  const invalid = frames.filter((frame) => !(frame >= 0 && frame < specs[section].frames));
+  if (invalid.length) throw new Error(`${section} has no frame ${invalid.join(", ")}.`);
+  const directory = resolve(output, "stills", section);
   await mkdir(directory, { recursive: true });
   const path = (frame: number, tool: Tool) => resolve(directory, `frame-${frame}-${tool}.png`);
   const rows: Record<string, number | string>[] = [];
   for (const frame of frames) {
     const row: Record<string, number | string> = { frame };
     for (const tool of tools) {
-      await adapters[tool].still(preparedDirectory(tool), frame, path(frame, tool));
+      await adapters[tool].still(preparedDirectory(tool), section, frame, path(frame, tool));
       const [reference] = tools;
       if (reference && tool !== reference)
         row[`${tool} SSIM vs ${reference}`] = await ssim(path(frame, reference), path(frame, tool));
@@ -49,7 +60,7 @@ export async function stills(tools: readonly Tool[], frames: readonly number[]):
     (frames.length > 1 ? `vstack=${frames.length}` : "null");
   const sheet = resolve(directory, "sheet.png");
   await execute({
-    binary: ffmpeg(),
+    binary: ffmpegBinary(),
     args: [
       "-v",
       "error",
@@ -61,5 +72,5 @@ export async function stills(tools: readonly Tool[], frames: readonly number[]):
     ],
   });
   console.table(rows);
-  console.log(`Columns: ${tools.join(", ")}. Sheet: ${sheet}`);
+  console.log(`${section}: columns ${tools.join(", ")}. Sheet: ${sheet}`);
 }
