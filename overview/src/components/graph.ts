@@ -8,13 +8,13 @@ import {
   vec2,
   when,
   type Condition,
-} from "@lumiscia/lumen-shared";
+} from "@lumiscia/lumen-sdk";
 
 import { flag } from "../lib/signals.js";
-import { BLACK, DIM, M, MONO, WHITE } from "../theme.js";
+import { BLACK, DIM, MARGIN, MONO, MONO_ADVANCE, WHITE } from "../theme.js";
+import { circle, draw, filled, path, stroked } from "./draw.js";
 import { show, stack, type Layer } from "./layers.js";
 import { arrow } from "./marks.js";
-import { disc, stroke } from "./shapes.js";
 
 // The picture's own graph, as the composition wires it, in a row along the foot of the frame.
 const LABEL = 30;
@@ -30,11 +30,11 @@ interface Box {
 }
 
 function boxWidth(type: string): number {
-  return type.length * LABEL * 0.6 + 2 * PAD;
+  return type.length * LABEL * MONO_ADVANCE + 2 * PAD;
 }
 
 const BOXES: readonly Box[] = (() => {
-  let x = M;
+  let x = MARGIN;
   const row = ["fractal_noise", "levels", "color_grade", "merge", "glow", "media_output"].map(
     (type) => {
       const box = { type, x, y: CHAIN };
@@ -43,12 +43,12 @@ const BOXES: readonly Box[] = (() => {
     },
   );
   const [noise, levels, grade, merge, glow, output] = row as [Box, Box, Box, Box, Box, Box];
-  const path = {
-    type: "path",
-    x: merge.x + (boxWidth("merge") - boxWidth("path")) / 2,
+  const mask = {
+    type: "path_2d",
+    x: merge.x + (boxWidth("merge") - boxWidth("path_2d")) / 2,
     y: CHAIN - 100,
   };
-  return [noise, levels, grade, path, merge, glow, output];
+  return [noise, levels, grade, mask, merge, glow, output];
 })();
 const OUTPUT = 6;
 const WIRES = [
@@ -103,18 +103,11 @@ export function graph({ lit, land, feed }: GraphOptions): Layer {
     const drawn = Math.max(at(from), at(to)) + 6;
     const along = mod(frame.add(FLOW - i * 3), FLOW).div(FLOW);
     return [
-      stroke({
-        data: `M ${x1} ${y1} L ${x2} ${y2}`,
-        paint: DIM,
-        width: 3,
+      stroked(path(`M ${x1} ${y1} L ${x2} ${y2}`), DIM, 3, {
         opacity: flag(frame.gte(drawn - 6)),
         trim_end: tween(0, 1, drawn - 6, 6, ease.outCubic),
       }),
-      disc({
-        cx: along.mul(x2 - x1).add(x1),
-        cy: along.mul(y2 - y1).add(y1),
-        diameter: 10,
-        fill: WHITE,
+      filled(circle(along.mul(x2 - x1).add(x1), along.mul(y2 - y1).add(y1), 10), WHITE, {
         opacity: flag(frame.gte(drawn)),
       }),
     ];
@@ -140,5 +133,5 @@ export function graph({ lit, land, feed }: GraphOptions): Layer {
             flag(frame.gte(at(OUTPUT))),
           ),
         ];
-  return stack(...wires, ...boxes, ...lead);
+  return stack(draw(...wires), ...boxes, ...lead);
 }

@@ -1,19 +1,20 @@
-import { Composition, nodes as n } from "@lumiscia/lumen-shared";
+import { Composition, nodes as n } from "@lumiscia/lumen-sdk";
 import { bubbles } from "./components/bubbles.js";
-import { thread } from "./components/thread.js";
+import { words } from "./components/words.js";
 import { STORY } from "./story.js";
 import { FPS, FRAMES, GROUND, H, W } from "./theme.js";
+import { layoutThread } from "./thread.js";
 
-/** The thread floating over a flat ground: bubbles drawn into it, then the words and the clip. */
+/** The thread floating over a flat ground: its bubbles, with the words set over them. */
 export function createFilm(): Composition {
-  const chat = thread(STORY);
-  const ground = n.background({ width: W, height: H, paint: GROUND });
+  const thread = layoutThread(STORY);
+  const ground = n.background({ paint: GROUND });
   return new Composition({
-    timeline: { fps: FPS, duration_frames: FRAMES },
+    timeline: { fps: FPS, durationFrames: FRAMES },
     renderSettings: { width: W, height: H },
     metadata: {
       name: "Chat story",
-      description: "A chat about making a little looping video, scrolling forever.",
+      description: "A chat about making a tiny looping video, scrolling forever.",
     },
-  }).addOutput(n.raster_multimerge({ layers: [bubbles(ground, chat.bubbles), ...chat.layers] }));
+  }).addOutput(n.raster_multimerge({ layers: [bubbles(ground, thread), words(thread)] }));
 }

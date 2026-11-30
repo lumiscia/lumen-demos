@@ -6,6 +6,12 @@ settings:
 
 catalogs:
   default:
+    '@lumiscia/lumen-cli':
+      specifier: 0.7.0-beta.0
+      version: 0.7.0-beta.0
+    '@lumiscia/lumen-sdk':
+      specifier: 0.7.0-beta.0
+      version: 0.7.0-beta.0
     '@types/node':
       specifier: ^22.20.5
       version: 22.20.5
@@ -16,17 +22,10 @@ catalogs:
       specifier: ^6.0.3
       version: 6.0.3
 
-overrides:
-  '@lumiscia/lumen-cli': link:../lumen-oss/packages/lumen-cli
-  '@lumiscia/lumen-shared': link:../lumen-oss/packages/lumen-shared
-
 importers:
 
   .:
     devDependencies:
-      '@lumiscia/lumen-cli':
-        specifier: link:../lumen-oss/packages/lumen-cli
-        version: link:../lumen-oss/packages/lumen-cli
       '@types/node':
         specifier: 'catalog:'
         version: 22.20.5
@@ -45,16 +44,12 @@ importers:
 
   bar-chart:
     dependencies:
-      '@lumen-demos/fonts':
-        specifier: workspace:*
-        version: link:../fonts
-      '@lumiscia/lumen-shared':
-        specifier: link:../../lumen-oss/packages/lumen-shared
-        version: link:../../lumen-oss/packages/lumen-shared
-    devDependencies:
-      '@lumen-demos/tooling':
-        specifier: workspace:*
-        version: link:../tooling
+      '@lumiscia/lumen-cli':
+        specifier: 'catalog:'
+        version: 0.7.0-beta.0
+      '@lumiscia/lumen-sdk':
+        specifier: 'catalog:'
+        version: 0.7.0-beta.0
 
   bench:
     dependencies:
@@ -99,15 +94,11 @@ importers:
         specifier: workspace:*
         version: link:../../fonts
       '@lumiscia/lumen-cli':
-        specifier: link:../../../lumen-oss/packages/lumen-cli
-        version: link:../../../lumen-oss/packages/lumen-cli
-      '@lumiscia/lumen-shared':
-        specifier: link:../../../lumen-oss/packages/lumen-shared
-        version: link:../../../lumen-oss/packages/lumen-shared
-    devDependencies:
-      '@lumen-demos/tooling':
-        specifier: workspace:*
-        version: link:../../tooling
+        specifier: 'catalog:'
+        version: 0.7.0-beta.0
+      '@lumiscia/lumen-sdk':
+        specifier: 'catalog:'
+        version: 0.7.0-beta.0
 
   bench/remotion:
     dependencies:
@@ -138,267 +129,186 @@ importers:
 
   captions:
     dependencies:
-      '@lumen-demos/fonts':
-        specifier: workspace:*
-        version: link:../fonts
-      '@lumiscia/lumen-shared':
-        specifier: link:../../lumen-oss/packages/lumen-shared
-        version: link:../../lumen-oss/packages/lumen-shared
-    devDependencies:
-      '@lumen-demos/tooling':
-        specifier: workspace:*
-        version: link:../tooling
+      '@lumiscia/lumen-cli':
+        specifier: 'catalog:'
+        version: 0.7.0-beta.0
+      '@lumiscia/lumen-sdk':
+        specifier: 'catalog:'
+        version: 0.7.0-beta.0
 
   chat-story:
     dependencies:
-      '@lumen-demos/fonts':
-        specifier: workspace:*
-        version: link:../fonts
-      '@lumiscia/lumen-shared':
-        specifier: link:../../lumen-oss/packages/lumen-shared
-        version: link:../../lumen-oss/packages/lumen-shared
-    devDependencies:
-      '@lumen-demos/tooling':
-        specifier: workspace:*
-        version: link:../tooling
+      '@lumiscia/lumen-cli':
+        specifier: 'catalog:'
+        version: 0.7.0-beta.0
+      '@lumiscia/lumen-sdk':
+        specifier: 'catalog:'
+        version: 0.7.0-beta.0
 
   diorama:
     dependencies:
-      '@lumen-demos/fonts':
-        specifier: workspace:*
-        version: link:../fonts
-      '@lumiscia/lumen-shared':
-        specifier: link:../../lumen-oss/packages/lumen-shared
-        version: link:../../lumen-oss/packages/lumen-shared
-    devDependencies:
-      '@lumen-demos/tooling':
-        specifier: workspace:*
-        version: link:../tooling
+      '@lumiscia/lumen-cli':
+        specifier: 'catalog:'
+        version: 0.7.0-beta.0
+      '@lumiscia/lumen-sdk':
+        specifier: 'catalog:'
+        version: 0.7.0-beta.0
 
   emu-war:
     dependencies:
-      '@lumen-demos/fonts':
-        specifier: workspace:*
-        version: link:../fonts
-      '@lumiscia/lumen-shared':
-        specifier: link:../../lumen-oss/packages/lumen-shared
-        version: link:../../lumen-oss/packages/lumen-shared
-    devDependencies:
-      '@lumen-demos/tooling':
-        specifier: workspace:*
-        version: link:../tooling
+      '@lumiscia/lumen-cli':
+        specifier: 'catalog:'
+        version: 0.7.0-beta.0
+      '@lumiscia/lumen-sdk':
+        specifier: 'catalog:'
+        version: 0.7.0-beta.0
 
   explainers:
     dependencies:
-      '@lumen-demos/fonts':
-        specifier: workspace:*
-        version: link:../fonts
-      '@lumiscia/lumen-shared':
-        specifier: link:../../lumen-oss/packages/lumen-shared
-        version: link:../../lumen-oss/packages/lumen-shared
-    devDependencies:
-      '@lumen-demos/tooling':
-        specifier: workspace:*
-        version: link:../tooling
+      '@lumiscia/lumen-cli':
+        specifier: 'catalog:'
+        version: 0.7.0-beta.0
+      '@lumiscia/lumen-sdk':
+        specifier: 'catalog:'
+        version: 0.7.0-beta.0
 
   fonts: {}
 
   graph-sim:
     dependencies:
-      '@lumen-demos/fonts':
-        specifier: workspace:*
-        version: link:../fonts
-      '@lumiscia/lumen-shared':
-        specifier: link:../../lumen-oss/packages/lumen-shared
-        version: link:../../lumen-oss/packages/lumen-shared
-    devDependencies:
-      '@lumen-demos/tooling':
-        specifier: workspace:*
-        version: link:../tooling
+      '@lumiscia/lumen-cli':
+        specifier: 'catalog:'
+        version: 0.7.0-beta.0
+      '@lumiscia/lumen-sdk':
+        specifier: 'catalog:'
+        version: 0.7.0-beta.0
 
   launch:
     dependencies:
-      '@lumen-demos/fonts':
-        specifier: workspace:*
-        version: link:../fonts
-      '@lumiscia/lumen-shared':
-        specifier: link:../../lumen-oss/packages/lumen-shared
-        version: link:../../lumen-oss/packages/lumen-shared
-    devDependencies:
-      '@lumen-demos/tooling':
-        specifier: workspace:*
-        version: link:../tooling
+      '@lumiscia/lumen-cli':
+        specifier: 'catalog:'
+        version: 0.7.0-beta.0
+      '@lumiscia/lumen-sdk':
+        specifier: 'catalog:'
+        version: 0.7.0-beta.0
 
   listing:
     dependencies:
-      '@lumen-demos/fonts':
-        specifier: workspace:*
-        version: link:../fonts
-      '@lumiscia/lumen-shared':
-        specifier: link:../../lumen-oss/packages/lumen-shared
-        version: link:../../lumen-oss/packages/lumen-shared
-    devDependencies:
-      '@lumen-demos/tooling':
-        specifier: workspace:*
-        version: link:../tooling
+      '@lumiscia/lumen-cli':
+        specifier: 'catalog:'
+        version: 0.7.0-beta.0
+      '@lumiscia/lumen-sdk':
+        specifier: 'catalog:'
+        version: 0.7.0-beta.0
 
   order-update:
     dependencies:
-      '@lumen-demos/fonts':
-        specifier: workspace:*
-        version: link:../fonts
-      '@lumiscia/lumen-shared':
-        specifier: link:../../lumen-oss/packages/lumen-shared
-        version: link:../../lumen-oss/packages/lumen-shared
-    devDependencies:
-      '@lumen-demos/tooling':
-        specifier: workspace:*
-        version: link:../tooling
+      '@lumiscia/lumen-cli':
+        specifier: 'catalog:'
+        version: 0.7.0-beta.0
+      '@lumiscia/lumen-sdk':
+        specifier: 'catalog:'
+        version: 0.7.0-beta.0
 
   overview:
     dependencies:
       '@lumen-demos/fonts':
         specifier: workspace:*
         version: link:../fonts
-      '@lumiscia/lumen-shared':
-        specifier: link:../../lumen-oss/packages/lumen-shared
-        version: link:../../lumen-oss/packages/lumen-shared
+      '@lumiscia/lumen-cli':
+        specifier: 'catalog:'
+        version: 0.7.0-beta.0
+      '@lumiscia/lumen-sdk':
+        specifier: 'catalog:'
+        version: 0.7.0-beta.0
       fontkit:
         specifier: ^2.0.4
         version: 2.0.4
     devDependencies:
-      '@lumen-demos/tooling':
-        specifier: workspace:*
-        version: link:../tooling
       '@types/fontkit':
         specifier: ^2.0.9
         version: 2.0.9
 
   overview-loop:
     dependencies:
-      '@lumen-demos/fonts':
-        specifier: workspace:*
-        version: link:../fonts
-      '@lumiscia/lumen-shared':
-        specifier: link:../../lumen-oss/packages/lumen-shared
-        version: link:../../lumen-oss/packages/lumen-shared
-    devDependencies:
-      '@lumen-demos/tooling':
-        specifier: workspace:*
-        version: link:../tooling
+      '@lumiscia/lumen-cli':
+        specifier: 'catalog:'
+        version: 0.7.0-beta.0
+      '@lumiscia/lumen-sdk':
+        specifier: 'catalog:'
+        version: 0.7.0-beta.0
 
   product-ad:
     dependencies:
-      '@lumen-demos/fonts':
-        specifier: workspace:*
-        version: link:../fonts
-      '@lumiscia/lumen-shared':
-        specifier: link:../../lumen-oss/packages/lumen-shared
-        version: link:../../lumen-oss/packages/lumen-shared
-    devDependencies:
-      '@lumen-demos/tooling':
-        specifier: workspace:*
-        version: link:../tooling
+      '@lumiscia/lumen-cli':
+        specifier: 'catalog:'
+        version: 0.7.0-beta.0
+      '@lumiscia/lumen-sdk':
+        specifier: 'catalog:'
+        version: 0.7.0-beta.0
 
   recap:
     dependencies:
-      '@lumen-demos/fonts':
-        specifier: workspace:*
-        version: link:../fonts
-      '@lumiscia/lumen-shared':
-        specifier: link:../../lumen-oss/packages/lumen-shared
-        version: link:../../lumen-oss/packages/lumen-shared
-    devDependencies:
-      '@lumen-demos/tooling':
-        specifier: workspace:*
-        version: link:../tooling
+      '@lumiscia/lumen-cli':
+        specifier: 'catalog:'
+        version: 0.7.0-beta.0
+      '@lumiscia/lumen-sdk':
+        specifier: 'catalog:'
+        version: 0.7.0-beta.0
 
   record-heat:
     dependencies:
-      '@lumen-demos/fonts':
-        specifier: workspace:*
-        version: link:../fonts
-      '@lumiscia/lumen-shared':
-        specifier: link:../../lumen-oss/packages/lumen-shared
-        version: link:../../lumen-oss/packages/lumen-shared
-    devDependencies:
-      '@lumen-demos/tooling':
-        specifier: workspace:*
-        version: link:../tooling
+      '@lumiscia/lumen-cli':
+        specifier: 'catalog:'
+        version: 0.7.0-beta.0
+      '@lumiscia/lumen-sdk':
+        specifier: 'catalog:'
+        version: 0.7.0-beta.0
 
   reframe:
     dependencies:
-      '@lumen-demos/fonts':
-        specifier: workspace:*
-        version: link:../fonts
-      '@lumiscia/lumen-shared':
-        specifier: link:../../lumen-oss/packages/lumen-shared
-        version: link:../../lumen-oss/packages/lumen-shared
-    devDependencies:
-      '@lumen-demos/tooling':
-        specifier: workspace:*
-        version: link:../tooling
+      '@lumiscia/lumen-cli':
+        specifier: 'catalog:'
+        version: 0.7.0-beta.0
+      '@lumiscia/lumen-sdk':
+        specifier: 'catalog:'
+        version: 0.7.0-beta.0
 
   savings:
     dependencies:
-      '@lumen-demos/fonts':
-        specifier: workspace:*
-        version: link:../fonts
-      '@lumiscia/lumen-shared':
-        specifier: link:../../lumen-oss/packages/lumen-shared
-        version: link:../../lumen-oss/packages/lumen-shared
-    devDependencies:
-      '@lumen-demos/tooling':
-        specifier: workspace:*
-        version: link:../tooling
-
-  tooling:
-    dependencies:
-      '@lumiscia/lumen-shared':
-        specifier: link:../../lumen-oss/packages/lumen-shared
-        version: link:../../lumen-oss/packages/lumen-shared
-      tsx:
+      '@lumiscia/lumen-cli':
         specifier: 'catalog:'
-        version: 4.23.15
+        version: 0.7.0-beta.0
+      '@lumiscia/lumen-sdk':
+        specifier: 'catalog:'
+        version: 0.7.0-beta.0
 
   turntable:
     dependencies:
-      '@lumen-demos/fonts':
-        specifier: workspace:*
-        version: link:../fonts
-      '@lumiscia/lumen-shared':
-        specifier: link:../../lumen-oss/packages/lumen-shared
-        version: link:../../lumen-oss/packages/lumen-shared
-    devDependencies:
-      '@lumen-demos/tooling':
-        specifier: workspace:*
-        version: link:../tooling
+      '@lumiscia/lumen-cli':
+        specifier: 'catalog:'
+        version: 0.7.0-beta.0
+      '@lumiscia/lumen-sdk':
+        specifier: 'catalog:'
+        version: 0.7.0-beta.0
 
   type-3d:
     dependencies:
-      '@lumen-demos/fonts':
-        specifier: workspace:*
-        version: link:../fonts
-      '@lumiscia/lumen-shared':
-        specifier: link:../../lumen-oss/packages/lumen-shared
-        version: link:../../lumen-oss/packages/lumen-shared
-    devDependencies:
-      '@lumen-demos/tooling':
-        specifier: workspace:*
-        version: link:../tooling
+      '@lumiscia/lumen-cli':
+        specifier: 'catalog:'
+        version: 0.7.0-beta.0
+      '@lumiscia/lumen-sdk':
+        specifier: 'catalog:'
+        version: 0.7.0-beta.0
 
   year-in-review:
     dependencies:
-      '@lumen-demos/fonts':
-        specifier: workspace:*
-        version: link:../fonts
-      '@lumiscia/lumen-shared':
-        specifier: link:../../lumen-oss/packages/lumen-shared
-        version: link:../../lumen-oss/packages/lumen-shared
-    devDependencies:
-      '@lumen-demos/tooling':
-        specifier: workspace:*
-        version: link:../tooling
+      '@lumiscia/lumen-cli':
+        specifier: 'catalog:'
+        version: 0.7.0-beta.0
+      '@lumiscia/lumen-sdk':
+        specifier: 'catalog:'
+        version: 0.7.0-beta.0
 
 packages:
 
@@ -985,6 +895,38 @@ packages:
 
   '@jridgewell/trace-mapping@0.3.31':
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
+
+  '@lumiscia/lumen-cli-darwin-arm64@0.7.0-beta.0':
+    resolution: {integrity: sha512-YKvdtqHze9CIRN82vJLzndAnQ1XDVCvvIya0auIUSc6pd3BvOWajMnOYP7rNMEOpsaJoQ1FIsgC639gtTrxIog==}
+    cpu: [arm64]
+    os: [darwin]
+
+  '@lumiscia/lumen-cli-linux-arm64@0.7.0-beta.0':
+    resolution: {integrity: sha512-4V45cRlk3YMecMRkiXtNnNFyUnHtNF9sIGCIfMpj98Fn+U8ga7iWkaPilIRLwPU5Fw6KjtDuOjAXxuJwkfTcSg==}
+    cpu: [arm64]
+    os: [linux]
+    libc: [glibc]
+
+  '@lumiscia/lumen-cli-linux-x64@0.7.0-beta.0':
+    resolution: {integrity: sha512-Fu4nYgiPpKXuckOw1T/J52VrXWg+cOD2vzWK6l2URygGzncryr2sIElR4VxzUfvq5TikD3g1PonztM9PAlpZaA==}
+    cpu: [x64]
+    os: [linux]
+    libc: [glibc]
+
+  '@lumiscia/lumen-cli@0.7.0-beta.0':
+    resolution: {integrity: sha512-4BeRQv6e/jhDfjhso+2imcAyaj8GdUDtR/UpnfGkcMSw8UGo3OOWMBZXpKdbmcASIsvP8S9WBPtNoRbRx2VKHg==}
+    engines: {node: '>=18'}
+    hasBin: true
+
+  '@lumiscia/lumen-sdk@0.7.0-beta.0':
+    resolution: {integrity: sha512-87iuJpgbPt/eLbmtgri/5iauN+j/QJA2nr+hX3YsEgAIjnUJnl3J0EhFi12uJMJO6Yijq1mJtPWQfery0wPw3g==}
+    engines: {node: '>=22'}
+
+  '@lumiscia/lumen-shared@0.7.0-beta.0':
+    resolution: {integrity: sha512-9VRKh5n8oH17/Rzvdc8ofn+1NnJMODOB75doiSOrnN4EwyjR6dFFZvJVXk1I+MBeBAfHBNcXV6kaBkGfV0thZg==}
+
+  '@lumiscia/lumen-types@0.7.0-beta.0':
+    resolution: {integrity: sha512-eGtJj/CO5y9XitOCrktqjoxPoPal4/EahtbSuOdAvpWbdXe88snLLDwsn8z08rVg/+BkAkDqcyBMuf6N/LPYDQ==}
 
   '@mediabunny/aac-encoder@1.62.0':
     resolution: {integrity: sha512-BtGaX3GVGgfQzbqeuqeKAOvHF2lhV70FO3T2orAr4Lr6YklRBOaggfRsKEp93cd6Y7DQab9GFYAuURa1DksCYw==}
@@ -2991,6 +2933,34 @@ snapshots:
     dependencies:
       '@jridgewell/resolve-uri': 3.1.2
       '@jridgewell/sourcemap-codec': 1.6.0
+
+  '@lumiscia/lumen-cli-darwin-arm64@0.7.0-beta.0':
+    optional: true
+
+  '@lumiscia/lumen-cli-linux-arm64@0.7.0-beta.0':
+    optional: true
+
+  '@lumiscia/lumen-cli-linux-x64@0.7.0-beta.0':
+    optional: true
+
+  '@lumiscia/lumen-cli@0.7.0-beta.0':
+    dependencies:
+      '@lumiscia/lumen-types': 0.7.0-beta.0
+    optionalDependencies:
+      '@lumiscia/lumen-cli-darwin-arm64': 0.7.0-beta.0
+      '@lumiscia/lumen-cli-linux-arm64': 0.7.0-beta.0
+      '@lumiscia/lumen-cli-linux-x64': 0.7.0-beta.0
+
+  '@lumiscia/lumen-sdk@0.7.0-beta.0':
+    dependencies:
+      '@lumiscia/lumen-shared': 0.7.0-beta.0
+      '@lumiscia/lumen-types': 0.7.0-beta.0
+
+  '@lumiscia/lumen-shared@0.7.0-beta.0':
+    dependencies:
+      '@lumiscia/lumen-types': 0.7.0-beta.0
+
+  '@lumiscia/lumen-types@0.7.0-beta.0': {}
 
   '@mediabunny/aac-encoder@1.62.0(mediabunny@1.62.0)':
     dependencies:

@@ -1,21 +1,13 @@
-import {
-  floor,
-  format,
-  frame,
-  min,
-  mod,
-  nodes as n,
-  textWidth,
-  when,
-} from "@lumiscia/lumen-shared";
-import type { EasingArg, Expr, Num } from "@lumiscia/lumen-shared";
+import { floor, format, frame, min, mod, nodes as n, textWidth, when } from "@lumiscia/lumen-sdk";
+import type { EasingArg, Expr } from "@lumiscia/lumen-sdk";
 
 import { grouped } from "../lib/format.js";
-import { sum, times, type Spot } from "../lib/num.js";
+import { eased, lift } from "../lib/motion.js";
+import type { Spot } from "../lib/spot.js";
 import { DISPLAY, type Hex } from "../theme.js";
-import { constant, eased } from "../timing.js";
+import type { Layer } from "./layers.js";
 import type { Lens } from "./lens.js";
-import { layout, type Layer } from "./type.js";
+import { textParams } from "./text.js";
 
 export interface CounterOptions {
   readonly lens: Lens;
@@ -40,41 +32,40 @@ export interface Counter {
   readonly width: Expr<number>;
 }
 
+/** The width of `glyph` in display type at a size of 1. */
+const advance = (glyph: string): Expr<number> => textWidth(glyph, 100, 0, DISPLAY.family).div(100);
+
 /**
  * A number in display type that counts up to `value`. Each character keeps a cell of its own,
  * every digit cell as wide as a zero, so the figures never shift as they change.
  */
 export function counter(options: CounterOptions): Counter {
   const { lens, value, colour, at, rotation } = options;
-  const text = grouped(value);
-  const digits = text.replace(/\D/g, "").length;
-  const unit = (glyph: string) => textWidth(glyph, 100, 0, DISPLAY.family).div(100);
-  const zero = unit("0");
-  const comma = unit(",");
-  const across = zero.mul(digits).add(comma.mul(text.length - digits));
-  const size = min(options.largest, constant(options.width).div(across));
+  const characters = [...grouped(value)];
+  const digits = characters.filter((char) => /\d/.test(char)).length;
+  const [zero, comma] = [advance("0"), advance(",")];
+  const across = zero.mul(digits).add(comma.mul(characters.length - digits));
+  const size = min(options.largest, lift(options.width).div(across));
   const width = across.mul(size);
   const shown = floor(eased(frame, options.from, options.frames, options.ease).mul(value));
 
-  let left: Num = width.mul(-0.5);
+  let left = width.mul(-0.5);
   let place = digits;
-  const layers = [...text].map((char) => {
+  const layers = characters.map((char) => {
     const isDigit = /\d/.test(char);
     const cell = (isDigit ? zero : comma).mul(size);
     if (isDigit) place -= 1;
     const power = 10 ** place;
-    const content = isDigit ? format(mod(floor(shown.div(power)), 10)) : char;
-    const visible = power <= 1 ? 1 : when(shown.gte(power), 1, 0);
-    const pivot: Spot = [times(left, -1), times(size, DISPLAY.baseline - DISPLAY.cap / 2)];
-    left = sum(left, cell);
+    const middle = left.add(cell.mul(0.5));
+    left = left.add(cell);
     return n.text({
-      ...layout({ content: "", face: DISPLAY, size, width: cell, align: "center" }),
-      content,
+      ...textParams({ content: "", face: DISPLAY, size, align: "center" }),
+      content: isDigit ? format(mod(floor(shown.div(power)), 10)) : char,
       color: colour,
-      opacity: visible,
+      opacity: power <= 1 ? 1 : when(shown.gte(power), 1, 0),
       render_mode: "msdf",
       motion_blur: 120,
-      ...lens.pose({ at, pivot, rotation }),
+      ...lens.pose({ at, pivot: [middle.mul(-1), size.mul(-DISPLAY.cap / 2)], rotation }),
     });
   });
   return { layers, size, width };

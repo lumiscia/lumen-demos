@@ -1,47 +1,56 @@
-import { Composition, nodes as n } from "@lumiscia/lumen-shared";
+import { Composition, nodes as n } from "@lumiscia/lumen-sdk";
 
-import { ad } from "./ad.js";
-import { CLIP, FPS, FRAMES, GROUND, H, LABEL, MONO, W, type Box, type Layer } from "./theme.js";
+import { fill, outline, render, stack, type Raster, type Rect } from "./components/draw.js";
+import { variantAd } from "./template/ad.js";
+import { AD, GROUND, H, INK, LABEL, MONO, W } from "./theme.js";
+import { FPS, FRAMES } from "./timing.js";
 import { variants, type Variant } from "./variants.js";
 
-const AD_W = 504;
-const AD_H = 896;
 const GAP = 52;
-const LEFT = (W - (variants.length * AD_W + (variants.length - 1) * GAP)) / 2;
+const LEFT = (W - (variants.length * AD.width + (variants.length - 1) * GAP)) / 2;
 const TOP = 68;
 
-const boxOf = (i: number): Box => ({ x: LEFT + i * (AD_W + GAP), y: TOP, w: AD_W, h: AD_H });
+const slot = (index: number): Rect => ({ x: LEFT + index * (AD.width + GAP), y: TOP, ...AD });
 
-/** The render's id and hook angle under the ad. */
-function label(variant: Variant, box: Box): Layer {
-  return n.text({
-    content: `${variant.id}  ·  ${variant.angle}`,
-    font_family: MONO,
-    font_size: 28,
-    color: LABEL,
-    position: [box.x + 2, box.y + box.h + 22],
-  });
+/** The shadows the ads cast on the ground, drawn once under all three. */
+function shadows(): Raster {
+  const plates = variants.map((_, i) => fill(outline(slot(i), 18), INK));
+  return render(
+    n.shadow_2d({
+      drawing: n.merge_2d({ drawings: plates }),
+      shadows: [{ offset: [0, 24], radius: 48, opacity: 0.45 }],
+    }),
+  );
 }
 
+/** One variant's ad in its slot, with its id and hook angle underneath. */
+function placed(variant: Variant, { x, y }: Rect): Raster[] {
+  return [
+    n.transform({ translate_x: x, translate_y: y, source: variantAd(variant) }),
+    n.text({
+      content: `${variant.id}  ·  ${variant.angle}`,
+      font_family: MONO,
+      font_size: 28,
+      color: LABEL,
+      position: [x + 2, y + AD.height + 22],
+    }),
+  ];
+}
+
+/** The three variants side by side, each one clip of the same template. */
 export function createFilm(): Composition {
-  const composition = new Composition({
-    timeline: { fps: FPS, duration_frames: FRAMES },
+  return new Composition({
+    timeline: { fps: FPS, durationFrames: FRAMES },
     renderSettings: { width: W, height: H },
     metadata: {
       name: "Product ad",
       description: "One UGC ad template rendered into three variants from data.",
     },
-  });
-  const clip = n.media_in({ kind: "video", source: CLIP.source });
-  return composition.addOutput(
-    n.raster_multimerge({
-      layers: [
-        n.background({ paint: GROUND }),
-        ...variants.flatMap((variant, i) => [
-          ad(variant, boxOf(i), clip),
-          label(variant, boxOf(i)),
-        ]),
-      ],
-    }),
+  }).addOutput(
+    stack(
+      n.background({ paint: GROUND }),
+      shadows(),
+      ...variants.flatMap((variant, i) => placed(variant, slot(i))),
+    ),
   );
 }

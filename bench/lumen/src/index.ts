@@ -1,7 +1,6 @@
 import { fonts } from "@lumen-demos/fonts";
-import type { Demo } from "@lumen-demos/tooling";
 import { video } from "@lumen-demos/bench-workload";
-import { Composition, nodes as n } from "@lumiscia/lumen-shared";
+import { Composition, nodes as n } from "@lumiscia/lumen-sdk";
 import { workloadLayers } from "./layers.js";
 
 export default {
@@ -16,4 +15,4 @@ export default {
       renderSettings: { width: 1920, height: 1080 },
       timeline: { fps: video.fps, durationSeconds: video.seconds },
     }).addOutput(n.raster_multimerge({ layers: workloadLayers() })),
-} satisfies Demo;
+};

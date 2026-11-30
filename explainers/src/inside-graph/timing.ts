@@ -1,5 +1,5 @@
-export const FPS = 30;
-export const DURATION = 60;
+export const fps = 30;
+export const seconds = 60;
 
 /** Film seconds where one stage hands its objects to the next. */
 export const beats = {
@@ -19,7 +19,6 @@ export const beats = {
   unfold: 48.4,
   play: 49.6,
   collapse: 54.0,
-  rest: 59.2,
   lift: 59.2,
 } as const;
 
@@ -27,4 +26,4 @@ export const beats = {
 export const opens = { shape: 3.35, text: 3.5, merge: 3.85, output: 4.0 } as const;
 
 /** Frames carried through readback and the encoder; the first six were rendered on screen. */
-export const FRAME_COUNT = 16;
+export const frameCount = 16;

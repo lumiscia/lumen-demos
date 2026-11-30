@@ -1,50 +1,63 @@
-import { max, nodes as n, pow, progress, spring, vec2 } from "@lumiscia/lumen-shared";
-import { disc, path, stack, type Layer } from "../../components/layers.js";
-import { circleD, fixed } from "../../lib/geometry.js";
+import { max, nodes as n, pow, progress, spring, vec2 } from "@lumiscia/lumen-sdk";
+import {
+  circle,
+  fill,
+  group,
+  outline,
+  render,
+  stroke,
+  type Drawing,
+  type Raster,
+} from "../../components/draw.js";
 import { RUN } from "../../lib/marble/run.js";
 import { YELLOW } from "../../theme.js";
 import { after, since } from "./beats.js";
 
+const SOCKET = "#0b3a2c";
+const WIRE = "#1d6a52";
+
 export interface Lamps {
   /** The sockets and the wire to the big lamp, always there. */
-  readonly sockets: Layer;
+  readonly sockets: Drawing;
   /** The bulbs and the live wire, as they come on. */
-  readonly lit: Layer;
-  readonly halo: Layer;
+  readonly lit: Raster;
+  /** The glow of everything lit. */
+  readonly halo: Raster;
 }
+
+/** A lamp, its diameter and the frame it comes on. */
+type Lamp = readonly [x: number, y: number, d: number, on: number];
 
 /** A lamp at every piece the ball passes, and a big one the cup switches on. */
 export function lamps(): Lamps {
-  const { pad, apex, cup } = RUN;
+  const { pad, apex, cup, loop, turn } = RUN;
   const big = { x: 770, y: 580, frame: cup.frame + 12 };
-  const spots = [
+  const spots: readonly Lamp[] = [
     [250, 110, 56, RUN.first],
-    [RUN.loop.x, RUN.loop.y, 72, RUN.loop.frame],
+    [loop.x, loop.y, 72, loop.frame],
     [apex.x, apex.y - 170, 56, apex.frame],
     [pad.x - 190, pad.y + 60, 56, pad.frame],
-    [RUN.turn.x, RUN.turn.y, 72, RUN.turn.frame],
+    [turn.x, turn.y, 72, turn.frame],
     [big.x, big.y, 190, big.frame],
-    ...RUN.chimes.map(({ x, y, frame }) => [x, y - 186, 26, frame] as const),
-  ] as const;
+    ...RUN.chimes.map(({ x, y, frame }): Lamp => [x, y - 186, 26, frame]),
+  ];
 
-  const wireD = `M ${fixed(cup.x + 90)} ${fixed(cup.y - 38)} L ${big.x - 100} ${fixed(cup.y - 38)} L ${big.x - 100} ${big.y}`;
-  const wire = path(wireD, { stroke: "#1d6a52", width: 8, stroke_dash: [0, 22] });
-  const live = path(wireD, {
-    stroke: YELLOW,
-    width: 8,
-    stroke_dash: [0, 22],
-    trim_end: progress(cup.frame, big.frame),
+  const wire = outline(
+    `M ${cup.x + 90} ${cup.y - 38} L ${big.x - 100} ${cup.y - 38} L ${big.x - 100} ${big.y}`,
+  );
+  const dotted = { dash: [0, 22] };
+  const sockets = spots.map(([x, y, d]) => {
+    const socket = circle(x, y, d + 10);
+    return group(fill(socket, SOCKET), stroke(socket, WIRE, 5));
   });
-  const sockets = spots.map(([x, y, d]) =>
-    path(circleD(x, y, d / 2 + 5), { fill: "#0b3a2c", stroke: "#1d6a52", width: 5 }),
+  const bulbs = spots.map(([x, y, d, on]) => {
+    const pop = max(0.001, spring(since(on).div(36), 220, 12));
+    return fill(circle(x, y, d, { scale: vec2(pop, pop) }), YELLOW, { opacity: after(on, 1) });
+  });
+  const lit = render(
+    stroke(wire, YELLOW, 8, { ...dotted, trim_end: progress(cup.frame, big.frame) }),
+    ...bulbs,
   );
-  const bulbs = spots.map(([x, y, d, f]) =>
-    disc(x, y, d, YELLOW, {
-      scale: vec2(1, 1).mul(max(0.001, spring(since(f).div(36), 220, 12))),
-      opacity: after(f, 1),
-    }),
-  );
-  const lit = stack(live, ...bulbs);
   const flash = after(big.frame, pow(0.94, since(big.frame)));
   const halo = n.glow({
     glow_only: true,
@@ -54,5 +67,5 @@ export function lamps(): Lamps {
     edge: "transparent",
     source: lit,
   });
-  return { sockets: stack(wire, ...sockets), lit, halo };
+  return { sockets: group(stroke(wire, WIRE, 8, dotted), ...sockets), lit, halo };
 }

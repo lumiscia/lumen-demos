@@ -2,33 +2,34 @@ import {
   defineComposition,
   frame,
   inOutCubic,
+  instance,
   nodes as n,
   progress,
   type Expr,
-} from "@lumiscia/lumen-shared";
+  type HexColor,
+} from "@lumiscia/lumen-sdk";
 import { confetti } from "../components/confetti.js";
-import { crisp } from "../components/effects.js";
-import { bg, stack, type Layer, type ShapeProps } from "../components/layers.js";
-import { CX, CY, INK, MINT, ORANGE, PEACH, PINK, YELLOW, type Hex } from "../theme.js";
+import { circle, fill, render, type Drawing, type Raster } from "../components/draw.js";
+import { bg, crisp, stack } from "../components/raster.js";
+import { BLACK, CX, CY, INK, MINT, ORANGE, PEACH, PINK, WHITE, YELLOW } from "../theme.js";
 
-const [R, D] = [330, 130];
-const SEAT: ShapeProps = {
-  geometry_kind: "ellipse",
-  position: [CX - D / 2, CY - R - D / 2],
-  width: D,
-  height: D,
-  anchor: [D / 2, D / 2 + R],
-  fill_paint: "#ffffff",
-};
+/** The ring's radius, the discs' diameter and how many sit on it. */
+const [R, D, SEATS] = [330, 130, 12];
 
-/** `source` spun about the centre by `amount` degrees, as one flat colour. */
-function arc(source: Layer, fill: Hex, amount: Expr<number>, lo: number, hi: number): Layer {
+/** `discs` spun about the centre by `amount` degrees, as one flat colour. */
+function spun(
+  discs: Drawing,
+  color: HexColor,
+  amount: Expr<number>,
+  lo: number,
+  hi: number,
+): Raster {
   const blurred = n.radial_blur({
     amount,
     center: [CX, CY],
-    source: stack(bg("#000000"), source),
+    source: stack(bg(BLACK), render(discs)),
   });
-  return crisp(blurred, fill, lo, hi);
+  return crisp(blurred, color, lo, hi);
 }
 
 /** Discs on a ring, spun until they join into one. */
@@ -36,14 +37,24 @@ export const spin = defineComposition({
   name: "spin",
   build: () => {
     const turn = frame.mul(2.2);
-    const ring = n.shape({ ...SEAT, rotation: turn, repeat: { count: 12, rotation_offset: 30 } });
-    const one = n.shape({ ...SEAT, rotation: turn.add(330) });
+    const seat = fill(circle(CX, CY - R, D), WHITE);
+    const ring = n.instance_2d({
+      drawing: seat,
+      count: SEATS,
+      anchor: [CX, CY],
+      rotation: instance.mul(360 / SEATS).add(turn),
+    });
+    const one = n.merge_2d({
+      drawings: [seat],
+      anchor: [CX, CY],
+      rotation: turn.add(360 - 360 / SEATS),
+    });
     const k = inOutCubic(progress(0, 36));
     return stack(
       bg(INK),
-      confetti({ seed: 90, count: 30, colors: [PINK, MINT, PEACH], sizes: [8, 12, 16] }),
-      arc(ring, YELLOW, k.mul(320).add(2), 0.3, 0.36),
-      arc(one, ORANGE, k.mul(110).add(2), 0.09, 0.12),
+      render(confetti({ seed: 90, count: 30, colors: [PINK, MINT, PEACH], sizes: [8, 16] })),
+      spun(ring, YELLOW, k.mul(320).add(2), 0.3, 0.36),
+      spun(one, ORANGE, k.mul(110).add(2), 0.09, 0.12),
     );
   },
 });

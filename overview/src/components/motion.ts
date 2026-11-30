@@ -7,7 +7,7 @@ import {
   tween,
   type Expr,
   type Num,
-} from "@lumiscia/lumen-shared";
+} from "@lumiscia/lumen-sdk";
 
 import { between, flag, pulse } from "../lib/signals.js";
 import { H, W } from "../theme.js";

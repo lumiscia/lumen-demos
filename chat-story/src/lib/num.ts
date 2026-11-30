@@ -1,4 +1,4 @@
-import { vec2, type Expr, type Num, type Vec2 } from "@lumiscia/lumen-shared";
+import type { Expr, Num } from "@lumiscia/lumen-sdk";
 
 /** Sums numbers and expressions, folding the numbers so that literal layouts stay literal. */
 export function sum(...parts: readonly Num[]): Num {
@@ -13,14 +13,3 @@ export function sum(...parts: readonly Num[]): Num {
 }
 
 export const neg = (value: Num): Num => (typeof value === "number" ? -value : value.mul(-1));
-
-export const times = (value: Num, by: Num): Num =>
-  typeof value === "number" && typeof by === "number"
-    ? value * by
-    : typeof value === "number"
-      ? (by as Expr<number>).mul(value)
-      : value.mul(by);
-
-export function point(x: Num, y: Num): readonly [number, number] | Expr<Vec2> {
-  return typeof x === "number" && typeof y === "number" ? [x, y] : vec2(x, y);
-}

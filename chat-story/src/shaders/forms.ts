@@ -1,6 +1,17 @@
+/** A closed outline as a radius for each angle: pointed or rounded lobes, how many, and how deep. */
+export interface Outline {
+  readonly lobes: "pointed" | "rounded";
+  readonly count: number;
+  readonly depth: number;
+}
+
+/** An outline as the `vec3` that `form` takes. */
+export const outlineWgsl = ({ lobes, count, depth }: Outline): string =>
+  `vec3<f32>(${lobes === "pointed" ? 1 : 2}, ${count}, ${depth})`;
+
 /**
- * Flat forms with clean edges, in layout units with `px` of them to a pixel: an outline's radius
- * at each angle, and a form of three flat rings with a line of ink a unit wide round it and a hard
+ * Flat forms with clean edges, in art units with `px` of them to a pixel: an outline's radius at
+ * each angle, and a form of three flat rings with a line of ink a unit wide round it and a hard
  * ink shadow two units below and to the right. Edges are measured across the outline rather than
  * along the radius, so lines keep their width round steep points. Expects `INK`.
  */

@@ -1,4 +1,4 @@
-import { ease, frame, key, keyframes, type Expr } from "@lumiscia/lumen-shared";
+import { ease, frame, key, keyframes, type Expr } from "@lumiscia/lumen-sdk";
 
 /** A closed outline of `radius * shape(angle)` about the origin, always with the same commands so that outlines morph. */
 function outline(shape: (angle: number) => number, radius: number, points = 144): string {

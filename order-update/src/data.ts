@@ -19,6 +19,9 @@ export const ORDER: Order = {
   steps: ["ordered", "packed", "on its way", "delivered"],
 };
 
+/** How many steps the order has reached, held to the steps it has. */
+export const reached = (order: Order): number =>
+  Math.max(1, Math.min(order.step, order.steps.length));
+
 /** The step the order is at, as the message says it. */
-export const status = (order: Order): string =>
-  order.steps[order.step - 1] ?? order.steps.at(-1) ?? "";
+export const status = (order: Order): string => order.steps[reached(order) - 1] ?? "";

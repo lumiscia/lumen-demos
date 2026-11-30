@@ -20,20 +20,20 @@ import {
   vec3,
   when,
   type Expr,
-} from "@lumiscia/lumen-shared";
+} from "@lumiscia/lumen-sdk";
 
 import { finishedStages } from "../components/finished.js";
 import { black, pick, stack, type Layer } from "../components/layers.js";
 import { move, slam, snaps, whipped } from "../components/motion.js";
 import { stages } from "../components/picture.js";
 import { screen } from "../components/screen.js";
-import { outline } from "../components/shapes.js";
+import { draw, rect, stroked } from "../components/draw.js";
 import { FOV, orbit, reach, type Scene } from "../components/stage.js";
 import { label, text } from "../components/text.js";
 import { form } from "../lib/forms.js";
 import { count, flag, pulse, stepped, words } from "../lib/signals.js";
-import { BLACK, DIM, H, HEAVY, M, MONO, RIGHT, W, WHITE, type Hex } from "../theme.js";
-import { beat, type Clock } from "../timing.js";
+import { BLACK, DIM, H, HEAVY, MARGIN, MONO, RIGHT, W, WHITE, type Hex } from "../theme.js";
+import { beat, type Clock } from "../track.js";
 import type { Shot } from "./shot.js";
 
 interface Grid {
@@ -87,7 +87,7 @@ function tile(kind: number, t: Clock): Layer {
   return stack(
     black(),
     move(stack(cut, rim), { scale: 1.28 }),
-    outline({ x: 8, y: 8, width: W - 16, height: H - 16, stroke: "#5a5a5a", strokeWidth: 8 }),
+    draw(stroked(rect({ x: 8, y: 8, width: W - 16, height: H - 16 }), "#5a5a5a", 8)),
     label({
       content: `${String(417 + kind * 263).padStart(4, "0")}.json`,
       x: 60,
@@ -241,18 +241,18 @@ function far(relief: Expr<number>): Scene {
 /** A place the film runs, as the headline over the wall from frame `at`, with a line of small type under it. */
 function place(lines: readonly [string, string], note: string, at: number): Layer {
   const boxed = { highlight: { paint: BLACK, padding: [26, 0] } } as const;
-  const line = { x: M, size: 220, weight: HEAVY, ...boxed } as const;
+  const line = { x: MARGIN, size: 220, weight: HEAVY, ...boxed } as const;
   const head = slam(
     stack(
       text({ ...line, content: lines[0], baseline: 470 }),
       text({ ...line, content: lines[1], baseline: 700 }),
     ),
     at,
-    { from: 1.16, pivot: [M, 600], blur: 0.2 },
+    { from: 1.16, pivot: [MARGIN, 600], blur: 0.2 },
   );
   const small = text({
     content: note,
-    x: tween(M - 60, M, at + 8, 12, ease.outExpo),
+    x: tween(MARGIN - 60, MARGIN, at + 8, 12, ease.outExpo),
     baseline: 806,
     size: 36,
     family: MONO,
@@ -359,18 +359,17 @@ export const wall: Shot = {
         place(["In a", "browser."], "WebGPU player", browser),
         place(["On a", "server."], "$ lumen-server   POST /renders   202", server),
       ),
-      label({ ...readout, content: "instance_3d", x: M, baseline: 84 }),
+      label({ ...readout, content: "instance_3d", x: MARGIN, baseline: 84 }),
       label({
         ...readout,
         content: concat("count ", words(cuts, COUNTS)),
-        x: M,
+        x: MARGIN,
         baseline: 120,
         color: WHITE,
       }),
       label({
         ...readout,
         content: concat("camera z ", format(distance, 1)),
-        x: M,
         baseline: 84,
         ...RIGHT,
       }),

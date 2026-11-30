@@ -1,37 +1,41 @@
-import { defineComposition, frame, inOutCubic, nodes as n, progress } from "@lumiscia/lumen-shared";
-import { bg, disc, stack, type ShapeProps } from "../components/layers.js";
+import {
+  defineComposition,
+  frame,
+  inOutCubic,
+  instance,
+  nodes as n,
+  progress,
+} from "@lumiscia/lumen-sdk";
+import { circle, fill, render, stroke } from "../components/draw.js";
+import { bg, stack } from "../components/raster.js";
 import { CX, CY, FOREST, MINT, ORANGE, YELLOW } from "../theme.js";
 
-const [W, H, GAP, COUNT] = [600, 380, 64, 72];
-const RING: ShapeProps = {
-  geometry_kind: "ellipse",
-  position: [CX + GAP, CY - H / 2],
-  width: W,
-  height: H,
-  anchor: [-GAP, H / 2],
-  fill_enabled: false,
-  stroke_enabled: true,
-};
+const [RING_W, RING_H, GAP, COUNT] = [600, 380, 64, 72];
 
 /** One ellipse fanned into a guilloche rosette. */
 export const rosette = defineComposition({
   name: "rosette",
   build: () => {
-    const rot = inOutCubic(progress(4, 124)).mul(5).add(progress(110, 230).mul(0.6));
+    const step = inOutCubic(progress(4, 124)).mul(5).add(progress(110, 230).mul(0.6));
     const turn = frame.mul(0.5).sub(90);
-    const fan = n.shape({
-      ...RING,
-      stroke_paint: MINT,
-      stroke_width: 3,
-      rotation: turn,
-      repeat: { count: COUNT, rotation_offset: rot },
+    // An ellipse beside the centre, so turning it about the centre sweeps it round.
+    const ring = n.shape_2d({
+      geometry_kind: "ellipse",
+      position: [CX + GAP, CY - RING_H / 2],
+      width: RING_W,
+      height: RING_H,
     });
-    const lead = n.shape({
-      ...RING,
-      stroke_paint: YELLOW,
-      stroke_width: 8,
-      rotation: turn.add(rot.mul(COUNT - 1)),
+    const fan = n.instance_2d({
+      drawing: stroke(ring, MINT, 3),
+      count: COUNT,
+      anchor: [CX, CY],
+      rotation: step.mul(instance).add(turn),
     });
-    return stack(bg(FOREST), fan, lead, disc(CX, CY, 46, ORANGE));
+    const lead = n.merge_2d({
+      drawings: [stroke(ring, YELLOW, 8)],
+      anchor: [CX, CY],
+      rotation: step.mul(COUNT - 1).add(turn),
+    });
+    return stack(bg(FOREST), render(fan, lead, fill(circle(CX, CY, 46), ORANGE)));
   },
 });

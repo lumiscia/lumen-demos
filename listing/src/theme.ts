@@ -1,37 +1,34 @@
-import type { NodeSource, NodeValue } from "@lumiscia/lumen-shared";
-
-export type Raster = NodeSource<"raster">;
-export type Layer = NodeValue<"raster">;
-export type Hex = `#${string}`;
+import type { GradientPaint, HexColor } from "@lumiscia/lumen-sdk";
 
 export const W = 1920;
 export const H = 1080;
-export const FPS = 30;
-export const FRAMES = 240;
 
-/** Side and bottom margin of the lower third. */
+/** Side margin of the lower third. */
 export const MARGIN = 120;
 
-export const WHITE: Hex = "#FFFFFF";
-export const SOFT: Hex = "#FFFFFFDE";
-export const MUTED: Hex = "#FFFFFFA6";
-export const RULE: Hex = "#FFFFFF80";
-export const CLEAR: Hex = "#00000000";
+export const WHITE: HexColor = "#FFFFFF";
+export const SOFT: HexColor = "#FFFFFFDE";
+export const MUTED: HexColor = "#FFFFFFA6";
+export const RULE: HexColor = "#FFFFFF80";
+export const SCRIM: HexColor = "#0B0A09";
 
-export const SERIF = "Instrument Serif";
-export const SANS = "Inter";
-export const FAMILIES: readonly string[] = [SERIF, SANS];
+/** Clear at the top, darkening towards the bottom edge. */
+export const SHADE: GradientPaint = {
+  type: "linear",
+  start: [0.5, 0],
+  end: [0.5, 1],
+  stops: [
+    [0, "#00000000"],
+    [0.4, "#00000059"],
+    [1, "#000000C2"],
+  ],
+};
 
-/** When each part of the overlay comes and goes, in film frames. */
-export const CUE = {
-  tag: 8,
-  address: 12,
-  rule: 16,
-  city: 26,
-  price: 84,
-  stats: 96,
-  listingOut: 150,
-  scrim: 172,
-  agent: 186,
-  agentOut: 222,
-} as const;
+export interface Face {
+  readonly family: string;
+  /** How tall the capitals stand above the baseline, in font sizes. */
+  readonly cap: number;
+}
+
+export const SERIF: Face = { family: "Instrument Serif", cap: 0.72 };
+export const SANS: Face = { family: "Inter", cap: 0.727 };

@@ -1,5 +1,4 @@
 import { FPS } from "../../theme.js";
-import { fixed } from "../geometry.js";
 import { fly, roll, type Sample } from "./physics.js";
 import { arc, fwd, lay, rail, type Point } from "./track.js";
 
@@ -14,15 +13,25 @@ export interface Run {
   readonly length: number;
   /** The ball's centre on every frame, and on the frames it lands, as `[frame, x, y]`. */
   readonly path: readonly Sample[];
+  /** Path data of the upper track, which ends in a loop and a jump. */
   readonly railA: string;
+  /** Path data of the lower track, from the spring pad's landing to the cup. */
   readonly railB: string;
+  /** The loop's centre, and when the ball leaves it. */
   readonly loop: Beat;
+  /** The frame the ball passes the first lamp. */
   readonly first: number;
+  /** The top of the jump off the upper track. */
   readonly apex: Beat;
+  /** Where the ball lands on the spring pad. */
   readonly pad: Beat;
+  /** The centre of the lower track's first bend, and when the ball is halfway round it. */
   readonly turn: Beat;
+  /** The chimes along the lower track and when the ball brushes each. */
   readonly chimes: readonly Beat[];
+  /** The ends of the bar the chimes hang from, on the lower track. */
   readonly chimeRail: readonly [Point, Point];
+  /** Where the ball drops into the cup. */
   readonly cup: Beat;
 }
 
@@ -70,10 +79,7 @@ function simulate(): Run {
   const length = Math.ceil(cup[0] * FPS) + 38;
   const stamps = [...new Set([...Array.from({ length }, (_, f) => f), pad[0] * FPS, cup[0] * FPS])];
   stamps.sort((p, q) => p - q);
-  const path = stamps.map((f): Sample => {
-    const [px, py] = at(f / FPS);
-    return [fixed(f, 2), fixed(px, 1), fixed(py, 1)];
-  });
+  const path = stamps.map((f): Sample => [f, ...at(f / FPS)]);
   const chimes: Beat[] = [];
   for (let i = turn.end + 22; i < flat.end - 10; i += 20) {
     const [cx, cy] = b.pts[i]!;

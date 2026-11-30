@@ -1,16 +1,23 @@
-import { ALERT, blend, emuIdle, emuRun, soldierIdle, withPose } from "../cast.js";
-import { emu } from "../emu.js";
-import { plate, push, WHEAT_SUNRISE } from "../footage.js";
-import { actor, blink, lerpN, mix, ramp, stack, type Layer, type Pt } from "../ink.js";
-import { CUTS } from "../script.js";
-import { soldier, STAND, type SoldierPose } from "../soldier.js";
+import { actor } from "../components/actor.js";
+import { WHEAT_SUNRISE } from "../components/footage.js";
+import type { Drawing, Raster } from "../components/nodes.js";
+import { shot } from "../components/shot.js";
+import { blendEmu, emu } from "../figures/emu.js";
+import { ALERT, emuIdle, emuRun, toward } from "../figures/emu-moves.js";
+import { blendSoldier, soldier, STAND, type SoldierPose } from "../figures/soldier.js";
+import { soldierIdle } from "../figures/soldier-moves.js";
+import { ramp } from "../lib/motion.js";
+import { lerp, mix, type Pt } from "../lib/vec.js";
+import { cue, CUTS } from "../script.js";
 
 const FROM = CUTS.scatter;
 const TO = CUTS.retreat;
 const HORIZON = 381;
 const depth = (y: number) => (y - HORIZON) * 0.00138;
-/** On "scattered" they bolt, each a frame or two apart. */
-const BOLT_AT = 199;
+/** Just before "scattered" they bolt, each a frame or two apart. */
+const BOLT_AT = cue("scattered") - 2;
+/** Frames a runner takes to reach the edge of the frame. */
+const RUN_FOR = 30;
 
 interface Runner {
   readonly from: Pt;
@@ -27,22 +34,19 @@ const RUNNERS: readonly Runner[] = [
   { from: [700, 860], to: [1360, 1150], delay: 4, seed: 4 },
   { from: [520, 790], to: [-300, 740], delay: 2, seed: 5 },
 ];
-const RUN_FOR = 30;
 
-function runner(r: Runner): Layer {
-  const flip = r.to[0] < r.from[0];
+/** An emu that startles, then runs flat out along its line. */
+function runner(r: Runner): Drawing {
   const start = BOLT_AT + r.delay;
   return actor({
     from: FROM,
     to: TO,
-    flip,
+    faceLeft: r.to[0] < r.from[0],
     shadow: { width: 300, dx: 10 },
-    pose: (f) => {
-      const t = Math.max(0, Math.min(1, (f - start) / RUN_FOR));
-      const at = mix(r.from, r.to, t);
-      const running = ramp(f, start - 2, 4);
-      const idle = withPose(emuIdle(f, r.seed, [190 + r.seed * 2]), ALERT, ramp(f, start - 8, 4));
-      const pose = blend(idle, emuRun(f, 10, 150, r.seed), running);
+    place: (f) => {
+      const at = mix(r.from, r.to, Math.max(0, Math.min(1, (f - start) / RUN_FOR)));
+      const startled = toward(emuIdle(f, r.seed, [190 + r.seed * 2]), ALERT, ramp(f, start - 8, 4));
+      const pose = blendEmu(startled, emuRun(f, 10, 150, r.seed), ramp(f, start - 2, 4));
       return { at, scale: depth(at[1]), parts: emu(pose) };
     },
   });
@@ -76,35 +80,30 @@ const DISMAY: SoldierPose = {
 /** His eyes dart after the birds, left and right. */
 function lookAround(f: number): Pt {
   const swing = Math.sin(((f - 212) / 22) * Math.PI * 2);
-  return [lerpN(24, -26, ramp(swing, -0.2, 0.4)), -4];
+  return [lerp(24, -26, ramp(swing, -0.2, 0.4)), -4];
 }
 
-export function scatter(): Layer {
-  const field = plate({
-    clip: WHEAT_SUNRISE,
-    from: 6,
-    zoom: 1,
-    focus: [740, 360],
-    warmth: 0.15,
-  });
-  const at: Pt = [270, 1880];
+/** The flock bolts in every direction while a soldier clutches his head. */
+export function scatter(): Raster {
   const man = actor({
     from: FROM,
     to: TO,
     shadow: { width: 210 },
-    pose: (f) => {
+    place: (f) => {
       const shock = ramp(f, BOLT_AT + 2, 7);
-      const pose = blend(soldierIdle(f, FIRM, [188], 3), DISMAY, shock);
+      const pose = blendSoldier(soldierIdle(f, FIRM, [188], 3), DISMAY, shock);
       return {
-        at,
+        at: [270, 1880],
         scale: 2,
-        parts: soldier({
-          ...pose,
-          look: shock > 0.5 ? lookAround(f) : pose.look,
-          blink: blink(f, [188]),
-        }),
+        parts: soldier({ ...pose, look: shock > 0.5 ? lookAround(f) : pose.look }),
       };
     },
   });
-  return push(stack(field, ...RUNNERS.map(runner), man), FROM, TO, [600, 900], [1.03, 1.0]);
+  return shot({
+    from: FROM,
+    to: TO,
+    plate: { clip: WHEAT_SUNRISE, second: 6, zoom: 1, focus: [740, 360], warmth: 0.15 },
+    figures: [...RUNNERS.map(runner), man],
+    push: { pivot: [600, 900], zoom: [1.03, 1] },
+  });
 }

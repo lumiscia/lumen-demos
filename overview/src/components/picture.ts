@@ -1,10 +1,9 @@
-import { frame, nodes as n, type Expr, type Num } from "@lumiscia/lumen-shared";
+import { frame, nodes as n, vec2, type Expr, type Num } from "@lumiscia/lumen-sdk";
 
 import { heatLut } from "../lib/heat.js";
-import { point } from "../lib/signals.js";
 import { WHITE } from "../theme.js";
+import { draw, filled, path, stroked, type Drawing } from "./draw.js";
 import { fill, masked, stack, type Layer } from "./layers.js";
-import { stroke } from "./shapes.js";
 
 /** Radius of the ring of ticks around the picture. */
 const RING = 450;
@@ -30,9 +29,7 @@ export interface PictureOptions {
   /** How fast the light inside flows, in noise evolution per frame. */
   readonly flow?: number;
   readonly seed?: number;
-  /** Shutter angle of the outline's own motion blur. */
-  readonly shutter?: number;
-  /** Concentric copies of the outline around the form. */
+  /** Concentric copies of the outline around the form, each larger and fainter. */
   readonly echoes?: number;
   /** Frames its light and its ring of ticks are already into their motion on frame 0. */
   readonly phase?: number;
@@ -46,14 +43,14 @@ export interface Stages {
   readonly levels: Layer;
   /** `color_grade`: the field as light. */
   readonly light: Layer;
-  /** The `path` filled solid: what the light is seen through. */
+  /** The form filled solid: what the light is seen through. */
   readonly shape: Layer;
-  /** `merge`, masked by the `path`: the light seen through the form. */
+  /** `merge`, masked by the form: the light seen through it. */
   readonly cut: Layer;
   readonly rim: Layer;
   readonly echoes: Layer;
   readonly ticks: Layer;
-  /** Everything: the form's rim, its echoes and the ring of ticks. */
+  /** Everything: the ring of ticks, the echoes, the light and the form's rim. */
   readonly full: Layer;
 }
 
@@ -64,37 +61,45 @@ export interface Stages {
 export function stages(options: PictureOptions): Stages {
   const { cx, cy, form } = options;
   const scale = options.scale ?? 1;
-  const pose = {
-    position: [cx, cy] as const,
-    scale: point(scale, scale),
-    rotation: options.rotation ?? 0,
-    motion_blur: options.shutter ?? 0,
-  };
+  const outline = (grow: number) =>
+    path(form, {
+      position: [cx, cy],
+      scale: vec2(scale, scale).mul(grow),
+      rotation: options.rotation ?? 0,
+    });
 
   const clock = frame.add(options.phase ?? 0);
   const { noise, levels, light } = field(300, options.seed ?? 11, clock.mul(options.flow ?? 0.012));
-  const shape = n.path({ data: form, fill_paint: WHITE, ...pose });
+  const silhouette = outline(1);
+  const shape = draw(filled(silhouette, WHITE));
   const cut = masked(light, shape);
 
-  const rim = stroke({ data: form, paint: WHITE, width: 5, ...pose });
-  const echoes = stroke({
-    data: form,
-    paint: WHITE,
-    ...pose,
-    opacity: 0.55,
-    repeat: { count: options.echoes ?? 4, scale_offset: [0.16, 0.16], opacity_offset: -0.13 },
-  });
-  const ticks = stroke({
-    data: `M ${-RING} 0 A ${RING} ${RING} 0 1 1 ${RING} 0 A ${RING} ${RING} 0 1 1 ${-RING} 0 Z`,
-    paint: "#9aa0c8",
-    width: 10,
-    position: [cx, cy],
-    rotation: clock.mul(0.35),
-    stroke_dash: [2, 34],
-    opacity: 0.8,
-  });
-  const full = stack(ticks, echoes, cut, rim);
-  return { noise, levels, light, shape, cut, rim, echoes, ticks, full };
+  const rimDrawing = stroked(silhouette, WHITE, 5);
+  const echoDrawings: Drawing[] = Array.from({ length: options.echoes ?? 4 }, (_, i) =>
+    stroked(i === 0 ? silhouette : outline(1 + 0.16 * i), WHITE, 2, {
+      opacity: 0.55 * (1 - 0.13 * i),
+    }),
+  );
+  const ring = `M ${-RING} 0 A ${RING} ${RING} 0 1 1 ${RING} 0 A ${RING} ${RING} 0 1 1 ${-RING} 0 Z`;
+  const tickDrawing = stroked(
+    path(ring, { position: [cx, cy], rotation: clock.mul(0.35) }),
+    "#9aa0c8",
+    10,
+    { dash: [2, 34], opacity: 0.8 },
+  );
+
+  const rim = draw(rimDrawing);
+  return {
+    noise,
+    levels,
+    light,
+    shape,
+    cut,
+    rim,
+    echoes: draw(...echoDrawings),
+    ticks: draw(tickDrawing),
+    full: stack(draw(tickDrawing, ...echoDrawings), cut, rim),
+  };
 }
 
 export function picture(options: PictureOptions): Layer {

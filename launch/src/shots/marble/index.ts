@@ -6,17 +6,27 @@ import {
   keyframes,
   nodes as n,
   type Vec2,
-} from "@lumiscia/lumen-shared";
-import { shadow } from "../../components/effects.js";
-import { bg, path, stack } from "../../components/layers.js";
+} from "@lumiscia/lumen-sdk";
+import {
+  fill,
+  group,
+  outline,
+  render,
+  shadowed,
+  stroke,
+  type ShadowOptions,
+} from "../../components/draw.js";
+import { bg, stack } from "../../components/raster.js";
+import { nonEmpty } from "../../lib/keys.js";
 import { RUN } from "../../lib/marble/run.js";
 import { BALL_R as R } from "../../lib/marble/track.js";
 import { FOREST, H, ORANGE, W } from "../../theme.js";
 import { contraption } from "./contraption.js";
 import { lamps } from "./lamps.js";
 
-const SHADOW = { dx: 6, dy: 9, radius: 10, opacity: 0.34 };
+const SHADOW: ShadowOptions = { dx: 6, dy: 9, radius: 10, opacity: 0.34 };
 const ROUND: Vec2 = [1, 1];
+const DOT_PITCH = 80;
 
 /** One take: a ball runs a paper contraption and switches on every lamp it passes. */
 export const marble = defineComposition({
@@ -24,10 +34,10 @@ export const marble = defineComposition({
   build: () => {
     const { pad, cup } = RUN;
     const rows = [];
-    for (let y = 40; y < H; y += 80) rows.push(`M 40 ${y} L ${W} ${y}`);
-    const dots = path(rows.join(" "), { stroke: "#155a45", width: 10, stroke_dash: [0, 80] });
+    for (let y = DOT_PITCH / 2; y < H; y += DOT_PITCH) rows.push(`M 40 ${y} L ${W} ${y}`);
+    const dots = stroke(outline(rows.join(" ")), "#155a45", 10, { dash: [0, DOT_PITCH] });
 
-    const [start, ...course] = RUN.path.map(([f, x, y]) => key(f, [x, y]));
+    const course = RUN.path.map(([f, x, y]) => key(f, [x - R, y - R]));
     const squash = keyframes(
       frame,
       ease.inOutQuad,
@@ -40,27 +50,24 @@ export const marble = defineComposition({
       key(cup.frame + 6, [0.96, 1.04]),
       key(cup.frame + 12, ROUND),
     );
-    const ball = n.shape({
+    const ball = n.shape_2d({
       geometry_kind: "ellipse",
-      position: keyframes(frame, ease.linear, start!, ...course).sub([R, R]),
+      position: keyframes(frame, ...nonEmpty(course)),
       width: 2 * R,
       height: 2 * R,
       anchor: [R, 2 * R],
       scale: squash,
-      fill_paint: ORANGE,
     });
 
     const { still, plate, front } = contraption();
     const { sockets, lit, halo } = lamps();
-    const moving = n.motion_blur({ samples: 12, source: stack(plate, ball, ...front) });
+    const moving = render(shadowed(group(plate, fill(ball, ORANGE), front), SHADOW));
     return stack(
       bg(FOREST),
-      dots,
-      sockets,
-      shadow(stack(...still), SHADOW),
+      render(dots, sockets, shadowed(still, SHADOW)),
       halo,
       lit,
-      shadow(moving, SHADOW),
+      n.motion_blur({ samples: 12, source: moving }),
     );
   },
 });

@@ -1,52 +1,57 @@
-import { PHASE_OFFSETS, RADII, SLOTS } from "../data.js";
-import { linearWgsl } from "../lib/colour.js";
-import { LAYOUT, MORPH, TRACES } from "../theme.js";
-
-const float = (value: number) => value.toFixed(5);
-const list = (values: readonly number[]) => values.map(float).join(", ");
+import { PHASE_OFFSETS, RADII, TERMS } from "../data.js";
+import { FLOWER } from "../layout.js";
+import { f32, rgb, table, vec2 } from "../lib/wgsl.js";
+import { MORPH, TRACES } from "../timing.js";
 
 /**
  * The Fourier series behind the picture: a chain of circles, each turning at its own whole
  * multiple of the fundamental, whose tip draws the flower. A frame's flower morphs from its
  * phase's into the next one's by scaling every circle from one flower's radius to the other's.
  */
-export const SERIES_WGSL = /* wgsl */ `
-const SLOTS: u32 = ${SLOTS.length}u;
-const TRACES: f32 = ${float(TRACES)};
-const MORPH: f32 = ${float(MORPH)};
-const CENTRE: vec2<f32> = vec2<f32>(${float(LAYOUT.centre[0])}, ${float(LAYOUT.centre[1])});
-const RADIUS: f32 = ${float(LAYOUT.radius)};
-var<private> FREQ: array<f32, ${SLOTS.length}> = array<f32, ${SLOTS.length}>(${list(SLOTS.map((s) => s.freq))});
-var<private> OFFSET: array<f32, ${SLOTS.length}> = array<f32, ${SLOTS.length}>(${list(PHASE_OFFSETS)});
-var<private> RADII: array<f32, ${RADII.length}> = array<f32, ${RADII.length}>(${list(RADII)});
-var<private> PLOTTED: array<f32, ${SLOTS.length}> = array<f32, ${SLOTS.length}>(${list(SLOTS.map((s) => (s.plotted ? 1 : 0)))});
-var<private> COLOUR: array<vec3<f32>, ${SLOTS.length}> = array<vec3<f32>, ${SLOTS.length}>(
-  ${SLOTS.map((s) => linearWgsl(s.colour)).join(",\n  ")}
-);
+export const seriesWgsl = /* wgsl */ `
+const TERMS: u32 = ${TERMS.length}u;
+const TRACES: f32 = ${f32(TRACES)};
+const MORPH: f32 = ${f32(MORPH)};
+const CENTRE: vec2<f32> = ${vec2(FLOWER.centre)};
+const RADIUS: f32 = ${f32(FLOWER.radius)};
+
+${table(
+  "FREQ",
+  "f32",
+  TERMS.map((term) => f32(term.freq)),
+)}
+${table("OFFSET", "f32", PHASE_OFFSETS.map(f32))}
+${table("RADII", "f32", RADII.map(f32))}
+${table(
+  "TERM_COLOUR",
+  "vec3<f32>",
+  TERMS.map((term) => rgb(term.colour)),
+)}
 
 // The circles' radii at a frame, and how far round the fundamental has turned.
-struct Shape { r: array<f32, ${SLOTS.length}>, angle: f32 }
+struct Shape { r: array<f32, ${TERMS.length}>, angle: f32 }
 
 fn shape_at(frame: f32) -> Shape {
-  let c = clock_at(frame);
-  let w = change(c, MORPH);
+  let day = day_at(frame);
+  let w = change(day, MORPH);
   var shape: Shape;
-  for (var j = 0u; j < SLOTS; j++) {
-    shape.r[j] = mix(RADII[c.now * SLOTS + j], RADII[c.next * SLOTS + j], w);
+  for (var j = 0u; j < TERMS; j++) {
+    shape.r[j] = mix(RADII[day.now * TERMS + j], RADII[day.next * TERMS + j], w);
   }
-  shape.angle = TAU * TRACES * c.frame / FRAMES;
+  shape.angle = TAU * TRACES * day.frame / DAY;
   return shape;
 }
 
+// Term \`j\` at \`angle\`, as a complex number in units of the flower's radius.
 fn term(shape: Shape, j: u32, angle: f32) -> vec2<f32> {
   let a = FREQ[j] * angle + OFFSET[j];
   return shape.r[j] * vec2<f32>(cos(a), sin(a));
 }
 
-// Where the flower is at \`angle\`, in output pixels: up is the series' positive imaginary part.
-fn flower(shape: Shape, angle: f32) -> vec2<f32> {
+// Where the tip is at \`angle\`, in output pixels: up is the series' positive imaginary part.
+fn tip_at(shape: Shape, angle: f32) -> vec2<f32> {
   var z = vec2<f32>(0.0);
-  for (var j = 0u; j < SLOTS; j++) { z += term(shape, j, angle); }
+  for (var j = 0u; j < TERMS; j++) { z += term(shape, j, angle); }
   return CENTRE + RADIUS * vec2<f32>(z.x, -z.y);
 }
 `;

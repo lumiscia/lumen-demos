@@ -1,14 +1,14 @@
-import { ease, floor, frame, max, moves, tween, vec2 } from "@lumiscia/lumen-shared";
+import { ease, floor, frame, max, moves, tween, vec2 } from "@lumiscia/lumen-sdk";
 
 import { cells } from "../components/cells.js";
 import { black, pick, stack } from "../components/layers.js";
 import { move, punch, zoom } from "../components/motion.js";
 import { screen } from "../components/screen.js";
 import { text } from "../components/text.js";
-import { measure } from "../lib/measure.js";
+import { textWidth } from "../lib/fonts.js";
 import { count, pulse, stepped } from "../lib/signals.js";
 import { H, LARGE, MEDIUM, SMALL, W } from "../theme.js";
-import { beat } from "../timing.js";
+import { beat } from "../track.js";
 import type { Shot } from "./shot.js";
 
 /** One word, held clean, that then comes apart into the characters of the file. */
@@ -18,7 +18,7 @@ export const or: Shot = {
   build(t, source) {
     const size = 880;
     const base = 852;
-    const left = (W - measure("OR", size, 800).width) / 2;
+    const left = (W - textWidth("OR", size, 800)) / 2;
     const word = text({ content: "OR", x: left, baseline: base, size, weight: 800 });
     // It lands hard and holds; on the last beat the shot dives into the stroke of the O, so that
     // the frame ends as a full page of the file.

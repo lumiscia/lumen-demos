@@ -13,8 +13,9 @@ export const SETS: readonly (readonly number[])[] = [
 
 /** Each bar's slot from the left in every set. */
 export const SLOTS: readonly (readonly number[])[] = SETS.map((values) => {
-  if (values.length !== BARS.length || new Set(values).size !== values.length)
+  if (values.length !== BARS.length || new Set(values).size !== values.length) {
     throw new Error("Every set needs a different value for each bar.");
+  }
   const ranked = [...values].sort((a, b) => a - b);
   return values.map((value) => ranked.indexOf(value));
 });

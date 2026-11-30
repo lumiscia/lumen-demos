@@ -12,10 +12,11 @@ import {
   spring,
   vec2,
   type Expr,
+  type HexColor,
   type TextContent,
-} from "@lumiscia/lumen-shared";
-import { clear, bg, disc, rect, stack } from "../components/layers.js";
-import { fixed } from "../lib/geometry.js";
+} from "@lumiscia/lumen-sdk";
+import { circle, fill, rect, render, type Raster } from "../components/draw.js";
+import { bg, stack } from "../components/raster.js";
 import {
   alpha,
   CX,
@@ -29,22 +30,23 @@ import {
   PEACH,
   PINK,
   RED,
+  RELEASE,
   SERIF,
   W,
   YELLOW,
-  type Hex,
 } from "../theme.js";
 
 const CHIPS = [ORANGE, RED, PINK, YELLOW, GREEN, FOREST, MINT, PEACH];
-const [SIZE, Y, BOX] = [300, 500, 1600];
-const LIFT = fixed(SIZE * 1.05);
+const [SIZE, Y] = [300, 500];
+/** How far a glyph travels into and out of its slot. */
+const LIFT = Math.round(SIZE * 1.05);
 
 /** Each glyph's progress through `length` frames from `at`, `stagger` frames after the last. */
 const perGlyph = (at: number, stagger: number, length: number): Expr<number> =>
   clamp(frame.sub(at).sub(glyph.mul(stagger)).div(length), 0, 1);
 
 /** A title whose glyphs rise into a slot at `enter` and, given `leave`, rise out of it. */
-function title(content: TextContent, enter: number, leave?: number) {
+function title(content: TextContent, enter: number, leave?: number): Raster {
   const rise = outExpo(perGlyph(enter, 5, 34))
     .oneMinus()
     .mul(LIFT);
@@ -54,40 +56,40 @@ function title(content: TextContent, enter: number, leave?: number) {
     font_family: SERIF,
     font_size: SIZE,
     color: INK,
-    position: [CX - BOX / 2, Y],
-    max_width: BOX,
+    position: [CX, Y],
     alignment_horizontal: "center",
     alignment_vertical: "middle",
     glyph_offset: vec2(0, offset),
   });
-  const slot = rect(0, Y - SIZE * 0.56, W, SIZE * 1.08, PAPER);
-  return n.merge({ base: clear(), overlay: text, mask: slot });
+  const slot = render(fill(rect(0, Y - SIZE * 0.56, W, SIZE * 1.08), PAPER));
+  return n.merge({ base: bg("#00000000"), overlay: text, mask: slot });
 }
 
-function small(content: string, top: number, enter: number, color: Hex, fontSize = 22) {
+/** A line of small type centred at `y`, fading in from `enter`. */
+function caption(content: string, y: number, enter: number, color: HexColor, size: number): Raster {
   return n.text({
     content,
     font_family: MONO,
-    font_size: fontSize,
+    font_size: size,
     color,
-    position: [CX - 800, top],
-    max_width: 1600,
+    position: [CX, y],
     alignment_horizontal: "center",
     alignment_vertical: "middle",
     opacity: outCubic(progress(enter, enter + 40)),
   });
 }
 
-/** 0.5.0, then Lumen. Still. */
+/** The release number, then Lumen, then where to find it. */
 export const end = defineComposition({
   name: "end",
   build: () => {
+    const [major, minor, patch] = RELEASE.split(".");
     const dot = { text: ".", color: ORANGE };
-    const version = title([{ text: "0" }, dot, { text: "5" }, dot, { text: "0" }], 8, 150);
+    const version = title([{ text: major! }, dot, { text: minor! }, dot, { text: patch! }], 8, 150);
     const name = title("Lumen", 172);
-    const url = small("github.com/lumiscia/lumen-oss", 726, 230, INK);
-    const credit = small(
-      "every frame of this film is one JSON composition, rendered by Lumen 0.5.0",
+    const url = caption("github.com/lumiscia/lumen-oss", 726, 230, INK, 22);
+    const credit = caption(
+      "every frame of this film is one JSON composition, rendered by Lumen",
       990,
       260,
       alpha(INK, 0.55),
@@ -95,9 +97,10 @@ export const end = defineComposition({
     );
     const chips = CHIPS.map((color, i) => {
       const at = 236 + i * 4;
-      const pop = spring(max(0, frame.sub(at).div(60)), 260, 16);
-      return disc(CX - 7 * 21 + i * 42, 800, 22, color, { scale: vec2(1, 1).mul(pop) });
+      const pop = max(0.001, spring(max(0, frame.sub(at).div(60)), 260, 16));
+      const x = CX + (i - (CHIPS.length - 1) / 2) * 42;
+      return fill(circle(x, 800, 22, { scale: vec2(pop, pop) }), color);
     });
-    return stack(bg(PAPER), version, name, url, ...chips, credit);
+    return stack(bg(PAPER), version, name, url, render(...chips), credit);
   },
 });

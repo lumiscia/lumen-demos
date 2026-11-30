@@ -38,16 +38,28 @@ export const WORDS: readonly Word[] = [
   { text: "won.", at: 312 },
 ];
 
+/** The shots, cut on the sentences, and the film's end. */
+export const CUTS = { flock: 0, army: 96, scatter: 182, retreat: 246, end: 360 } as const;
+
 /** The last word stays up until here. */
-export const SCRIPT_END = 356;
+const LAST_WORD_OFF = 356;
+/** The last word of a sentence stays up at most this long before the next sentence starts. */
+const SENTENCE_HOLD = 18;
+
+/** A word as the caption shows it, without its punctuation. */
+export const spoken = (word: Word): string => word.text.replace(/[.,]$/, "");
 
 /** The frame a word leaves on: the next word, or a beat after a sentence ends. */
 export function wordEnd(index: number): number {
   const word = WORDS[index]!;
   const next = WORDS[index + 1]?.at;
-  if (next === undefined) return SCRIPT_END;
-  return word.text.endsWith(".") ? Math.min(next, word.at + 18) : next;
+  if (next === undefined) return LAST_WORD_OFF;
+  return word.text.endsWith(".") ? Math.min(next, word.at + SENTENCE_HOLD) : next;
 }
 
-/** The shots, cut on the sentences. */
-export const CUTS = { emus: 0, army: 96, scatter: 182, retreat: 246, end: 360 } as const;
+/** The frame the first `text` is said on. */
+export function cue(text: string): number {
+  const word = WORDS.find((w) => spoken(w) === text);
+  if (!word) throw new Error(`"${text}" isn't in the script`);
+  return word.at;
+}

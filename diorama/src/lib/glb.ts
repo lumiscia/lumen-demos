@@ -1,65 +1,82 @@
-import type { Face, Mesh } from "./mesh.js";
+/** Unindexed triangles drawn with one material: three corners each, `xyz` after `xyz`. */
+export interface Primitive {
+  readonly positions: readonly number[];
+  /** A linear RGB colour at each corner, multiplying the material's white. */
+  readonly colours?: readonly number[];
+  readonly doubleSided: boolean;
+}
 
-/**
- * Which picture of the mesh a model gives. `key` is unlit, each corner coloured with its
- * material id over 16 in red and its two numbers in green and blue, so a shader can tell every
- * pixel's surface. `light` is plain white under the scene's lights, so its brightness is the light
- * that falls there.
- */
-export type Pass = "key" | "light";
-
-/** Materials drawn from both sides, as a sheet of falling water is. */
 export interface GlbOptions {
-  readonly doubleSided: ReadonlySet<number>;
+  /** Shows each surface's colour as it is, ignoring lights. */
+  readonly unlit: boolean;
+}
+
+interface Accessor {
+  readonly bufferView: number;
+  readonly componentType: typeof FLOAT;
+  readonly type: "VEC3";
+  readonly count: number;
+  readonly min?: readonly number[];
+  readonly max?: readonly number[];
+}
+
+interface BufferView {
+  readonly buffer: 0;
+  readonly byteOffset: number;
+  readonly byteLength: number;
 }
 
 const FLOAT = 5126;
+const UNLIT = "KHR_materials_unlit";
 
-/** A binary glTF of `mesh` as `pass` draws it: unindexed triangles without normals, so lit flat. */
-export function glb(mesh: Mesh, pass: Pass, options: GlbOptions): Uint8Array {
-  const views: { buffer: 0; byteOffset: number; byteLength: number }[] = [];
-  const accessors: object[] = [];
+/**
+ * A binary glTF of one mesh made of `primitives`, each with a white material of its own. Without
+ * normals, every triangle is lit flat.
+ */
+export function glb(primitives: readonly Primitive[], { unlit }: GlbOptions): Uint8Array {
+  const views: BufferView[] = [];
+  const accessors: Accessor[] = [];
   const chunks: Uint8Array[] = [];
   let length = 0;
-  const attribute = (data: readonly number[], bounds: boolean): number => {
+  const vec3s = (data: readonly number[], bounds: boolean): number => {
     const bytes = new Uint8Array(Float32Array.from(data).buffer);
     views.push({ buffer: 0, byteOffset: length, byteLength: bytes.length });
     chunks.push(bytes);
     length += bytes.length;
-    const row: Record<string, unknown> = {
+    const axis = (k: number) => data.filter((_, i) => i % 3 === k);
+    accessors.push({
       bufferView: views.length - 1,
       componentType: FLOAT,
       type: "VEC3",
       count: data.length / 3,
-    };
-    if (bounds) {
-      const axis = (k: number) => data.filter((_, i) => i % 3 === k);
-      row.min = [0, 1, 2].map((k) => Math.min(...axis(k)));
-      row.max = [0, 1, 2].map((k) => Math.max(...axis(k)));
-    }
-    return accessors.push(row) - 1;
+      ...(bounds
+        ? {
+            min: [0, 1, 2].map((k) => Math.min(...axis(k))),
+            max: [0, 1, 2].map((k) => Math.max(...axis(k))),
+          }
+        : {}),
+    });
+    return accessors.length - 1;
   };
-  const sides = [false, true];
-  const primitives = sides.flatMap((both, material) => {
-    const faces = mesh.faces.filter((f) => options.doubleSided.has(f.material) === both);
-    if (faces.length === 0) return [];
-    const positions = faces.flatMap((f) => f.v.flat());
-    const attributes: Record<string, number> = { POSITION: attribute(positions, true) };
-    if (pass === "key") attributes.COLOR_0 = attribute(faces.flatMap(keyColours), false);
-    return [{ attributes, material }];
-  });
-  const materials = sides.map((both) => ({
-    doubleSided: both,
+  const meshPrimitives = primitives.map((primitive, material) => ({
+    attributes: {
+      POSITION: vec3s(primitive.positions, true),
+      ...(primitive.colours === undefined ? {} : { COLOR_0: vec3s(primitive.colours, false) }),
+    },
+    material,
+  }));
+  const materials = primitives.map((primitive) => ({
+    doubleSided: primitive.doubleSided,
     pbrMetallicRoughness: { baseColorFactor: [1, 1, 1, 1], metallicFactor: 0, roughnessFactor: 1 },
-    ...(pass === "key" ? { extensions: { KHR_materials_unlit: {} } } : {}),
+    ...(unlit ? { extensions: { [UNLIT]: {} } } : {}),
   }));
   const json = {
     asset: { version: "2.0", generator: "diorama" },
-    ...(pass === "key" ? { extensionsUsed: ["KHR_materials_unlit"] } : {}),
+    ...(unlit ? { extensionsUsed: [UNLIT] } : {}),
     scene: 0,
     scenes: [{ nodes: [0] }],
     nodes: [{ mesh: 0 }],
-    meshes: [{ primitives }],
+    meshes: [{ primitives: meshPrimitives }],
     materials,
     accessors,
     bufferViews: views,
@@ -68,8 +85,7 @@ export function glb(mesh: Mesh, pass: Pass, options: GlbOptions): Uint8Array {
   return pack(json, chunks, length);
 }
 
-const keyColours = (f: Face): number[] => f.uv.flatMap(([u, v]) => [f.material / 16, u, v]);
-
+/** The GLB container: a header, the JSON chunk padded with spaces, then the binary chunk. */
 function pack(json: object, chunks: readonly Uint8Array[], length: number): Uint8Array {
   const text = new TextEncoder().encode(JSON.stringify(json));
   const jsonLength = Math.ceil(text.length / 4) * 4;

@@ -3,14 +3,11 @@ import {
   frame,
   key,
   keyframes,
-  vec2,
   when,
   type Condition,
   type Expr,
   type Key,
-  type Num,
-  type Vec2,
-} from "@lumiscia/lumen-shared";
+} from "@lumiscia/lumen-sdk";
 
 /** `1` while `condition` holds, else `0`. */
 export function flag(condition: Condition): Expr<number> {
@@ -27,39 +24,24 @@ export function stepped(n = 2): Expr<number> {
   return floor(frame.div(n)).mul(n);
 }
 
-export function point(x: Num, y: Num): Vec2 | Expr<Vec2> {
-  return typeof x === "number" && typeof y === "number" ? [x, y] : vec2(x, y);
-}
-
-export function minus(a: Num, b: number): Num {
-  return typeof a === "number" ? a - b : a.sub(b);
-}
-
 /** Jumps to `peak` on each of `frames` and falls back to 0 over `decay` frames. */
 export function pulse(frames: readonly number[], decay: number, peak = 1): Expr<number> {
-  const keys: Expr<Key<number>>[] = [];
-  [...frames]
-    .sort((a, b) => a - b)
-    .forEach((hit, i, sorted) => {
-      keys.push(key(hit, peak, "out_cubic"));
-      if (hit + decay < (sorted[i + 1] ?? Infinity)) {
-        keys.push(key(hit + decay, 0, "hold"));
-      }
-    });
+  const sorted = [...frames].sort((a, b) => a - b);
+  const keys: Expr<Key<number>>[] = sorted.flatMap((hit, i) =>
+    hit + decay < (sorted[i + 1] ?? Infinity)
+      ? [key(hit, peak, "out_cubic"), key(hit + decay, 0, "hold")]
+      : [key(hit, peak, "out_cubic")],
+  );
   return keyframes(frame, key(-1, 0, "hold"), ...keys);
 }
 
 /** Counts the `frames` that have passed: 0 before the first, then 1, 2 and so on. */
 export function count(frames: readonly number[]): Expr<number> {
-  return keyframes(
-    frame,
-    "hold",
-    key(-1, 0),
-    ...[...frames].sort((a, b) => a - b).map((hit, i) => key(hit, i + 1)),
-  );
+  const sorted = [...frames].sort((a, b) => a - b);
+  return keyframes(frame, "hold", key(-1, 0), ...sorted.map((hit, i) => key(hit, i + 1)));
 }
 
-/** `values[i]` from `frames[i]` until the next. Before the first frame it is `values[0]`. */
+/** `values[i]` from `frames[i]` until the next; before the first frame it is `values[0]`. */
 export function steps(frames: readonly number[], values: readonly number[]): Expr<number> {
   return keyframes(
     frame,

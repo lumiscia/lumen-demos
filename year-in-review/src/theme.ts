@@ -1,10 +1,29 @@
+import { cubicBezier } from "@lumiscia/lumen-sdk";
+
 export const W = 1080;
 export const H = 1920;
 export const FPS = 60;
+
 /** One beat at 150 BPM, in frames. Every event in the piece is placed on this grid. */
 export const BEAT = 24;
-export const BEATS = 12.5;
-export const FRAMES = BEATS * BEAT;
+export const FRAMES = 12.5 * BEAT;
+
+/** The frame a beat lands on. */
+export const at = (beat: number): number => Math.round(beat * BEAT);
+
+/** The frame the camera's dive cuts from the tally to the list, at the height of its speed. */
+export const CUT = at(7);
+/** The big number runs up through these frames. */
+export const COUNT = { from: at(3), frames: 54 } as const;
+
+/** The house ease: a slow start and a long, soft landing. */
+export const SMOOTH = cubicBezier([0.6, 0], [0.15, 1]);
+/** For things that grow in from nothing. */
+export const BLOOM = cubicBezier([0.3, 0], [0.12, 1]);
+/** The camera click: it starts quickly and eases out long into its settle. */
+export const CLICK = cubicBezier([0.1, 0.75], [0.12, 1]);
+/** A move that gathers speed into a cut and leaves at twice its average speed. */
+export const GATHER = cubicBezier([0.5, 0], [0.75, 0.5]);
 
 export type Hex = `#${string}`;
 
@@ -41,44 +60,27 @@ export const CHERRY: Palette = {
 };
 
 /** The palettes in the order the piece moves through them. */
-export const PALETTES = [ULTRAMARINE, MINT, CHERRY] as const;
+export const PALETTES: readonly Palette[] = [ULTRAMARINE, MINT, CHERRY];
 
 export interface Face {
   readonly family: string;
   readonly weight: number;
   readonly style: "normal" | "italic";
-  /** Where the first baseline sits below the top of a line, in font sizes. */
-  readonly baseline: number;
   /** How tall the capitals stand above the baseline, in font sizes. */
   readonly cap: number;
   readonly features?: Readonly<Record<string, number>>;
 }
 
-export const DISPLAY: Face = {
-  family: "Anton",
-  weight: 400,
-  style: "normal",
-  baseline: 1.024,
-  cap: 0.86,
-};
+export const DISPLAY: Face = { family: "Anton", weight: 400, style: "normal", cap: 0.86 };
 
 export const HEAVY: Face = {
   family: "Bricolage Grotesque",
   weight: 800,
   style: "normal",
-  baseline: 0.93,
   cap: 0.66,
   features: { tnum: 1 },
 };
 
 export const BOLD: Face = { ...HEAVY, weight: 620 };
 
-export const ITALIC: Face = {
-  family: "Fraunces",
-  weight: 500,
-  style: "italic",
-  baseline: 0.9615,
-  cap: 0.7,
-};
-
-export const FAMILIES = [DISPLAY.family, HEAVY.family, ITALIC.family];
+export const ITALIC: Face = { family: "Fraunces", weight: 500, style: "italic", cap: 0.7 };

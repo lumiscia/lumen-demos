@@ -1,5 +1,5 @@
 import type { Raster } from "../components/layers.js";
-import type { Clock } from "../timing.js";
+import type { Clock } from "../track.js";
 
 export interface Shot {
   readonly name: string;

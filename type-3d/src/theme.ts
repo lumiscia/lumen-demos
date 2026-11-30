@@ -6,6 +6,9 @@ export const BEAT = 24;
 /** The film's length: twelve and a half beats, after which it is back where it began. */
 export const FRAMES = 300;
 
+/** The frame a beat lands on; halves and quarters land between. */
+export const beat = (n: number): number => Math.round(n * BEAT);
+
 export type Hex = `#${string}`;
 
 /** A palette as ground, deep ground, ink, accent and second. */
@@ -45,3 +48,6 @@ export const CHERRY: Palette = {
 export const SANS = { family: "Bricolage Grotesque", style: "normal", weight: 800 } as const;
 export const SERIF = { family: "Fraunces", style: "italic", weight: 480 } as const;
 export type Face = typeof SANS | typeof SERIF;
+
+/** The lens's vertical field of view in degrees. */
+export const FOV = 46;

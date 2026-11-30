@@ -1,3 +1,5 @@
+export const canvas = { width: 1920, height: 1080 } as const;
+
 export const palette = {
   ink: "#0b0b0b",
   paper: "#f2efe8",

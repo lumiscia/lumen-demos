@@ -15,9 +15,9 @@ TypeScript compositions, native video renders, and reproducible rendering benchm
 ## Tooling
 
 - Use pnpm. Run pnpm install when dependencies change.
-- Each composition is a root-level package that depends on @lumen-demos/tooling and default-exports a Demo from src/index.ts. fonts/ holds the bundled fonts and bench/ the benchmark.
+- Each composition is a root-level package whose src/main.ts builds its film with @lumiscia/lumen-sdk and renders it with @lumiscia/lumen-cli. fonts/ holds the bundled fonts and bench/ the benchmark.
 - pnpm check, pnpm lint, and pnpm format:check check TypeScript and source quality.
-- In a composition directory, pnpm render <output> pipes the JSON that lumen-demo prints into lumen render with the bundled fonts; later arguments are lumen render flags, such as --frame <n> with a .png output. From the root, use pnpm --filter ./<demo> render <output>.
+- In a composition directory, pnpm render writes output/render.mp4 and pnpm render --frame <n> writes output/frame-<n>.png. From the root, use pnpm --filter ./<demo> render.
 - pnpm bench prepare, stills and run drive the Lumen, Remotion and HyperFrames benchmark.
 - Use just ready before publishing substantial changes.
 - Keep generated images, video, benchmark results, and composition JSON under each package's output/.
@@ -25,8 +25,8 @@ TypeScript compositions, native video renders, and reproducible rendering benchm
 ## Code style
 
 - Prefer simple, typed functions and explicit public types.
-- Compositions import the dependency-free builder from @lumiscia/lumen-shared.
-- Keep helpers inside each composition; tooling/ must not grow composition helpers. Give each film its own pacing and visual treatment.
+- Compositions import the builder from @lumiscia/lumen-sdk.
+- Keep helpers inside each composition; there is no shared helper package. Give each film its own pacing and visual treatment.
 - Pin Lumen package versions together. Fix upstream issues upstream rather than writing local binding stubs.
 - Use Conventional Commits. Do not rely on pre-commit hooks.
 

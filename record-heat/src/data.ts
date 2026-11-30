@@ -3,12 +3,12 @@
  * the 1951–1980 average. Complete years only.
  * Source: https://data.giss.nasa.gov/gistemp/tabledata_v4/GLB.Ts+dSST.csv, downloaded 2026-11-29.
  */
-export interface Year {
+export interface YearAnomaly {
   readonly year: number;
   readonly anomaly: number;
 }
 
-export const GISTEMP: readonly Year[] = [
+export const GISTEMP: readonly YearAnomaly[] = [
   { year: 1880, anomaly: -0.18 },
   { year: 1881, anomaly: -0.09 },
   { year: 1882, anomaly: -0.11 },

@@ -1,16 +1,16 @@
-import { ease, sec, tween } from "@lumiscia/lumen-shared";
+import { ease, sec, tween } from "@lumiscia/lumen-sdk";
 import { between } from "../../lib/clock.js";
+import { path, rect, type Drawing } from "../../lib/draw.js";
 import { plus, times } from "../../lib/num.js";
 import { palette } from "../../theme.js";
-import { block, imprint, paper, square, words } from "../components/artwork.js";
+import { block, heroSquare, imprint, paper, words } from "../components/artwork.js";
 import { cardTrack, iconPose } from "../components/card.js";
-import { path, shape } from "../components/ink.js";
 import {
-  ICON_X,
   iconSquare,
+  iconX,
   inPort,
+  nodeSize,
   nodes,
-  NODE,
   outPort,
   polyline,
   preview,
@@ -23,20 +23,24 @@ import { beats } from "../timing.js";
 const wireOrder = ["shape", "text", "merge"] as const;
 
 /** Wires draw between ports; the square, the words and then the merged frame ride them. */
-export function graph() {
+export function graph(): Drawing[] {
   const drawn = wireOrder.map((name, index) =>
-    path({
-      data: polyline(wires[name]),
-      stroke_paint: palette.ink,
-      stroke_width: 3,
-      trim_end: tween(0, 1, sec(beats.wires + index * 0.25), sec(0.7), ease.outCubic),
-      trim_start: tween(0, 1, sec(beats.compile), sec(0.5), ease.inCubic),
-      opacity: between(sec(beats.wires), sec(beats.compile + 0.6)),
-    }),
+    path(
+      { data: polyline(wires[name]) },
+      {
+        stroke: palette.ink,
+        width: 3,
+        trim: {
+          start: tween(0, 1, sec(beats.compile), sec(0.5), ease.inCubic),
+          end: tween(0, 1, sec(beats.wires + index * 0.25), sec(0.7), ease.outCubic),
+        },
+        opacity: between(sec(beats.wires), sec(beats.compile + 0.6)),
+      },
+    ),
   );
 
   const squareRide = along([iconSquare("shape"), ...wires.shape], 6.0, 7.2);
-  const textStart = [nodes.text.x + ICON_X + 33, nodes.text.y + 21 + 26] as const;
+  const textStart = [nodes.text.x + iconX + 33, nodes.text.y + 21 + 26] as const;
   const textRide = along([textStart, ...wires.text], 6.25, 7.45);
   const frameRide = along(
     [outPort("merge"), ...wires.merge.slice(1), [inPort("output")[0] + 60, inPort("output")[1]]],
@@ -72,27 +76,25 @@ export function graph() {
   return [
     ...drawn,
     block(squareRide.x, squareRide.y, 23.2, { opacity: between(sec(6.0), sec(7.45)) }),
-    ...words(
+    words(
       { x: plus(textRide.x, -33), y: plus(textRide.y, -26), scale: 0.1 },
       { opacity: between(sec(6.25), sec(7.45)) },
     ),
-    shape({
-      position: [nodes.merge.x - 10, nodes.merge.y - 10],
-      width: NODE.width + 20,
-      height: NODE.height + 20,
-      fill_enabled: false,
-      stroke_enabled: true,
-      stroke_paint: palette.orange,
-      stroke_width: 5,
-      opacity: blip(7.45, 0.6),
-    }),
-    ...paper(riding, ridingShown, false),
-    ...words(riding, { opacity: ridingShown }),
-    square(riding, { opacity: ridingShown }),
+    rect(
+      {
+        position: [nodes.merge.x - 10, nodes.merge.y - 10],
+        width: nodeSize.width + 20,
+        height: nodeSize.height + 20,
+      },
+      { stroke: palette.orange, width: 5, opacity: blip(7.45, 0.6) },
+    ),
+    paper(riding, ridingShown, false),
+    words(riding, { opacity: ridingShown }),
+    heroSquare(riding, { opacity: ridingShown }),
     ...pulses,
-    ...paper(sheet, visible),
-    ...words(sheet, { opacity: printed, shift: tween(-60, 0, sec(8.8), sec(0.5), ease.outCubic) }),
-    square(sheet, { opacity: printed, grow: tween(0, 1, sec(8.8), sec(0.5), ease.outBack) }),
-    ...imprint(sheet, { opacity: visible, reveal: 1 }),
+    paper(sheet, visible),
+    words(sheet, { opacity: printed, shift: tween(-60, 0, sec(8.8), sec(0.5), ease.outCubic) }),
+    heroSquare(sheet, { opacity: printed, grow: tween(0, 1, sec(8.8), sec(0.5), ease.outBack) }),
+    imprint(sheet, { opacity: visible }),
   ];
 }

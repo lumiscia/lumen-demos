@@ -1,3 +1,5 @@
+import type { Vec2 } from "@lumiscia/lumen-sdk";
+
 /** One user's year, as the app would send it to the render API. */
 export interface Recap {
   readonly name: string;
@@ -10,9 +12,8 @@ export interface Recap {
   readonly fastest5k: string;
   /** Change on last year's fastest 5k, `-m:ss` when faster. */
   readonly fastest5kGain: string;
-  readonly bestMonth: string;
   /** The top route as `[east, south]` points in metres, from the start round to the finish. */
-  readonly route: readonly (readonly [number, number])[];
+  readonly route: readonly Vec2[];
 }
 
 export const RECAP: Recap = {
@@ -24,7 +25,6 @@ export const RECAP: Recap = {
   topRoute: "Riverside loop",
   fastest5k: "22:48",
   fastest5kGain: "-1:12",
-  bestMonth: "October",
   route: [
     [120, 1400],
     [260, 1180],

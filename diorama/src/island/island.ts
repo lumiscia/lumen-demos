@@ -18,5 +18,5 @@ export function island(): Mesh {
     const y = ground(angle, r) - 0.04;
     lobe.put(make(), (v) => [v[0] + x, v[1] + y, v[2] + z]);
   }
-  return new Mesh().put(land()).put(falls().thrice()).put(lobe.thrice()).put(tower());
+  return new Mesh().put(land()).put(falls()).put(lobe.thrice()).put(tower());
 }

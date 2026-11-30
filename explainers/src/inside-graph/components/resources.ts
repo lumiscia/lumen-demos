@@ -1,39 +1,38 @@
-import type { Num, NodeValue } from "@lumiscia/lumen-shared";
+import { vec2 } from "@lumiscia/lumen-sdk";
+import type { Num } from "@lumiscia/lumen-sdk";
+import { rect, typeset, type Drawing } from "../../lib/draw.js";
 import { times } from "../../lib/num.js";
 import { fonts, palette } from "../../theme.js";
-import { at, local, zoom } from "../lib/pose.js";
-import type { Pose } from "../lib/pose.js";
-import { paper, block, square, words } from "./artwork.js";
-import { shape, text } from "./ink.js";
+import { hairline, placed, type Pose } from "../lib/pose.js";
+import { block, heroSquare, paper, words } from "./artwork.js";
 
+/** What a compiled pass writes, drawn in its own pixels at a pose. */
 export interface Resource {
   readonly width: number;
   readonly height: number;
-  readonly draw: (pose: Pose, opacity: Num) => NodeValue<"raster">[];
+  readonly draw: (pose: Pose, opacity: Num) => Drawing[];
 }
 
-function frame(pose: Pose, width: number, height: number, opacity: Num) {
-  return shape({
-    position: at(pose, 0, 0),
-    width: times(width, pose.scale),
-    height: times(height, pose.scale),
-    fill_paint: palette.paper,
-    stroke_enabled: true,
-    stroke_paint: palette.ink,
-    stroke_width: 2,
-    opacity,
-  });
+function cell(x: number, y: number, width: number, height: number) {
+  return { position: [x, y] as [number, number], width, height };
 }
 
 /** The shape pass's texture, sized to the square's bounds rather than the whole frame. */
 const texture: Resource = {
   width: 132,
   height: 132,
-  draw(pose, opacity) {
-    const centre = local(pose, 66, 66);
+  draw: (pose, opacity) => {
+    const edge = hairline(pose, 2);
     return [
-      frame(pose, 132, 132, opacity),
-      block(centre.x, centre.y, times(92, pose.scale), { opacity }),
+      placed(pose, [
+        rect(cell(0, 0, 132, 132), {
+          fill: palette.paper,
+          stroke: palette.ink,
+          width: edge,
+          opacity,
+        }),
+        block(66, 66, 92, { opacity }),
+      ]),
     ];
   },
 };
@@ -56,73 +55,72 @@ const glyphs = [
 const atlas: Resource = {
   width: 300,
   height: 100,
-  draw(pose, opacity) {
-    return Array.from({ length: 12 }, (_, cell) => {
-      const x = (cell % 6) * 50;
-      const y = Math.floor(cell / 6) * 54;
-      const glyph = glyphs[cell];
-      return [
-        shape({
-          position: at(pose, x, y),
-          width: times(46, pose.scale),
-          height: times(46, pose.scale),
-          fill_paint: palette.paper,
-          stroke_enabled: true,
-          stroke_paint: palette.ink,
-          stroke_width: 1.5,
-          opacity,
-        }),
-        ...(glyph
-          ? [
-              text({
-                content: glyph[0],
-                font_family: glyph[1],
-                font_size: 36,
-                font_weight: glyph[1] === fonts.sans ? 600 : 400,
-                position: at(pose, x + 12, y - 1),
-                scale: zoom(pose),
-                render_mode: "msdf",
-                opacity,
-              }),
-            ]
-          : []),
-      ];
-    }).flat();
-  },
+  draw: (pose, opacity) => [
+    placed(
+      pose,
+      Array.from({ length: 12 }, (_, index) => {
+        const x = (index % 6) * 50;
+        const y = Math.floor(index / 6) * 54;
+        const glyph = glyphs[index];
+        return [
+          rect(cell(x, y, 46, 46), {
+            fill: palette.paper,
+            stroke: palette.ink,
+            width: hairline(pose, 1.5),
+            opacity,
+          }),
+          ...(glyph
+            ? [
+                typeset(
+                  {
+                    content: glyph[0],
+                    font_family: glyph[1],
+                    font_size: 36,
+                    font_weight: glyph[1] === fonts.sans ? 600 : 400,
+                    position: vec2(x + 12, y - 1),
+                  },
+                  { fill: palette.ink, opacity },
+                ),
+              ]
+            : []),
+        ];
+      }).flat(),
+    ),
+  ],
 };
 
 /** The merge pass's render target: the whole frame. */
 const target: Resource = {
   width: 192,
   height: 108,
-  draw(pose, opacity) {
-    const inner: Pose = { ...pose, scale: times(pose.scale, 0.2) };
+  draw: (pose, opacity) => {
+    const frame: Pose = { ...pose, scale: times(pose.scale, 0.2) };
     return [
-      ...paper(inner, opacity, false),
-      ...words(inner, { opacity }),
-      square(inner, { opacity }),
+      paper(frame, opacity, false),
+      words(frame, { opacity }),
+      heroSquare(frame, { opacity }),
     ];
   },
 };
+
+const bufferColors = [palette.orange, palette.ink, palette.paper, palette.ink] as const;
 
 /** The output pass's staging buffer that frames are read back through. */
 const buffer: Resource = {
   width: 320,
   height: 24,
-  draw(pose, opacity) {
-    return Array.from({ length: 10 }, (_, cell) =>
-      shape({
-        position: at(pose, cell * 32, 0),
-        width: times(28, pose.scale),
-        height: times(24, pose.scale),
-        fill_paint: [palette.orange, palette.ink, palette.paper, palette.ink][cell % 4]!,
-        stroke_enabled: cell % 4 === 2,
-        stroke_paint: palette.ink,
-        stroke_width: 1.5,
-        opacity,
+  draw: (pose, opacity) => [
+    placed(
+      pose,
+      Array.from({ length: 10 }, (_, index) => {
+        const box = cell(index * 32, 0, 28, 24);
+        const fill = bufferColors[index % 4]!;
+        return fill === palette.paper
+          ? rect(box, { fill, stroke: palette.ink, width: hairline(pose, 1.5), opacity })
+          : rect(box, { fill, opacity });
       }),
-    );
-  },
+    ),
+  ],
 };
 
 export const resources = [texture, atlas, target, buffer] as const;

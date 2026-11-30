@@ -1,36 +1,38 @@
-import { Composition, nodes as n } from "@lumiscia/lumen-shared";
+import { Composition, nodes as n } from "@lumiscia/lumen-sdk";
 
-import { bars, coldestMark, grid, line, recordMark, tipMark } from "./chart.js";
+import { FPS, FRAMES } from "./beats.js";
+import { axes } from "./chart/axes.js";
+import { bars } from "./chart/bars.js";
+import { coldestCallout, coldestMark } from "./chart/coldest.js";
+import { grid } from "./chart/grid.js";
+import { dataLine } from "./chart/line.js";
+import { recordCallout, recordMark } from "./chart/record.js";
+import { tipDot, tipYear } from "./chart/tip.js";
+import { render, stack } from "./components/draw.js";
+import { credit, heading } from "./copy.js";
 import { RECORD } from "./facts.js";
-import { axes, coldestCallout, headline, recordCallout, source, tipLabel } from "./labels.js";
-import { FPS, FRAMES, H, PAPER, W } from "./theme.js";
+import { H, PAPER, W } from "./theme.js";
 
+/** Every mark of the chart in one `render_2d` pass, with the type set over it. */
 export function createFilm(): Composition {
-  const composition = new Composition({
-    timeline: { fps: FPS, duration_frames: FRAMES },
+  const chart = render(grid(), bars(), dataLine(), tipDot(), coldestMark(), recordMark());
+  return new Composition({
+    timeline: { fps: FPS, durationFrames: FRAMES },
     renderSettings: { width: W, height: H },
     metadata: {
       name: "Record heat",
       description: `NASA GISTEMP global temperature anomalies drawn year by year to ${RECORD.year}, the warmest on record.`,
     },
-  });
-  return composition.addOutput(
-    n.raster_multimerge({
-      layers: [
-        n.background({ paint: PAPER }),
-        ...grid(),
-        ...bars(),
-        ...axes(),
-        line(),
-        tipMark(),
-        tipLabel(),
-        coldestMark(),
-        coldestCallout(),
-        ...recordMark(),
-        ...recordCallout(),
-        ...headline(),
-        source(),
-      ],
-    }),
+  }).addOutput(
+    stack(
+      n.background({ paint: PAPER }),
+      chart,
+      ...axes(),
+      tipYear(),
+      coldestCallout(),
+      ...recordCallout(),
+      ...heading(),
+      credit(),
+    ),
   );
 }

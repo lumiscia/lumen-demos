@@ -1,88 +1,60 @@
-import { Composition, frame, nodes as n, when, type Expr } from "@lumiscia/lumen-shared";
-import { camera, lens, type Lens, type Path, type Scene } from "./components/camera.js";
-import { finish } from "./components/finish.js";
-import type { Raster } from "./components/sky.js";
-import { BLACK } from "./components/word.js";
-import { add } from "./lib/space.js";
-import type { Room } from "./shots/shot.js";
-import { inside } from "./shots/inside.js";
-import { open } from "./shots/open.js";
-import { round } from "./shots/round.js";
+import {
+  Composition,
+  frame,
+  nodes as n,
+  vec3,
+  when,
+  type Expr,
+  type Num,
+} from "@lumiscia/lumen-sdk";
+
+import { camera } from "./components/camera.js";
+import { WAY_OUT } from "./components/way-out.js";
+import { journey } from "./journey.js";
+import type { Raster } from "./lib/nodes.js";
+import { inside } from "./rooms/inside.js";
+import { open } from "./rooms/open.js";
+import type { Room } from "./rooms/room.js";
+import { round } from "./rooms/round.js";
 import { FPS, FRAMES, H, W } from "./theme.js";
-import { CROSSINGS, SETTLES } from "./timing.js";
 
 const ROOMS: readonly Room[] = [open, inside, round];
 
-/** The camera's pace against its average: settled into a room, and through a way out. */
-const SETTLED = 0.65;
-const THROUGH = 1.35;
-
-/**
- * The camera's poses through every room. It is slowest where each room settles and fastest through
- * the way out, on the crossing. The next pass begins as far past the last way out as the pose
- * before it stands short of it.
- */
-export function journey(): Path {
-  const poses = ROOMS.flatMap((room) => room.poses);
-  const [first, before, last] = [poses[0], poses[poses.length - 2], poses[poses.length - 1]];
-  if (!first || !before || !last) throw new Error("The rooms need at least two poses.");
-  let count = 0;
-  const pins = ROOMS.flatMap((room, i) => {
-    const [settle, crossing] = [SETTLES[i], CROSSINGS[i]];
-    if (settle === undefined || crossing === undefined)
-      throw new Error(`The room "${room.name}" has no beats to cross on.`);
-    const start = count;
-    count += room.poses.length;
-    return [
-      { pose: start + 1, at: settle, pace: SETTLED },
-      { pose: count - 1, at: crossing, pace: THROUGH },
-    ];
-  });
-  const ahead = add(last.eye, add(last.eye, before.eye, -1));
-  return { poses, pins, shift: add(ahead, first.eye, -1) };
-}
-
-/**
- * The first room's clock runs a pass early once the film is past its middle, so the room the last
- * one opens onto is the first, as it is a pass before the film begins.
- */
-const clocks: readonly Expr<number>[] = [
-  when(frame.gte(FRAMES / 2), frame.sub(FRAMES), frame),
-  frame,
-  frame,
-];
-
-/** A room as the camera sees it, and its matte: white where its way out is. */
+/** A room as the camera sees it, and its matte: white where its way out shows. */
 interface Seen {
   readonly colour: Raster;
-  readonly matte: Raster;
+  readonly wayOut: Raster;
 }
 
+/** `beyond` showing through the way out of `here`. */
 const through = (here: Seen, beyond: Raster): Raster =>
-  n.merge({ base: here.colour, overlay: beyond, mask: here.matte, mask_mode: "luma" });
-
-function draw(scene: Scene, view: Lens): Raster {
-  return n.render_3d({
-    supersample: 2,
-    environment: 0,
-    scene: n.merge_3d({ objects: [camera(view), scene] }),
-  });
-}
+  n.merge({ base: here.colour, overlay: beyond, mask: here.wayOut, mask_mode: "red" });
 
 export function createFilm(): Composition {
-  const path = journey();
-  const views: readonly Seen[] = ROOMS.map((room, i) => {
-    const clock = clocks[i] ?? frame;
-    const view = lens(path, clock);
+  const path = journey(ROOMS);
+  const lens = camera(path);
+  // Once the camera has left a room, the room stands a pass further on, on a clock a pass behind,
+  // so it is the one the camera comes back to and the film loops without a seam.
+  const views: readonly Seen[] = ROOMS.map((room) => {
+    const left = frame.gte(room.crossing);
+    const clock: Expr<number> = when(left, frame.sub(FRAMES), frame);
+    const render = n.render_3d({
+      supersample: 2,
+      environment: 0,
+      mattes: [WAY_OUT],
+      scene: n.merge_3d({
+        objects: [
+          lens,
+          n.merge_3d({
+            position: when(left, vec3(...path.shift), vec3(0, 0, 0)),
+            objects: [room.scene(clock)],
+          }),
+        ],
+      }),
+    });
     return {
-      colour: n.merge({
-        base: room.sky(view, clock),
-        overlay: draw(room.scene("colour", clock), view),
-      }),
-      matte: n.merge({
-        base: n.background({ paint: BLACK }),
-        overlay: draw(room.scene("matte", clock), view),
-      }),
+      colour: n.merge({ base: room.sky(lens, clock), overlay: render.out.color }),
+      wayOut: render.out.matte,
     };
   });
   const nth = (i: number): Seen => {
@@ -90,17 +62,28 @@ export function createFilm(): Composition {
     if (!seen) throw new Error("There are no rooms.");
     return seen;
   };
-  // In each room, the next one shows through the room's way out, and the one after through the next one's.
+  // In each room, the next one shows through its way out, and the one after through the next one's.
   const stages = views.map((here, i) => through(here, through(nth(i + 1), nth(i + 2).colour)));
-  const [first, second, third] = CROSSINGS;
-  const room = when(frame.lt(first), 0, when(frame.lt(second), 1, when(frame.lt(third), 2, 0)));
+  // The room the camera is in: each until its crossing, and the first again after the last.
+  const current = ROOMS.reduceRight<Num>(
+    (later, room, i) => when(frame.lt(room.crossing), i, later),
+    0,
+  );
   return new Composition({
-    timeline: { fps: FPS, duration_frames: FRAMES },
+    timeline: { fps: FPS, durationFrames: FRAMES },
     renderSettings: { width: W, height: H },
     metadata: {
       name: "Type in depth",
       description:
         "Three phrases hung in depth, and one camera passing through a petal, a frame and a letter.",
     },
-  }).addOutput(finish(n.switch({ selected_layer: room, layers: stages })));
+  }).addOutput(
+    n.film_grain({
+      source: n.switch({ selected_layer: current, layers: stages }),
+      amount: 0.016,
+      size: 1,
+      response: 0,
+      seed: frame,
+    }),
+  );
 }

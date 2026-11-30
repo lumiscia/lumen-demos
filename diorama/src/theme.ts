@@ -6,10 +6,10 @@ export const FPS = 30;
 /** One loop: a whole day, and a third of a turn of the island, after which it is back where it began. */
 export const FRAMES = 240;
 
-/** Output pixels to one pixel of the art. */
+/** Output pixels to one pixel of the art, and the art's size. */
 export const PIXEL = 12;
-export const LOW_W = W / PIXEL;
-export const LOW_H = H / PIXEL;
+export const ART_W = W / PIXEL;
+export const ART_H = H / PIXEL;
 
 /** Every surface of the island, by the material id it is drawn with. 0 is the sky. */
 export const MATERIALS = [
@@ -31,7 +31,7 @@ export const MATERIALS = [
   "door",
 ] as const;
 export type Material = Exclude<(typeof MATERIALS)[number], "sky">;
-export const id = (material: Material): number => MATERIALS.indexOf(material);
+export const materialId = (material: Material): number => MATERIALS.indexOf(material);
 
 /** A material's three tones: in shadow, half lit and full in the light. */
 export type Ramp = readonly [Hex, Hex, Hex];
@@ -97,7 +97,7 @@ export interface Hour {
   readonly sparkle: Hex;
 }
 
-/** The day, in order, each a quarter of the loop on from the last, back to the first. */
+/** The day from noon at frame 0, in order, each a quarter of the loop on from the last. */
 export const HOURS: readonly Hour[] = [
   {
     name: "day",

@@ -1,16 +1,16 @@
-import { ease, frame, round, tween } from "@lumiscia/lumen-shared";
+import { ease, frame, round, tween } from "@lumiscia/lumen-sdk";
 
 import { NEAR, PUSH, PX, PY, finished } from "../components/finished.js";
-import { black, show, stack } from "../components/layers.js";
+import { black, stack, type Layer } from "../components/layers.js";
 import { move, punch } from "../components/motion.js";
 import { label, type LabelOptions } from "../components/text.js";
-import { M, RIGHT, W, WHITE } from "../theme.js";
-import { hitFrames } from "../timing.js";
+import { MARGIN, RIGHT, W, WHITE } from "../theme.js";
+import { hitFrames } from "../track.js";
 import type { Shot } from "./shot.js";
 
 /** A readout that fades in on frame `at`. */
-function mark(at: number, options: Omit<LabelOptions, "x">) {
-  return show(label({ x: M, size: 24, ...options }), tween(0, 1, at, 8));
+function mark(at: number, options: Omit<LabelOptions, "x"> & { readonly x?: number }): Layer {
+  return label({ x: MARGIN, size: 24, opacity: tween(0, 1, at, 8), ...options });
 }
 
 /** The picture alone, large and clean, for the first time. */
@@ -30,18 +30,14 @@ export const hero: Shot = {
       black(),
       punch(pushed, hitFrames(t, 7), 0.035),
       mark(14, { content: "media_output   1920 × 1080   60 fps", baseline: 84 }),
-      mark(18, { content: "motion_blur 200°", baseline: 84, ...RIGHT }),
+      mark(18, { content: "glow radius 44", baseline: 84, ...RIGHT }),
       mark(22, { content: "frame", baseline: 1020 }),
-      show(
-        label({
-          content: round(frame.add(t.start)),
-          x: M + 96,
-          baseline: 1020,
-          color: WHITE,
-          size: 24,
-        }),
-        tween(0, 1, 22, 8),
-      ),
+      mark(22, {
+        content: round(frame.add(t.start)),
+        x: MARGIN + 96,
+        baseline: 1020,
+        color: WHITE,
+      }),
     );
   },
 };

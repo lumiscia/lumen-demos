@@ -6,42 +6,40 @@ import {
   spring,
   vec2,
   type Expr,
-} from "@lumiscia/lumen-shared";
-import { bg, stack, type ShapeProps } from "../components/layers.js";
-import { CX, CY, INK, PAPER, PINK, YELLOW, type Hex } from "../theme.js";
+  type HexColor,
+} from "@lumiscia/lumen-sdk";
+import { fill, render, stroke, type Geometry, type Raster } from "../components/draw.js";
+import { bg, stack } from "../components/raster.js";
+import { CX, CY, INK, PAPER, PINK, YELLOW } from "../theme.js";
 
 const D = 680;
-const DISC: ShapeProps = { geometry_kind: "ellipse", width: D, height: D, motion_blur: 180 };
 
 /** A disc's left edge, flying in from `side` and settling just off centre. */
 const flight = (side: -1 | 1, delay: number) =>
   spring(max(0, frame.sub(delay).div(60)), 150, 11)
     .mul(-side * 1300)
-    .add(CX + side * 1500)
-    .sub(frame.mul(side * 0.8))
-    .sub(D / 2);
+    .add(CX + side * 1500 - D / 2)
+    .sub(frame.mul(side * 0.8));
+
+const disc = (left: Expr<number>, top: number): Geometry =>
+  n.shape_2d({ geometry_kind: "ellipse", position: vec2(left, top), width: D, height: D });
+
+/** Ink of `color` printed over `base`, darkening it where they overlap. */
+const print = (base: Raster, ink: Geometry, color: HexColor): Raster =>
+  n.merge({ base, overlay: render(fill(ink, color)), blend_mode: "multiply" });
 
 /** Two inks crossing: where yellow prints over pink, the brand orange appears. */
 export const overprint = defineComposition({
   name: "overprint",
   build: () => {
     const [a, b] = [flight(-1, -2), flight(1, 4)];
-    const ink = (x: Expr<number>, dy: number, fill: Hex) =>
-      n.shape({ ...DISC, position: vec2(x, CY - D / 2 + dy), fill_paint: fill });
-    const keyline = (x: Expr<number>, y: number) =>
-      n.shape({
-        ...DISC,
-        position: vec2(x, y),
-        fill_enabled: false,
-        stroke_enabled: true,
-        stroke_paint: INK,
-        stroke_width: 4,
-      });
-    const printed = n.merge({
-      base: n.merge({ base: bg(PAPER), overlay: ink(a, -40, YELLOW), blend_mode: "multiply" }),
-      overlay: ink(b, 40, PINK),
-      blend_mode: "multiply",
-    });
-    return stack(printed, keyline(a.add(14), CY - D / 2 - 52), keyline(b.sub(12), CY - D / 2 + 54));
+    const top = CY - D / 2;
+    const printed = print(print(bg(PAPER), disc(a, top - 40), YELLOW), disc(b, top + 40), PINK);
+    // The keylines sit a little off their inks, as a misregistered print does.
+    const keylines = render(
+      stroke(disc(a.add(14), top - 52), INK, 4),
+      stroke(disc(b.sub(12), top + 54), INK, 4),
+    );
+    return n.motion_blur({ samples: 8, source: stack(printed, keylines) });
   },
 });

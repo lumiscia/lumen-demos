@@ -1,24 +1,14 @@
-import { expr, nodes as n } from "@lumiscia/lumen-shared";
-import type { Composition, Expr } from "@lumiscia/lumen-shared";
+import { expr, nodes as n } from "@lumiscia/lumen-sdk";
+import type { Composition, Expr } from "@lumiscia/lumen-sdk";
 
-import { layout, type Setting } from "./type.js";
+import { textParams, type Setting } from "./text.js";
 
-export interface Measured {
-  /** Its widest line. */
-  readonly width: Expr<number>;
-  /** Its lines at the default line height of 1.2 sizes. */
-  readonly height: Expr<number>;
-}
-
-/** Lays text out as the engine will, from a text node of its own that is never drawn. */
-export type Measure = (setting: Setting) => Measured;
+/** The width of text laid out as the engine will lay it out, measured from a text node of its own that is never drawn. */
+export type Measure = (setting: Setting) => Expr<number>;
 
 export function measurer(composition: Composition): Measure {
   return (setting) => {
-    const { id } = composition.addNode(n.text(layout(setting)));
-    return {
-      width: expr<number>`text_width(node(${id}))`,
-      height: expr<number>`text_height(node(${id}))`,
-    };
+    const { id } = composition.addNode(n.text(textParams(setting)));
+    return expr<number>`text_width(node(${id}))`;
   };
 }

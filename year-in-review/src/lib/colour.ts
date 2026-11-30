@@ -26,7 +26,7 @@ export function shade(hex: Hex, k: number): Hex {
 }
 
 /** `hex` as a WGSL vec3 of its sRGB channels in 0..1. */
-export function vec3(hex: Hex): string {
+export function wgslColour(hex: Hex): string {
   return `vec3<f32>(${channels(hex)
     .map((c) => (c / 255).toFixed(4))
     .join(", ")})`;

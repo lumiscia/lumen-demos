@@ -8,12 +8,11 @@ import {
   vec3,
   type Color,
   type Expr,
-  type NodeInput,
-} from "@lumiscia/lumen-shared";
+} from "@lumiscia/lumen-sdk";
 
 import { bed, type Bed } from "../components/bed.js";
-import { HELD, KEY, PIVOT, tracked } from "../components/found.js";
-import { black, stack } from "../components/layers.js";
+import { HELD, KEY, PIVOT, claimMarks } from "../components/claim.js";
+import { black, stack, type Params } from "../components/layers.js";
 import { move, snaps, whipped } from "../components/motion.js";
 import { THESIS } from "../components/poster.js";
 import { screen } from "../components/screen.js";
@@ -22,17 +21,15 @@ import { heat } from "../lib/heat.js";
 import { hash } from "../lib/noise.js";
 import { pulse, stepped } from "../lib/signals.js";
 import { H, MONO, W, WHITE, type Hex } from "../theme.js";
-import { beat } from "../timing.js";
+import { beat } from "../track.js";
 import type { Shot } from "./shot.js";
 
-type Type = NonNullable<NodeInput<"text_3d">["params"]>;
+type Type = Params<"text_3d">;
 type Ink = Hex | Expr<Color>;
 
 const CELL = HELD.size * 0.6;
 /** How tall type is while it lies in the page, in world units. */
 const FLAT = 0.004;
-/** Thickness of the face a letter carries on top of its shaft. */
-const FACE = 0.02;
 /** Frames type takes to change its height and its colour on a hit. */
 const RISE = 7;
 /** How far down the film's colours a shaft is from its face, and how much of that colour it gives off. */
@@ -100,29 +97,22 @@ function dyed(hits: readonly number[], ink: (hit: number) => Hex): Expr<Color> {
   return keyframes(frame, key(-1, hex(ink(0)), "hold"), ...keys);
 }
 
-/** Type standing `height` tall on the page: a shaft the light shades and, on it, a face that shows its colour as it is. */
+/** Type standing `height` tall on the page: its top shows `face` as it is, and the light shades its sides in `side`. */
 function standing(
   type: Type,
   at: readonly [number, number],
   height: Expr<number>,
   face: Ink,
-  shaft: Ink,
-): Scene[] {
-  return [
-    n.text_3d({
-      ...type,
-      depth: 1,
-      position: vec3(at[0], at[1], height.mul(0.5)),
-      scale: vec3(1, 1, height),
-      material: n.material_3d({ color: shaft, roughness: 1, emissive: GLOW }),
-    }),
-    n.text_3d({
-      ...type,
-      depth: FACE,
-      position: vec3(at[0], at[1], height.add(FACE / 2)),
-      material: n.material_3d({ color: face, unlit: true }),
-    }),
-  ];
+  side: Ink,
+): Scene {
+  return n.text_3d({
+    ...type,
+    depth: 1,
+    position: vec3(at[0], at[1], height.mul(0.5)),
+    scale: vec3(1, 1, height),
+    material: n.material_3d({ color: face, unlit: true }),
+    side_material: n.material_3d({ color: side, roughness: 1, emissive: GLOW }),
+  });
 }
 
 /** The claim stands up out of the code of the file that holds it, and lies back down into it. */
@@ -183,23 +173,23 @@ export const rise: Shot = {
 
     // The code is the film's picture in relief: each ring is as tall as it is hot, give or take, so
     // the heat a hit sends out passes through it as a ridge. All of it stays lower than the claim.
-    const code = bed(source, BED).flatMap(({ ring, level, content }) =>
-      content.trim() === ""
-        ? []
-        : standing(
-            { ...SET, content, font_weight: weight(ring) },
-            place(-BED.column, -BED.row),
-            stands(
-              (hit) =>
-                0.03 +
-                0.2 * cool(ring) +
-                0.22 * passing(ring, hit) +
-                0.1 * hash(ring * BED.levels + level, hit, 5),
-            ),
-            dyed(hits, (hit) => heat(warmth(ring, hit))),
-            dyed(hits, (hit) => heat(warmth(ring, hit) - DEEPER)),
+    const code = bed(source, BED)
+      .filter(({ content }) => content.trim() !== "")
+      .map(({ ring, level, content }) =>
+        standing(
+          { ...SET, content, font_weight: weight(ring) },
+          place(-BED.column, -BED.row),
+          stands(
+            (hit) =>
+              0.03 +
+              0.2 * cool(ring) +
+              0.22 * passing(ring, hit) +
+              0.1 * hash(ring * BED.levels + level, hit, 5),
           ),
-    );
+          dyed(hits, (hit) => heat(warmth(ring, hit))),
+          dyed(hits, (hit) => heat(warmth(ring, hit) - DEEPER)),
+        ),
+      );
 
     const bold = { ...SET, font_weight: 900 } as const;
     let word = 0;
@@ -214,10 +204,12 @@ export const rise: Shot = {
         (hit) => (hit === 4 ? 1.2 : 0.6 + 0.5 * hash(order, hit, 7)),
         Math.round(i * 0.6),
       );
-      return standing({ ...bold, content: glyph }, place(KEY.length + i, 0), height, WHITE, SHAFT);
+      return [
+        standing({ ...bold, content: glyph }, place(KEY.length + i, 0), height, WHITE, SHAFT),
+      ];
     });
     // What holds the claim in the file stays low beside it.
-    const key = standing(
+    const holder = standing(
       { ...bold, content: `${KEY}${" ".repeat(THESIS.length)}"` },
       place(0, 0),
       stands(() => 0.06),
@@ -225,7 +217,7 @@ export const rise: Shot = {
       SHAFT,
     );
     const marks = sheet(
-      move(tracked(), {
+      move(claimMarks(), {
         pivot: PIVOT,
         scale: HELD.scale,
         y: HELD.y + HELD.size / 2 - PIVOT[1],
@@ -250,7 +242,7 @@ export const rise: Shot = {
           objects: [
             marks,
             ...code,
-            ...key,
+            holder,
             ...claim,
             sun,
             n.light_3d({ light: "ambient", intensity: 0.12 }),

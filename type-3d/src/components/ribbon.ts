@@ -8,12 +8,12 @@ import {
   sin,
   vec3,
   type Expr,
-} from "@lumiscia/lumen-shared";
-import { curve, type Knot } from "../lib/curve.js";
+} from "@lumiscia/lumen-sdk";
+
+import { smooth } from "../lib/motion.js";
+import type { Scene } from "../lib/nodes.js";
 import type { Point } from "../lib/space.js";
 import type { Hex } from "../theme.js";
-import type { Scene } from "./camera.js";
-import { BLACK, type Look } from "./word.js";
 
 const DEG = 180 / Math.PI;
 /** Pieces between one fold of the strip and the next. */
@@ -35,11 +35,14 @@ export interface Ribbon {
  * drawn on from its start as `drawn` goes from 0 to 1. It is folded every few pieces, so each
  * stretch between folds catches the light a little differently, and its cut edges wander.
  */
-export function ribbon(look: Look, r: Ribbon, drawn: Expr<number>): Scene {
+export function ribbon(r: Ribbon, drawn: Expr<number>): Scene {
   const step = (r.pieces - 1) / (r.points.length - 1);
-  const axis = (k: 0 | 1 | 2): Knot[] => r.points.map((p, i) => ({ at: i * step, value: p[k] }));
-  const [xs, ys, zs] = [axis(0), axis(1), axis(2)];
-  const at = (i: Expr<number>) => [curve(i, xs), curve(i, ys), curve(i, zs)] as const;
+  const axis = (i: Expr<number>, k: 0 | 1 | 2) =>
+    smooth(
+      i,
+      r.points.map((p, j) => ({ at: j * step, value: p[k] })),
+    );
+  const at = (i: Expr<number>) => [axis(i, 0), axis(i, 1), axis(i, 2)] as const;
   const [x, y, z] = at(instance);
   const [x1, y1, z1] = at(instance.add(1));
   const [dx, dy, dz] = [x1.sub(x), y1.sub(y), z1.sub(z)];
@@ -65,12 +68,7 @@ export function ribbon(look: Look, r: Ribbon, drawn: Expr<number>): Scene {
     scale: vec3(shown.mul(cut), shown, length.mul(shown).mul(1.08)),
     scene: n.shape_3d({
       size: [r.width, r.width * 0.06, 1],
-      material: n.material_3d({
-        color: look === "matte" ? BLACK : r.paint,
-        unlit: look === "matte",
-        roughness: 0.85,
-        emissive: look === "matte" ? 0 : 0.45,
-      }),
+      material: n.material_3d({ color: r.paint, roughness: 0.85, emissive: 0.45 }),
     }),
   });
 }

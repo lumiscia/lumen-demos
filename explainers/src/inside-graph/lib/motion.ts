@@ -1,5 +1,5 @@
-import { clamp, ease, sec, tween } from "@lumiscia/lumen-shared";
-import type { EasingName } from "@lumiscia/lumen-shared";
+import { clamp, ease, sec, tween } from "@lumiscia/lumen-sdk";
+import type { EasingName } from "@lumiscia/lumen-sdk";
 import { plus } from "../../lib/num.js";
 
 export type Point = readonly [number, number];
