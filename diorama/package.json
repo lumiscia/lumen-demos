@@ -7,8 +7,7 @@
   "scripts": {
     "check": "tsc --noEmit",
     "models": "tsx src/island/write.ts",
-    "export": "lumen-demo export",
-    "render": "lumen-demo render"
+    "render": "lumen-demo | lumen render - --font-dir ../fonts -o"
   },
   "dependencies": {
     "@lumen-demos/fonts": "workspace:*",

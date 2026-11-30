@@ -18,7 +18,7 @@ export const FAMILIES: readonly string[] = [CAPTION_FONT];
 
 /** The talking-head clip with its voice, read by path from the package root. */
 export const CLIP = {
-  source: "output/footage/veo-trail.mp4",
+  source: "media/veo-trail.mp4",
   width: 720,
   height: 1280,
   fps: 24,

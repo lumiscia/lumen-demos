@@ -7,8 +7,8 @@ An 8 s, 1080×1920 loop that looks like the output of an AI auto-captioning app:
 - `src/captions.ts`: the caption chunks and the progress bar.
 - `src/film.ts`: the composition and its audio.
 
-`pnpm render` writes `output/render.mp4`; `pnpm render --frame N` writes `output/frame-N.png`.
+`pnpm render output/render.mp4` renders the film; `pnpm render output/frame-N.png --frame N` renders one frame.
 
 ## Footage
 
-`output/footage/veo-trail.mp4` (720×1280, 24 fps, 10 s, with speech) is AI-generated with Google Veo and was supplied by the project owner. The film starts it 24 source frames (1 s) in.
+`media/veo-trail.mp4` (720×1280, 24 fps, 10 s, with speech) is AI-generated with Google Veo by the Lumiscia team, and re-encoded small for the repository. The film starts it 24 source frames (1 s) in.

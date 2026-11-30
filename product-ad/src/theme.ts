@@ -33,7 +33,7 @@ export const FAMILIES: readonly string[] = [SANS, MONO];
  * `thumbFrame` that the product card shows, in source pixels.
  */
 export const CLIP = {
-  source: "output/footage/veo-serum.mp4",
+  source: "media/veo-serum.mp4",
   width: 720,
   height: 1280,
   /** Film frames of the clip skipped at the start, so the loop can dissolve into them. */

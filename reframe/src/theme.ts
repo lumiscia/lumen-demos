@@ -21,7 +21,7 @@ export const FAMILIES: readonly string[] = [SANS, MONO, SERIF, DISPLAY];
 
 /** The generated clip, read by path from the package root. */
 export const CLIP = {
-  source: "output/footage/veo-rain-street.mp4",
+  source: "media/veo-rain-street.mp4",
   width: 1280,
   height: 720,
 } as const;

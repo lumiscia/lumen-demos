@@ -18,8 +18,8 @@ Figures are built from poses in plain TypeScript. `actor` samples a figure's pos
 
 ```sh
 pnpm check
-pnpm render --frame 212   # output/frame-212.png
-pnpm render               # output/render.mp4
+pnpm render output/frame-212.png --frame 212
+pnpm render output/render.mp4
 ```
 
 ## Footage

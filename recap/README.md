@@ -10,6 +10,6 @@ Everything comes from the typed row in `src/data.ts`, including the route as poi
 - `src/film.ts`: the composition.
 
 ```sh
-pnpm render                 # output/render.mp4
-pnpm render --frame 120     # output/frame-120.png
+pnpm render output/render.mp4
+pnpm render output/frame-120.png --frame 120
 ```

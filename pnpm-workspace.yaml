@@ -3,13 +3,13 @@ packages:
   - "bench/*"
 
 catalog:
-  "@lumiscia/lumen-bindings": 0.6.0-beta.3
   "@lumiscia/lumen-cli": 0.6.0-beta.3
-  "@lumiscia/lumen-preview": 0.6.0-beta.3
-  "@lumiscia/lumen-react": 0.6.0-beta.3
-  "@lumiscia/lumen-sdk": 0.6.0-beta.3
   "@lumiscia/lumen-shared": 0.6.0-beta.3
-  "@lumiscia/lumen-types": 0.6.0-beta.3
   "@types/node": ^22.20.5
   tsx: ^4.20.6
   typescript: ^6.0.3
+
+# Until 0.7.0-beta.0 is published, Lumen comes from the sibling checkout.
+overrides:
+  "@lumiscia/lumen-cli": link:../lumen-oss/packages/lumen-cli
+  "@lumiscia/lumen-shared": link:../lumen-oss/packages/lumen-shared

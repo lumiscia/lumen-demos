@@ -82,10 +82,12 @@ export function pictureFrame(look: Look, f: PictureFrame, picture: Raster | "way
     n.shape_3d({
       position,
       size,
-      color: matte ? BLACK : f.side,
-      unlit: matte,
-      roughness: 0.8,
-      emissive: matte ? 0 : 0.2,
+      material: n.material_3d({
+        color: matte ? BLACK : f.side,
+        unlit: matte,
+        roughness: 0.8,
+        emissive: matte ? 0 : 0.2,
+      }),
     }),
   );
   const inside =
@@ -110,7 +112,9 @@ export function pictureFrame(look: Look, f: PictureFrame, picture: Raster | "way
             width: w,
             position: [0, 0, -d * 0.2],
             opaque: true,
-            ...(matte ? { color: BLACK } : {}),
+            ...(matte
+              ? { material: n.material_3d({ color: BLACK, unlit: true, double_sided: true }) }
+              : {}),
           }),
         ];
   return n.merge_3d({

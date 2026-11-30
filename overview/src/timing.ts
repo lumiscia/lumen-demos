@@ -1,8 +1,3 @@
-/**
- * The cut of the track the film plays, which is not in the repository: the film's length of the
- * track from 4.54096 s in, one bar before the drums, faded out over the last 1.25 bars.
- */
-export const AUDIO = "output/track.wav";
 /** Frames in a sixteenth note. The track runs at 170.1 beats a minute and the film at 60 frames a second. */
 export const SIXTEENTH = 5.29104;
 

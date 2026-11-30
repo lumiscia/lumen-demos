@@ -6,8 +6,7 @@
   "main": "src/index.ts",
   "scripts": {
     "check": "tsc --noEmit",
-    "export": "lumen-demo export",
-    "render": "lumen-demo render"
+    "render": "lumen-demo | lumen render - --font-dir ../fonts -o"
   },
   "dependencies": {
     "@lumen-demos/fonts": "workspace:*",

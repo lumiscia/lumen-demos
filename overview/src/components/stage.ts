@@ -29,8 +29,16 @@ export function reach(height: number): number {
 }
 
 /** A frame-sized raster as a 16 × 9 sheet in the scene, facing +Z at the origin. */
-export function sheet(source: Raster, params: PlaneParams = {}): Scene {
-  return n.image_plane_3d({ width: W / UNIT, source, ...params });
+export function sheet(
+  source: Raster,
+  { opacity, ...params }: PlaneParams & { readonly opacity?: Num } = {},
+): Scene {
+  // A plane with a material wired in is only unlit and double-sided when the material says so.
+  const material =
+    opacity === undefined
+      ? {}
+      : { material: n.material_3d({ unlit: true, double_sided: true, opacity }) };
+  return n.image_plane_3d({ width: W / UNIT, source, ...params, ...material });
 }
 
 const RAD = Math.PI / 180;

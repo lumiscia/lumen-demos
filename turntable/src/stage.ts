@@ -71,7 +71,11 @@ const lights: Scene[] = [
 ];
 
 /** The floor, which shows only the shadows on it so the sweep behind stays seamless. */
-const floor = n.shape_3d({ shape: "plane", size: [8, 1, 8], shadow_catcher: true });
+const floor = n.shape_3d({
+  shape: "plane",
+  size: [8, 1, 8],
+  material: n.material_3d({ shadow_catcher: true }),
+});
 
 /** The product turning once a loop, at an even pace so the last frame runs into the first. */
 export function turntable(model: string): Layer {
