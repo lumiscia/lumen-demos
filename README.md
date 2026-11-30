@@ -83,6 +83,15 @@ Run `pnpm exec lumen-demo serve` (a `lumen-server` with the package's fonts, fro
 | `bar-chart/`      | Landing loop: bars re-ranking on every beat                               |
 | `graph-sim/`      | Landing loop: Fourier circles drawing a flower                            |
 | `diorama/`        | Landing loop: a pixel-art floating island                                 |
+| `reframe/`        | One generated clip reframed into reels, feed and YouTube cuts             |
+| `captions/`       | A talking-head clip with word-by-word captions and punch-ins              |
+| `emu-war/`        | A stick-figure history short over still footage, with word captions       |
+| `order-update/`   | A hand-drawn delivery update, rendered from one order record              |
+| `savings/`        | A hand-drawn explainer: $5 a day grows over ten years                     |
+| `record-heat/`    | A news chart of NASA's global temperature record                          |
+| `recap/`          | A running app's year-end recap, from one row of data                      |
+| `product-ad/`     | Three ad variants from one template and one product clip                  |
+| `listing/`        | A just-listed real estate video over four room shots                      |
 | `tooling/`        | `@lumen-demos/tooling`: the `Demo` type and the `lumen-demo` CLI          |
 | `fonts/`          | Bundled typefaces, read from disk natively and served to the WASM gallery |
 | `wasm/`           | The gallery: a Vite app that previews every composition through WASM      |
