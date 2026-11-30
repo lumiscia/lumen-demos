@@ -1,0 +1,19 @@
+{
+  "name": "@lumen-demos/record-heat",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "main": "src/index.ts",
+  "scripts": {
+    "check": "tsc --noEmit",
+    "export": "lumen-demo export",
+    "render": "lumen-demo render"
+  },
+  "dependencies": {
+    "@lumen-demos/fonts": "workspace:*",
+    "@lumiscia/lumen-shared": "catalog:"
+  },
+  "devDependencies": {
+    "@lumen-demos/tooling": "workspace:*"
+  }
+}
