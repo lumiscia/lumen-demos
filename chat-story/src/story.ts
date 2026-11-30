@@ -4,9 +4,9 @@ export interface Message {
   readonly from: Sender;
   /** The words, or none for the clip. */
   readonly text?: string;
-  /** The frame the bubble pops in on, in the first pass of the loop. */
+  /** The frame the bubble pops in on. */
   readonly at: number;
-  /** The frame its typing indicator shows from, for incoming messages. */
+  /** The frame its typing bubble pops in on, for a message typed before it is sent. */
   readonly typing?: number;
 }
 

@@ -9,7 +9,6 @@
     "render": "tsx src/main.ts"
   },
   "dependencies": {
-    "@lumen-demos/fonts": "workspace:*",
     "@lumiscia/lumen-cli": "catalog:",
     "@lumiscia/lumen-sdk": "catalog:"
   }
