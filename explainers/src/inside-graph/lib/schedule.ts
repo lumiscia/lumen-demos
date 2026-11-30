@@ -44,8 +44,8 @@ export function executions(index: number): number[] {
   return cycles.map(({ start, step }) => start + index * step);
 }
 
-export const ENCODER_X = 760;
-const FRAME_PITCH = 270;
+export const encoderX = 760;
+const framePitch = 270;
 
 export function keyframe(index: number): boolean {
   return index % 5 === 0;
@@ -53,10 +53,10 @@ export function keyframe(index: number): boolean {
 
 /** Where frame `index` waits on the conveyor before encoding begins. */
 export function slot(index: number): number {
-  return 500 - index * FRAME_PITCH;
+  return 500 - index * framePitch;
 }
 
 /** When frame `index` has slid fully under the encoder. */
 export function consumed(index: number): number {
-  return conveyed(ENCODER_X - slot(index));
+  return conveyed(encoderX - slot(index));
 }

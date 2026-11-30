@@ -1,7 +1,8 @@
+import { canvas } from "../../theme.js";
 import { beats, sampleStep } from "../timing.js";
-import { elements, pose } from "./elements.js";
+import { elements, pose, unknown } from "./elements.js";
 import type { Element, Pose } from "./elements.js";
-import { constant, ease, lerp, product, quotient, sum } from "./signal.js";
+import * as signal from "./signal.js";
 import type { Signal } from "./signal.js";
 
 export interface Rect {
@@ -10,12 +11,14 @@ export interface Rect {
   readonly right: number;
   readonly bottom: number;
 }
-export const canvas: Rect = { left: 0, top: 0, right: 1920, bottom: 1080 };
+
+export const frame: Rect = { left: 0, top: 0, right: canvas.width, bottom: canvas.height };
+
 /** Antialiasing plus a small allocation margin. */
 const margin = 14;
 
 /** Exact screen-space bounds of one element at one pose. */
-export function inkBounds(element: Element, at: Pose): Rect {
+function inkBounds(element: Element, at: Pose): Rect {
   const radians = (at.angle * Math.PI) / 180;
   const cos = Math.cos(radians);
   const sin = Math.sin(radians);
@@ -46,7 +49,7 @@ export function inkBounds(element: Element, at: Pose): Rect {
   };
 }
 
-/** The union of every position, rotation, wobble and overshoot across the displayed timeline. */
+/** The union of every position, rotation, wobble and overshoot across the timeline. */
 function timelineUnion(element: Element): Rect {
   let union = { left: Infinity, top: Infinity, right: -Infinity, bottom: -Infinity };
   for (let t = -sampleStep; t <= beats.duration + sampleStep; t += sampleStep) {
@@ -66,10 +69,10 @@ function timelineUnion(element: Element): Rect {
   };
 }
 
+/** One layer's texture: full frame, contracted to its union, and for unknown bounds back again. */
 export interface Allocation {
   readonly element: Element;
   readonly union: Rect;
-  /** The allocation over time: full canvas, contracted to the union, and for unknown bounds back. */
   readonly left: Signal;
   readonly top: Signal;
   readonly width: Signal;
@@ -77,26 +80,33 @@ export interface Allocation {
   readonly at: (seconds: number) => Rect;
 }
 
-export const unknown: Element["id"] = "text";
-
 export const allocations: readonly Allocation[] = elements.map((element, index) => {
   const union = timelineUnion(element);
-  const contract = ease("in_out_cubic", beats.contract + index * 0.12, beats.contractDuration);
+  const contract = signal.ease(
+    "in_out_cubic",
+    beats.contract + index * 0.12,
+    beats.contractDuration,
+  );
   const expand =
-    element.id === unknown ? ease("in_out_cubic", beats.expand, beats.expandDuration) : constant(0);
+    element.id === unknown
+      ? signal.ease("in_out_cubic", beats.expand, beats.expandDuration)
+      : signal.constant(0);
   const edge = (full: number, tight: number) =>
-    sum(lerp(full, tight, contract), product(constant(full - tight), expand));
-  const left = edge(canvas.left, union.left);
-  const top = edge(canvas.top, union.top);
-  const right = edge(canvas.right, union.right);
-  const bottom = edge(canvas.bottom, union.bottom);
+    signal.sum(
+      signal.lerp(full, tight, contract),
+      signal.product(signal.constant(full - tight), expand),
+    );
+  const left = edge(frame.left, union.left);
+  const top = edge(frame.top, union.top);
+  const right = edge(frame.right, union.right);
+  const bottom = edge(frame.bottom, union.bottom);
   return {
     element,
     union,
     left,
     top,
-    width: sum(right, product(constant(-1), left)),
-    height: sum(bottom, product(constant(-1), top)),
+    width: signal.difference(right, left),
+    height: signal.difference(bottom, top),
     at: (t) => ({ left: left.at(t), top: top.at(t), right: right.at(t), bottom: bottom.at(t) }),
   };
 });
@@ -104,7 +114,8 @@ export const allocations: readonly Allocation[] = elements.map((element, index) 
 export const overlaps = (a: Rect, b: Rect): boolean =>
   a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
 
-/** Total allocated area relative to one full-canvas texture per layer. */
-const area = sum(...allocations.map(({ width, height }) => product(width, height)));
-const baselineArea = canvas.right * canvas.bottom * allocations.length;
-export const allocatedFraction: Signal = quotient(area, baselineArea);
+/** Total allocated area relative to one full-frame texture per layer. */
+export const allocatedFraction: Signal = signal.quotient(
+  signal.sum(...allocations.map(({ width, height }) => signal.product(width, height))),
+  canvas.width * canvas.height * allocations.length,
+);

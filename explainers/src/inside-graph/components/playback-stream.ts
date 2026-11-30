@@ -1,43 +1,43 @@
-import { sec } from "@lumiscia/lumen-sdk";
+import { sec, vec2 } from "@lumiscia/lumen-sdk";
 import { between } from "../../lib/clock.js";
-import { plus, point } from "../../lib/num.js";
+import { rect, type Drawing } from "../../lib/draw.js";
+import { plus } from "../../lib/num.js";
 import { palette } from "../../theme.js";
 import { along, blip } from "../lib/motion.js";
-import { beats, FRAME_COUNT } from "../timing.js";
-import { SQUARE } from "./artwork.js";
-import { shape } from "./ink.js";
+import { beats, frameCount } from "../timing.js";
+import { square } from "./artwork.js";
 
+/** Seconds a slice takes to travel from the timeline into the square. */
 const travel = 0.7;
 export const streamEnd = beats.collapse - travel;
+
+/** Second at which frame `index` leaves the timeline as the film plays. */
 export const playbackTime = (index: number) =>
-  beats.play + ((streamEnd - beats.play) * index) / FRAME_COUNT;
+  beats.play + ((streamEnd - beats.play) * index) / frameCount;
 
 /** The square's swell each time a slice lands in it. */
-export const playbackPulse = () =>
-  plus(
+export function playbackPulse() {
+  return plus(
     1,
-    ...Array.from({ length: FRAME_COUNT }, (_, index) =>
+    ...Array.from({ length: frameCount }, (_, index) =>
       blip(playbackTime(index) + travel - 0.08, 0.2, 0.035),
     ),
   );
+}
 
 /** Encoded slices travel around the frame edge and resolve into the playing square. */
-export function playbackStream() {
-  const target = [SQUARE.x * 2 + SQUARE.size, SQUARE.y * 2 + SQUARE.size] as const;
-  return Array.from({ length: FRAME_COUNT }, (_, index) => {
+export function playbackStream(): Drawing[] {
+  const target = [square.x * 2 + square.size, square.y * 2 + square.size] as const;
+  return Array.from({ length: frameCount }, (_, index) => {
     const start = playbackTime(index);
-    const pose = along(
+    const route = along(
       [[index * 120 + 4, 1052], [1888, 1052], [1888, target[1]], target],
       start,
       start + travel,
     );
-    return shape({
-      width: 12,
-      height: index % 5 === 0 ? 24 : 12,
-      position: point(pose.x, pose.y),
-      fill_paint: palette.orange,
-      opacity: between(sec(start), sec(start + travel)),
-      motion_blur: 90,
-    });
+    return rect(
+      { width: 12, height: index % 5 === 0 ? 24 : 12, position: vec2(route.x, route.y) },
+      { fill: palette.orange, opacity: between(sec(start), sec(start + travel)) },
+    );
   });
 }

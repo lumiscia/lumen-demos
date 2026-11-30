@@ -1,7 +1,8 @@
+import { eased } from "../../lib/clock.js";
 import { plus, times } from "../../lib/num.js";
 import { palette } from "../../theme.js";
 import { beats } from "../timing.js";
-import { bump, eased } from "./motion.js";
+import { bump } from "./motion.js";
 import type { Group } from "./motion.js";
 
 export type ProgramId = "S" | "T";
@@ -11,15 +12,20 @@ export const programs = {
 } as const;
 export const program = { width: 560, height: 260, columns: 4, rows: 2 } as const;
 export const key = { width: 80, height: 52 } as const;
-/** Where a key sits on its plan card, and where it docks on its program. */
+/** Where a key sits on its plan card. */
 export const slots = { S: { x: 410, y: 38 }, T: { x: 410, y: 112 } } as const;
+/** Where plan `index`'s key docks on its program, in the program's local pixels. */
 export const dock = (index: number) => ({ x: -92, y: 104 + (index - 1) * 16 });
 
 export const plan = { x: 110, width: 450, height: 200, rows: [330, 575, 820] } as const;
+export const planIndices = [0, 1, 2] as const;
+
+/** Seconds at which plan `index`'s key for `id` launches from its card. */
+export const launched = (index: number, id: ProgramId) =>
+  beats.plans[index]! + beats.launch + (id === "T" ? 0.1 : 0);
 
 /** Seconds at which plan `index`'s key for `id` docks into its program. */
-export const docked = (index: number, id: ProgramId) =>
-  beats.plans[index]! + beats.launch + (id === "T" ? 0.1 : 0) + beats.flight;
+export const docked = (index: number, id: ProgramId) => launched(index, id) + beats.flight;
 
 /** Plans slide in from the left with overshoot, and fold back out once every key has docked. */
 export function planGroup(index: number): Group {
@@ -35,13 +41,13 @@ export function planGroup(index: number): Group {
   };
 }
 
-/** The S program lifts to centre stage at 1.9×; its top-left lands at (428, 363). */
+/** The S program lifts to centre stage at 1.9×, its top left landing at (428, 363). */
 export const stage = { x: 428, y: 363, scale: 1.9 } as const;
 
 /** Each docking key knocks its program, which swells about its centre and settles. */
 export function programGroup(id: ProgramId): Group {
   const origin = programs[id];
-  const knock = plus(...[0, 1, 2].map((index) => bump(docked(index, id), 0.3).mul(0.045)));
+  const knock = plus(...planIndices.map((index) => bump(docked(index, id), 0.3).mul(0.045)));
   const centre = (axis: "width" | "height") => times(knock, -program[axis] / 2);
   if (id === "S") {
     const lift = eased("in_out_cubic", beats.lift, beats.liftDuration);

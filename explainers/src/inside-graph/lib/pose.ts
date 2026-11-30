@@ -1,25 +1,41 @@
+import { expr, max, nodes as n, vec2 } from "@lumiscia/lumen-sdk";
 import type { Num } from "@lumiscia/lumen-sdk";
-import { plus, point, times } from "../../lib/num.js";
+import type { Drawing } from "../../lib/draw.js";
+import { plus, times } from "../../lib/num.js";
 
-/** Where a 960 × 540 artwork-space drawing sits on screen. */
+/** Where a drawing laid out in its own pixels sits on screen, and at what scale. */
 export interface Pose {
   readonly x: Num;
   readonly y: Num;
   readonly scale: Num;
 }
 
-/** Screen coordinates of a point in a pose's local space. */
+/** Draws `drawings`, laid out in the pose's local pixels, where the pose puts them. */
+export function placed(pose: Pose, drawings: Drawing[]): Drawing {
+  return n.merge_2d({
+    position: vec2(pose.x, pose.y),
+    scale: vec2(pose.scale, pose.scale),
+    drawings,
+  });
+}
+
+/** `pixels` on screen, in the pose's local pixels: for lines that keep their weight at any scale. */
+export function hairline(pose: Pose, pixels: number): Num {
+  return typeof pose.scale === "number"
+    ? pixels / pose.scale
+    : expr<number>`${pixels} / ${pose.scale}`;
+}
+
+/** A local length that never draws thinner than a screen pixel. */
+export function atLeastPixel(pose: Pose, length: number): Num {
+  return typeof pose.scale === "number"
+    ? Math.max(length, 1 / pose.scale)
+    : max(length, hairline(pose, 1));
+}
+
+/** Screen coordinates of a point in a pose's local pixels. */
 export function local(pose: Pose, x: Num, y: Num) {
   return { x: plus(pose.x, times(x, pose.scale)), y: plus(pose.y, times(y, pose.scale)) };
-}
-
-export function at(pose: Pose, x: Num, y: Num) {
-  const screen = local(pose, x, y);
-  return point(screen.x, screen.y);
-}
-
-export function zoom(pose: Pose) {
-  return point(pose.scale, pose.scale);
 }
 
 /** Interpolates between two poses by `progress`; either pose may itself be moving. */

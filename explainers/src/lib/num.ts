@@ -1,5 +1,4 @@
-import { vec2 } from "@lumiscia/lumen-sdk";
-import type { Expr, Num, Vec2 } from "@lumiscia/lumen-sdk";
+import type { Expr, Num } from "@lumiscia/lumen-sdk";
 
 /** The sum of numbers and expressions, folding the numbers so constant layouts stay constant. */
 export function plus(...values: readonly Num[]): Num {
@@ -23,8 +22,4 @@ export function times(...values: readonly Num[]): Num {
   }
   if (!total || constant === 0) return constant;
   return constant === 1 ? total : total.mul(constant);
-}
-
-export function point(x: Num, y: Num): Expr<Vec2> | [number, number] {
-  return typeof x === "number" && typeof y === "number" ? [x, y] : vec2(x, y);
 }
