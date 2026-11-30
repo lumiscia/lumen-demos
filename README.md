@@ -92,6 +92,7 @@ Run `pnpm exec lumen-demo serve` (a `lumen-server` with the package's fonts, fro
 | `recap/`          | A running app's year-end recap, from one row of data                      |
 | `product-ad/`     | Three ad variants from one template and one product clip                  |
 | `listing/`        | A just-listed real estate video over four room shots                      |
+| `turntable/`      | A product turntable: a glTF chair, its name and price, from one row       |
 | `tooling/`        | `@lumen-demos/tooling`: the `Demo` type and the `lumen-demo` CLI          |
 | `fonts/`          | Bundled typefaces, read from disk natively and served to the WASM gallery |
 | `wasm/`           | The gallery: a Vite app that previews every composition through WASM      |
