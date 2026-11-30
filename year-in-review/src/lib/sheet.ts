@@ -2,7 +2,7 @@ import {
   area,
   bounds,
   chords,
-  clip,
+  cut,
   length,
   lerp,
   minus,
@@ -110,9 +110,9 @@ export function sheet(rings: readonly Ring[], options: SheetOptions): Sheet {
     folds.forEach((fold, i) => {
       const side = (mask >> i) & 1 ? 1 : -1;
       const normal: Point = [-fold.direction[1] * side, fold.direction[0] * side];
-      pieces = pieces
-        .map((ring) => clip(ring, fold.origin, normal))
-        .filter((ring) => ring.length >= 3 && Math.abs(area(ring)) > 2);
+      pieces = cut(pieces, fold.origin, normal).filter(
+        (ring) => ring.length >= 3 && Math.abs(area(ring)) > 2,
+      );
       light += (side * fold.light) / 2;
     });
     if (pieces.some((ring) => area(ring) > 40)) {

@@ -1,13 +1,13 @@
 import type { Point, Ring } from "./geometry.js";
 import { within } from "./random.js";
 
-/** Outlines centred on the origin, as rings: the outline, then any holes cut from it. */
+// Outlines centred on the origin, as rings: the outline, then any holes cut from it.
 
 const polar = (points: number, radius: (angle: number) => number): Ring =>
-  Array.from({ length: points }, (_, i) => {
+  Array.from({ length: points }, (_, i): Point => {
     const angle = -Math.PI / 2 + (2 * Math.PI * i) / points;
     const r = radius(angle);
-    return [r * Math.cos(angle), r * Math.sin(angle)] as Point;
+    return [r * Math.cos(angle), r * Math.sin(angle)];
   });
 
 const box = (width: number, height: number, x = 0, y = 0): Point[] => [
@@ -17,16 +17,16 @@ const box = (width: number, height: number, x = 0, y = 0): Point[] => [
   [x - width / 2, y + height / 2],
 ];
 
-export const rect = (width: number, height: number): Ring[] => [box(width, height)];
+export const rectangle = (width: number, height: number): Ring[] => [box(width, height)];
 
 /** A picture frame: the outline with the window cut from it. */
-export const frame = (width: number, height: number, border: number): Ring[] => [
+export const pictureFrame = (width: number, height: number, border: number): Ring[] => [
   box(width, height),
   box(width - 2 * border, height - 2 * border).reverse(),
 ];
 
 /** A strip of film with a row of sprocket holes along each edge. */
-export function film(length: number, width: number, hole: number): Ring[] {
+export function filmStrip(length: number, width: number, hole: number): Ring[] {
   const pitch = hole * 2.1;
   const count = Math.floor((length - pitch) / pitch);
   const inset = width / 2 - hole * 0.95;

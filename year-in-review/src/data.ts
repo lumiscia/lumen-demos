@@ -35,7 +35,8 @@ export const RECAP: Recap = {
 /** The product's own words, the same on every row. */
 export const COPY = {
   title: "your year in frames",
-  frames: ["frames", "rendered"],
+  frames: "frames",
+  rendered: "rendered",
   hours: "hours exported",
   busiest: "busiest month",
   top: "your top projects",

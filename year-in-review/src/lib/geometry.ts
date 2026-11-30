@@ -20,15 +20,65 @@ export function area(ring: Ring): number {
   return total / 2;
 }
 
-/** The part of `ring` on the side of the line through `origin` that `normal` points to. */
-export function clip(ring: Ring, origin: Point, normal: Point): Point[] {
-  const kept: Point[] = [];
-  ring.forEach((a, i) => {
-    const b = ring[(i + 1) % ring.length] ?? a;
-    const da = dot(minus(a, origin), normal);
-    const db = dot(minus(b, origin), normal);
-    if (da >= 0) kept.push(a);
-    if (da >= 0 !== db >= 0) kept.push(lerp(a, b, da / (da - db)));
+/** A ring's stretch on the kept side of a cut, from where it enters that side to where it leaves. */
+type Run = Point[];
+
+/**
+ * The part of the region `rings` encloses on the side of the line through `origin` that `normal`
+ * points to, as rings that share no edges: the line closes each piece only where it runs
+ * through the region, so holes the line crosses open into the outline around them.
+ */
+export function cut(rings: readonly Ring[], origin: Point, normal: Point): Ring[] {
+  const direction: Point = [-normal[1], normal[0]];
+  const side = (p: Point): number => dot(minus(p, origin), normal);
+  const kept: Ring[] = [];
+  const runs: Run[] = [];
+  for (const ring of rings) {
+    const points: { point: Point; crossing?: "entry" | "exit" }[] = [];
+    ring.forEach((a, i) => {
+      const b = ring[(i + 1) % ring.length] ?? a;
+      const [da, db] = [side(a), side(b)];
+      if (da >= 0) points.push({ point: a });
+      if (da >= 0 !== db >= 0) {
+        points.push({ point: lerp(a, b, da / (da - db)), crossing: da >= 0 ? "exit" : "entry" });
+      }
+    });
+    const first = points.findIndex((p) => p.crossing === "entry");
+    if (first < 0) {
+      if (points.length === ring.length) kept.push(ring);
+      continue;
+    }
+    let run: Run = [];
+    for (const { point, crossing } of [...points.slice(first), ...points.slice(0, first)]) {
+      if (crossing === "entry") run = [];
+      run.push(point);
+      if (crossing === "exit") runs.push(run);
+    }
+  }
+
+  // Along the line, the crossings pair up into the stretches that lie inside the region; each
+  // joins one run's exit to the entry of the run that follows it round the piece.
+  const ends = runs
+    .flatMap((run, index) => [
+      { index, entry: true, at: dot(run[0] ?? origin, direction) },
+      { index, entry: false, at: dot(run[run.length - 1] ?? origin, direction) },
+    ])
+    .sort((a, b) => a.at - b.at);
+  const following = new Map<number, number>();
+  for (let k = 0; k + 1 < ends.length; k += 2) {
+    const [a, b] = [ends[k], ends[k + 1]];
+    if (a === undefined || b === undefined) continue;
+    const [exit, entry] = a.entry ? [b, a] : [a, b];
+    following.set(exit.index, entry.index);
+  }
+  const used = new Set<number>();
+  runs.forEach((_, start) => {
+    const piece: Point[] = [];
+    for (let i: number | undefined = start; i !== undefined && !used.has(i); i = following.get(i)) {
+      used.add(i);
+      piece.push(...(runs[i] ?? []));
+    }
+    if (piece.length > 0) kept.push(piece);
   });
   return kept;
 }

@@ -1,12 +1,12 @@
 import { clamp, ease, frame, glyph, nodes as n, vec2 } from "@lumiscia/lumen-sdk";
-import type { NodeInput, NodeValue, Num } from "@lumiscia/lumen-sdk";
+import type { NodeInput, Num } from "@lumiscia/lumen-sdk";
 
-import { times, type Spot } from "../lib/num.js";
-import type { Face, Hex } from "../theme.js";
-import { BLOOM } from "../timing.js";
+import { lift } from "../lib/motion.js";
+import type { Spot } from "../lib/spot.js";
+import { BLOOM, type Face, type Hex } from "../theme.js";
+import { SHUTTER, type Layer } from "./layers.js";
 import type { Lens } from "./lens.js";
 
-export type Layer = NodeValue<"raster">;
 type TextParams = NonNullable<NodeInput<"text">["params"]>;
 
 /** A run of text in its own face or colour. */
@@ -21,11 +21,11 @@ export interface Setting {
   readonly content: string | readonly Span[];
   readonly face: Face;
   readonly size: Num;
-  /** The widest a line runs; text that is wider shrinks to fit when `fit` is set. */
-  readonly width?: Num;
+  /** Which end of the line sits on its point: the left if not given. */
   readonly align?: "left" | "center" | "right";
+  /** The widest a line runs: longer text wraps, or shrinks to fit on one line when `fit` is set. */
+  readonly width?: Num;
   readonly fit?: boolean;
-  readonly spacing?: Num;
 }
 
 const faceParams = (face: Face) => ({
@@ -35,8 +35,8 @@ const faceParams = (face: Face) => ({
   ...(face.features === undefined ? {} : { font_features: { ...face.features } }),
 });
 
-export function layout(setting: Setting): TextParams {
-  const { content, face, size, width, align, fit, spacing } = setting;
+/** Text node params for `setting`, its position on the first line's baseline. */
+export function textParams({ content, face, size, align, width, fit }: Setting): TextParams {
   return {
     content:
       typeof content === "string"
@@ -48,19 +48,20 @@ export function layout(setting: Setting): TextParams {
           })),
     ...faceParams(face),
     font_size: size,
+    alignment_horizontal: align ?? "left",
+    alignment_vertical: "baseline",
     ...(width === undefined ? {} : { max_width: width }),
-    ...(align === undefined ? {} : { alignment_horizontal: align }),
     ...(fit ? { fit: "shrink" as const, max_lines: 1 } : {}),
-    ...(spacing === undefined ? {} : { letter_spacing: spacing }),
   };
 }
 
-export interface TypeOptions extends Setting {
+export interface TextOptions extends Setting {
   readonly lens: Lens;
   readonly colour: Hex;
+  /** The world point the line's baseline sits on, at the end `align` names. */
   readonly at: Spot;
-  /** The point of the text box that sits on `at`: the left end of the first baseline if not given. */
-  readonly pivot?: Spot;
+  /** Puts `at` on the middle of the capitals instead of the baseline. */
+  readonly middle?: boolean;
   readonly rotation?: Num;
   /** The frame the line is halfway in, its glyphs rising one after another around it. */
   readonly arrive: number;
@@ -70,34 +71,27 @@ export interface TypeOptions extends Setting {
   readonly sharp?: boolean;
 }
 
+const glyphCount = (content: Setting["content"]): number =>
+  typeof content === "string"
+    ? content.length
+    : content.reduce((sum, span) => sum + span.text.length, 0);
+
 /** Text set in the world, its glyphs rising in one after another around `arrive`. */
-export function type(options: TypeOptions): Layer {
-  const { lens, colour, at, rotation, arrive, size, face, sharp } = options;
-  const glyphs =
-    typeof options.content === "string"
-      ? options.content.length
-      : options.content.reduce((sum, span) => sum + span.text.length, 0);
+export function text(options: TextOptions): Layer {
+  const { lens, colour, at, rotation = 0, arrive, size, face } = options;
+  const glyphs = glyphCount(options.content);
   const stagger = options.stagger ?? Math.min(1.6, 18 / Math.max(glyphs, 1));
-  const pivot = options.pivot ?? [0, times(size, face.baseline)];
-  const grown = ease(
-    BLOOM,
-    clamp(
-      frame
-        .sub(arrive - 13 - (glyphs * stagger) / 2)
-        .sub(glyph.mul(stagger))
-        .div(26),
-      0,
-      1,
-    ),
-  );
+  const lead = arrive - 13 - (glyphs * stagger) / 2;
+  const grown = ease(BLOOM, clamp(frame.sub(lead).sub(glyph.mul(stagger)).div(26), 0, 1));
+  const pivot: Spot = [0, options.middle ? lift(size).mul(-face.cap / 2) : 0];
   return n.text({
-    ...layout(options),
+    ...textParams(options),
     color: colour,
-    ...lens.pose({ at, pivot, ...(rotation === undefined ? {} : { rotation }) }),
+    ...lens.pose({ at, pivot, rotation }),
     glyph_opacity: grown,
-    glyph_offset: vec2(0, grown.oneMinus().mul(times(size, 0.3))),
+    glyph_offset: vec2(0, grown.oneMinus().mul(lift(size).mul(0.3))),
     glyph_rotation: grown.oneMinus().mul(9),
-    motion_blur: 160,
-    ...(sharp ? { render_mode: "msdf" as const } : {}),
+    motion_blur: SHUTTER,
+    ...(options.sharp ? { render_mode: "msdf" as const } : {}),
   });
 }

@@ -1,9 +1,9 @@
-import { nodes as n, wgslShader } from "@lumiscia/lumen-sdk";
+import { wgslShader } from "@lumiscia/lumen-sdk";
+import type { WgslShader } from "@lumiscia/lumen-sdk";
 
-import { vec3 } from "../lib/colour.js";
+import { wgslColour } from "../lib/colour.js";
 import type { Point } from "../lib/geometry.js";
 import type { Hex, Palette } from "../theme.js";
-import type { Layer } from "./type.js";
 
 /** A centre the field's rings gather round, in ground pixels, and how big it is. */
 export interface Blob {
@@ -11,39 +11,53 @@ export interface Blob {
   readonly radius: number;
 }
 
+export interface GroundSetup {
+  readonly palettes: readonly Palette[];
+  readonly blobs: readonly Blob[];
+  /** The colour the last palette's ground can be pulled toward. */
+  readonly tint: Hex;
+}
+
 /** Ground pixels per unit of the field's warp. */
 const SCALE = 560;
 
+const UNIFORMS = {
+  cam: "vec2<f32>",
+  turn: "f32",
+  zoom: "f32",
+  base: "f32",
+  progress: "f32",
+  tint: "f32",
+} as const;
+
+export type GroundUniforms = typeof UNIFORMS;
+
 const f = (value: number): string => value.toFixed(4);
+
+/** One blob's pull on the field, drifting slowly round its centre. */
+function pull(blob: Blob, i: number): string {
+  const [x, y] = [blob.at[0] / SCALE, blob.at[1] / SCALE];
+  const r = blob.radius / SCALE;
+  const phase = i * 2.39;
+  const wander = `0.16 * vec2<f32>(sin(t * ${f(0.7 + (i % 3) * 0.13)} + ${f(phase)}), cos(t * ${f(0.6 + (i % 4) * 0.11)} + ${f(phase * 1.3)}))`;
+  return `  { let d = q - vec2<f32>(${f(x)}, ${f(y)}) - ${wander}; pot += ${f(r * r)} / (dot(d, d) + 0.0001); }`;
+}
 
 /**
  * The ground: a field that flows round a few drifting blobs. Inside a blob it lies in bold rings
  * of solid colour; outside, it is the palette's ground with contour lines in its deep colour.
  * `base` is the palette shown and `progress` how far the next one has spread, ring by ring from
- * each blob's middle outward. `tint` pulls the last palette's ground toward `TINT`.
+ * each blob's middle outward. `tint` pulls the last palette's ground toward the setup's tint.
+ * `cam`, `turn` and `zoom` are the camera over the ground.
  */
-function shader(palettes: readonly Palette[], blobs: readonly Blob[], tint: Hex) {
-  const table = palettes
+export function groundShader({ palettes, blobs, tint }: GroundSetup): WgslShader<GroundUniforms> {
+  const swatches = palettes
     .flatMap((p) => [p.ground, p.deep, p.ink, p.accent, p.second])
-    .map(vec3)
+    .map(wgslColour)
     .join(",\n    ");
-  const pulls = blobs
-    .map((blob, i) => {
-      const [x, y] = [blob.at[0] / SCALE, blob.at[1] / SCALE];
-      const r = blob.radius / SCALE;
-      const phase = i * 2.39;
-      return `  { let c = vec2<f32>(${f(x)}, ${f(y)}) + 0.16 * vec2<f32>(sin(t * ${f(0.7 + (i % 3) * 0.13)} + ${f(phase)}), cos(t * ${f(0.6 + (i % 4) * 0.11)} + ${f(phase * 1.3)})); let d = q - c; pot += ${f(r * r)} / (dot(d, d) + 0.0001); }`;
-    })
-    .join("\n");
   return wgslShader({
-    uniforms: {
-      cam: "vec2<f32>",
-      turn: "f32",
-      zoom: "f32",
-      base: "f32",
-      progress: "f32",
-      tint: "f32",
-    },
+    name: "ground",
+    uniforms: UNIFORMS,
     shader: /* wgsl */ `
 const RING: f32 = 0.2;
 const LINE: f32 = 0.26;
@@ -51,7 +65,7 @@ const HALF_LINE: f32 = 2.6;
 const LAST: i32 = ${palettes.length - 1};
 fn swatch(k: i32, slot: i32) -> vec3<f32> {
   var table = array<vec3<f32>, ${palettes.length * 5}>(
-    ${table}
+    ${swatches}
   );
   return table[clamp(k, 0, LAST) * 5 + slot];
 }
@@ -61,7 +75,7 @@ fn potential(w: vec2<f32>) -> f32 {
   q += 0.2 * vec2<f32>(sin(q.y * 1.7 + t * 0.8), sin(q.x * 1.4 - t * 0.7));
   q += 0.07 * vec2<f32>(sin(q.y * 4.1 - t * 1.2 + 1.3), sin(q.x * 3.6 + t + 2.1));
   var pot = 0.0;
-${pulls}
+${blobs.map(pull).join("\n")}
   return inverseSqrt(max(pot, 1e-6));
 }
 // The band a field value falls in: its id, and the field values at its two edges.
@@ -87,7 +101,7 @@ fn fill(id: f32) -> vec3<f32> {
     slot = rings[i32(id) % 5];
   }
   var c = swatch(k, slot);
-  if (k == LAST && slot <= 1) { c = mix(c, ${vec3(tint)}, uniforms.tint); }
+  if (k == LAST && slot <= 1) { c = mix(c, ${wgslColour(tint)}, uniforms.tint); }
   return c;
 }
 @compute @workgroup_size(8, 8, 1)
@@ -121,20 +135,5 @@ fn cs_main(@builtin(global_invocation_id) id: vec3<u32>) {
   textureStore(output, vec2<i32>(id.xy), vec4<f32>(lumen_srgb_to_linear(colour), 1.0));
 }
 `,
-  });
-}
-
-export type GroundOptions = NonNullable<Parameters<ReturnType<typeof shader>["node"]>[0]>;
-
-export interface GroundSetup {
-  readonly palettes: readonly Palette[];
-  readonly blobs: readonly Blob[];
-  readonly tint: Hex;
-}
-
-export function ground(setup: GroundSetup, options: GroundOptions): Layer {
-  return n.wgsl_shader({
-    ...shader(setup.palettes, setup.blobs, setup.tint).node(options).params,
-    source: n.background({ paint: "#00000000" }),
   });
 }
