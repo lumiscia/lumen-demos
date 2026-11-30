@@ -18,4 +18,4 @@ are solved from joint positions and held on twos.
 - `copy.ts`: the message and the arrival window.
 - `film.ts`: the composition.
 
-`pnpm render --frame <n>` writes `output/frame-<n>.png`; `pnpm render` writes `output/render.mp4`.
+`pnpm render output/frame-<n>.png --frame <n>` renders one frame; `pnpm render output/render.mp4` renders the film.

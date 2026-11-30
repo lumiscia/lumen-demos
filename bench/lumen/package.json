@@ -10,12 +10,12 @@
   },
   "scripts": {
     "check": "tsc --noEmit",
-    "export": "lumen-demo export",
-    "render": "lumen-demo render --encoder libx264"
+    "render": "lumen-demo | lumen render - --font-dir ../../fonts --encoder libx264 -o"
   },
   "dependencies": {
     "@lumen-demos/bench-workload": "workspace:*",
     "@lumen-demos/fonts": "workspace:*",
+    "@lumiscia/lumen-cli": "catalog:",
     "@lumiscia/lumen-shared": "catalog:"
   },
   "devDependencies": {

@@ -19,8 +19,8 @@ above for crisp contact under the legs. The render uses AgX tone mapping.
 
 ```sh
 pnpm check
-pnpm render --frame 0     # output/frame-0.png
-pnpm render               # output/render.mp4
+pnpm render output/frame-0.png --frame 0
+pnpm render output/render.mp4
 ```
 
 ## Model

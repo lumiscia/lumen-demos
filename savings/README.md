@@ -16,6 +16,6 @@ The line work boils: every drawing has three versions, each point nudged by seed
 - `src/film.ts`: the ground and the composition.
 
 ```sh
-pnpm render                 # output/render.mp4
-pnpm render --frame 200     # output/frame-200.png
+pnpm render output/render.mp4
+pnpm render output/frame-200.png --frame 200
 ```

@@ -7,7 +7,7 @@ The same deterministic **60-second, 1920×1080, 30 fps / 1800-frame** workload r
 Each renderer gets an ordinary project for that tool, and all three read one workload:
 
 - `workload/` is the scene: a small numeric AST of every layer's geometry and eased motion, which the browser projects evaluate per frame and Lumen compiles to native expressions. It also holds the `Adapter` contract and the shared encoder target.
-- `lumen/` is a Lumen composition package. `pnpm export` and `pnpm render` work as in any composition.
+- `lumen/` is a Lumen composition package. `pnpm render <output>` works as in any composition.
 - `remotion/` is a Remotion project (`src/index.ts`, `remotion.config.ts`). `pnpm studio` opens it and `pnpm render` renders it.
 - `hyperframes/` builds a HyperFrames project: the layers as HTML posed by a paused GSAP timeline. `pnpm preview` and `pnpm render` build it first.
 - `src/` is the harness. It only talks to the three `src/adapter.ts` files: `prepare` builds a project, `render` is the timed command, `still` renders one frame, and `describe` reports the renderer.

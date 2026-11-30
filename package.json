@@ -4,8 +4,6 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "pnpm --filter @lumen-demos/wasm dev",
-    "capture": "pnpm --filter @lumen-demos/wasm capture",
     "bench": "tsx bench/src/cli.ts",
     "check": "pnpm -r check",
     "format": "oxfmt --write .",
@@ -13,6 +11,7 @@
     "lint": "oxlint ."
   },
   "devDependencies": {
+    "@lumiscia/lumen-cli": "catalog:",
     "@types/node": "catalog:",
     "oxfmt": "^0.74.0",
     "oxlint": "^1.89.0",

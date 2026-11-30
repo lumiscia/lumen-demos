@@ -46,15 +46,18 @@ export function word(look: Look, w: Word): Scene {
   } as const;
   const objects =
     look === "matte"
-      ? [n.text_3d({ ...type, depth, color: BLACK, unlit: true })]
+      ? [n.text_3d({ ...type, depth, material: n.material_3d({ color: BLACK, unlit: true }) })]
       : [
-          n.text_3d({ ...type, depth, color: w.side, roughness: 0.85, emissive: 0.25 }),
+          n.text_3d({
+            ...type,
+            depth,
+            material: n.material_3d({ color: w.side, roughness: 0.85, emissive: 0.25 }),
+          }),
           n.text_3d({
             ...type,
             depth: FACE,
             position: [0, 0, depth / 2 + FACE / 2],
-            color: w.ink,
-            unlit: true,
+            material: n.material_3d({ color: w.ink, unlit: true }),
           }),
         ];
   return n.merge_3d({

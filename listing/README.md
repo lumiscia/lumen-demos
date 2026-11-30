@@ -22,8 +22,8 @@ up over the bedroom. It clears before the loop cuts back to the garden.
 
 ```sh
 pnpm check
-pnpm render --frame 110   # output/frame-110.png
-pnpm render               # output/render.mp4
+pnpm render output/frame-110.png --frame 110
+pnpm render output/render.mp4
 ```
 
 ## Footage

@@ -57,7 +57,6 @@ const SET = {
   line_height: HELD.size / UNIT,
   alignment_horizontal: "left",
   alignment_vertical: "top",
-  roughness: 1,
   font_features: { liga: 0, calt: 0 },
 } as const satisfies Type;
 
@@ -115,15 +114,13 @@ function standing(
       depth: 1,
       position: vec3(at[0], at[1], height.mul(0.5)),
       scale: vec3(1, 1, height),
-      color: shaft,
-      emissive: GLOW,
+      material: n.material_3d({ color: shaft, roughness: 1, emissive: GLOW }),
     }),
     n.text_3d({
       ...type,
       depth: FACE,
       position: vec3(at[0], at[1], height.add(FACE / 2)),
-      color: face,
-      unlit: true,
+      material: n.material_3d({ color: face, unlit: true }),
     }),
   ];
 }

@@ -65,10 +65,12 @@ export function ribbon(look: Look, r: Ribbon, drawn: Expr<number>): Scene {
     scale: vec3(shown.mul(cut), shown, length.mul(shown).mul(1.08)),
     scene: n.shape_3d({
       size: [r.width, r.width * 0.06, 1],
-      color: look === "matte" ? BLACK : r.paint,
-      unlit: look === "matte",
-      roughness: 0.85,
-      emissive: look === "matte" ? 0 : 0.45,
+      material: n.material_3d({
+        color: look === "matte" ? BLACK : r.paint,
+        unlit: look === "matte",
+        roughness: 0.85,
+        emissive: look === "matte" ? 0 : 0.45,
+      }),
     }),
   });
 }

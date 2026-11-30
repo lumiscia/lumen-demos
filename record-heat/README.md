@@ -7,6 +7,6 @@ A newsroom-style data graphic of the kind a publisher renders automatically from
 `src/data.ts` holds the complete years of the `J-D` column from <https://data.giss.nasa.gov/gistemp/tabledata_v4/GLB.Ts+dSST.csv> (downloaded 2026-11-29; raw copy at `output/gistemp.csv`). `src/facts.ts` derives the record year, the coldest year and the run of recent record years from it, and throws if the record no longer matches the headline.
 
 ```sh
-pnpm render                 # output/render.mp4
-pnpm render --frame 185     # output/frame-185.png
+pnpm render output/render.mp4
+pnpm render output/frame-185.png --frame 185
 ```
