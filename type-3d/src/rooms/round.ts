@@ -1,17 +1,17 @@
 import { nodes as n, type Expr } from "@lumiscia/lumen-sdk";
-import { eased, EVEN } from "../components/motion.js";
-import { disc } from "../components/petal.js";
+
 import { ribbon } from "../components/ribbon.js";
 import { contours } from "../components/sky.js";
-import { WHITE, word } from "../components/word.js";
+import { wayOut } from "../components/way-out.js";
+import { word } from "../components/word.js";
+import { eased, PASSING } from "../lib/motion.js";
 import { add, turn, unit, type Point } from "../lib/space.js";
-import { CHERRY as P, SANS, SERIF } from "../theme.js";
-import { beat } from "../timing.js";
-import type { Room } from "./shot.js";
+import { beat, CHERRY as P, FPS, SANS, SERIF } from "../theme.js";
+import type { Room } from "./room.js";
 
 /** "round" as it stands at the end of the room. */
 const ROUND = { size: 2.0, depth: 0.22, rotation: [0, -6, -4] as Point };
-/** The middle of the o's counter in "round", in ems from the word's middle, and the slant of the counter. */
+/** The middle of the o's counter in "round", in ems from the word's middle, and the counter's slant. */
 const COUNTER: Point = [-0.65, -0.13, 0];
 const SLANT = -14;
 /** Where the counter's middle is in the room. */
@@ -29,10 +29,25 @@ const back = add(O, facing, -(ROUND.depth * ROUND.size) / 2 - 0.004);
 /** The point `distance` in front of the back of the counter, square to it. */
 const intoO = (distance: number): Point => add(back, facing, distance);
 
+/** An oval behind the o's counter, its edge hidden behind the letter. */
+const counter = wayOut(
+  n.merge_3d({
+    position: back,
+    rotation: [ROUND.rotation[0], ROUND.rotation[1], ROUND.rotation[2] + SLANT],
+    objects: [
+      n.shape_3d({
+        shape: "cylinder",
+        size: [0.68, 0.002, 0.88],
+        rotation: [90, 0, 0],
+        material: n.material_3d({ color: P.deep, unlit: true }),
+      }),
+    ],
+  }),
+);
+
 /** "come round": a ribbon leads the camera on to the word, and through its o, back to the start. */
 export const round: Room = {
   name: "round",
-  palette: P,
   poses: [
     { eye: [4.8, -0.6, -15.4] },
     { eye: [5.25, -0.45, -17.0], look: [5.7, -0.3, -21] },
@@ -40,19 +55,9 @@ export const round: Room = {
     { eye: intoO(0.9) },
     { eye: intoO(0.05), look: intoO(-4), roll: -4 },
   ],
-  scene(look, clock: Expr<number>) {
-    const matte = look === "matte";
-    const way = matte
-      ? [
-          n.merge_3d({
-            position: back,
-            rotation: [ROUND.rotation[0], ROUND.rotation[1], ROUND.rotation[2] + SLANT],
-            objects: [
-              n.merge_3d({ scale: [0.34, 0.44, 1], objects: [disc("matte", WHITE, ROUND.size)] }),
-            ],
-          }),
-        ]
-      : [];
+  settle: beat(10),
+  crossing: beat(12),
+  scene(clock: Expr<number>) {
     return n.merge_3d({
       objects: [
         n.light_3d({
@@ -63,7 +68,6 @@ export const round: Room = {
         }),
         n.light_3d({ light: "ambient", intensity: 0.7, color: P.ground }),
         ribbon(
-          look,
           {
             points: [
               [7.1, 0.24, -19.46],
@@ -82,9 +86,9 @@ export const round: Room = {
             twist: 300,
             paint: P.ink,
           },
-          eased(clock, beat(7.5), beat(2.5), EVEN),
+          eased(clock, beat(7.5), beat(2.5), PASSING),
         ),
-        word(look, {
+        word({
           content: "come",
           face: SANS,
           size: 1.0,
@@ -95,7 +99,7 @@ export const round: Room = {
           rotation: [2, 8, -6],
           spacing: -0.02,
         }),
-        word(look, {
+        word({
           content: "round",
           face: SERIF,
           size: ROUND.size,
@@ -105,9 +109,10 @@ export const round: Room = {
           position: middle,
           rotation: ROUND.rotation,
         }),
-        ...way,
+        counter,
       ],
     });
   },
-  sky: (view, clock) => contours(view, P, clock.div(60)),
+  sky: (camera, clock) =>
+    contours({ camera, t: clock.div(FPS), ground: P.ground, deep: P.deep, line: P.ink }),
 };
