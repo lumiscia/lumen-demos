@@ -1,49 +1,46 @@
 import { Composition, nodes as n } from "@lumiscia/lumen-sdk";
 
-import { copy } from "./copy.js";
+import { FPS, FRAMES } from "./beats.js";
+import { headline } from "./components/headline.js";
+import { marker, total } from "./components/total.js";
 import { COPY, PLAN } from "./data.js";
-import { figure } from "./figure.js";
-import { boil, noise, Sketch, stroke, type Layer, type Pt } from "./ink.js";
-import { jar } from "./jar.js";
-import { FINE, FPS, FRAMES, H, PAPER, W } from "./theme.js";
-import { crown, trunk } from "./tree.js";
+import { coins } from "./drawings/coins.js";
+import { figure } from "./drawings/figure.js";
+import { ground } from "./drawings/ground.js";
+import { glass, rocking } from "./drawings/jar.js";
+import { mound, pile } from "./drawings/pile.js";
+import { crown, trunk } from "./drawings/tree.js";
+import { group, type Drawing } from "./lib/draw.js";
+import { H, ORIGIN, PAPER, W } from "./theme.js";
 
-/** A ground line with a slight wander, and two tufts of grass. */
-function ground(): Layer {
-  const line = new Sketch().move([-600, 0]);
-  for (let x = -480; x <= 360; x += 120)
-    line.bowTo([x, (noise(x, 1) - 0.5) * 3], (noise(x, 2) - 0.5) * 3);
-  const tuft = ([x, y]: Pt) =>
-    new Sketch()
-      .move([x - 10, y])
-      .quad([x - 12, y - 8], [x - 16, y - 14])
-      .move([x, y])
-      .quad([x, y - 12], [x + 2, y - 22])
-      .move([x + 10, y])
-      .quad([x + 12, y - 8], [x + 16, y - 12]);
-  const tufts = [tuft([-470, -2]), tuft([250, -2])];
-  return boil((variant) =>
-    n.raster_multimerge({
-      layers: [
-        stroke({ data: line.data(variant, 3) }),
-        ...tufts.map((t, i) => stroke({ data: t.data(variant, 5 + i), width: FINE })),
-      ],
-    }),
-  );
-}
+/** Drawings in scene units, placed on the canvas around the jar. */
+const scene = (...drawings: Drawing[]): Drawing => n.merge_2d({ position: ORIGIN, drawings });
 
+/**
+ * The scene draws in three `render_2d` passes: the ground and the coins in flight; the pile, which
+ * the mound masks down to its level so it buries each coin that lands; and everything in front of
+ * it, with the total's marker. The copy is text over the top.
+ */
 export function createFilm(): Composition {
-  const composition = new Composition({
-    timeline: { fps: FPS, duration_frames: FRAMES },
+  const behind = n.render_2d({ drawing: scene(ground(), coins()) });
+  const filled = n.merge({
+    base: behind,
+    overlay: n.render_2d({ drawing: scene(rocking(pile())) }),
+    mask: n.render_2d({ drawing: scene(rocking(mound())) }),
+  });
+  const front = n.render_2d({
+    drawing: group(scene(rocking(trunk(), glass()), crown(), figure()), marker()),
+  });
+  return new Composition({
+    timeline: { fps: FPS, durationFrames: FRAMES },
     renderSettings: { width: W, height: H },
     metadata: {
       name: "Savings",
       description: `${COPY.habit} for ${PLAN.years} years: a coin in a jar grows into a tree, ending ${COPY.total}.`,
     },
-  });
-  return composition.addOutput(
+  }).addOutput(
     n.raster_multimerge({
-      layers: [n.background({ paint: PAPER }), ground(), jar(trunk()), crown(), figure(), copy()],
+      layers: [n.background({ paint: PAPER }), filled, front, ...headline(), ...total()],
     }),
   );
 }
