@@ -4,7 +4,7 @@ One generated clip cut into the three formats a social app ships: 9:16 reels wit
 
 ## Footage
 
-`output/footage/veo-rain-street.mp4` is AI-generated with Google Veo (1280×720, 24 fps, 10 s). Footage isn't committed: put the clip at that path before you export or render. The crop focus, sizes and timings are in `src/theme.ts` and `src/film.ts`.
+`media/veo-rain-street.mp4` is AI-generated with Google Veo by the Lumiscia team (1280×720, 24 fps, 10 s), re-encoded small and without sound for the repository. The crop focus, sizes and timings are in `src/theme.ts` and `src/film.ts`.
 
 ```sh
 pnpm render output/render.mp4

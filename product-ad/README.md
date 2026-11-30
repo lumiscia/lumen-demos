@@ -26,8 +26,7 @@ pnpm render output/render.mp4
 
 ## Footage
 
-`output/footage/veo-serum.mp4` is 720×1280 at 24 fps and 10 s long, generated with Google
-Veo and supplied by the Lumiscia team. Its audio track is ignored. The brand, Fern & Dew, and the
+`media/veo-serum.mp4` is 720×1280 at 24 fps and 10 s long, generated with Google Veo by the
+Lumiscia team and re-encoded small, without sound, for the repository. The brand, Fern & Dew, and the
 product are fictional, and the bottle in the clip has no label. To swap the clip, edit `CLIP`
 in `src/theme.ts`: `thumb` and `thumbFrame` pick the product shot on the card.
-`output/footage/serum-model.mp4` is not used.

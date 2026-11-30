@@ -25,17 +25,9 @@ pnpm render output/render.mp4
 
 ## Model
 
-The model isn't committed. Download it to `output/models/SheenChair.glb`:
-
-```sh
-mkdir -p output/models
-curl -L -o output/models/SheenChair.glb \
-  https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/SheenChair/glTF-Binary/SheenChair.glb
-```
-
-[Sheen Chair](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/SheenChair)
+`media/SheenChair.glb` is the [Sheen Chair](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/SheenChair)
 from the Khronos glTF Sample Assets, by Eric Chadwick, © 2020 Wayfair, LLC, licensed
-[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/legalcode). It renders its default
+[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/legalcode), with its textures re-encoded as JPEG to keep the repository small. It renders its default
 Mango Velvet variant. Lumen doesn't draw `KHR_materials_sheen`, so the velvet renders as a plain
 rough fabric.
 

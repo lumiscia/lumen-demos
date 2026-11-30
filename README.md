@@ -29,7 +29,7 @@ A launch film: cut-paper shots on a switch, each a nested composition under <cod
 <td width="33%" valign="top">
 <img src=".github/readme/overview.gif" alt="Excerpt from “A video is a file”: its picture turned side-on into a stack of named nodes, then “On a GPU.”, “In a browser.” and “On a server.” over a wall of 100,000 tiles, and pieces hung in depth lining up into the word “Lumen”." /><br/>
 <b><a href="overview/">Overview</a></b><br/>
-“A video is a file”: what Lumen is, in a 60 fps film cut to music, with its closing shots in 3D. Its track isn't committed; put it at <code>overview/output/track.wav</code> to render with sound.
+“A video is a file”: what Lumen is, in a 60 fps film cut to music, with its closing shots in 3D.
 </td>
 <td width="33%" valign="top">
 <img src=".github/readme/explainers.gif" alt="Excerpt from the explainer reel: “A word becomes a wave”, “Round we go”, a node graph making a square move, and texture comparisons." /><br/>

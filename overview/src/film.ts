@@ -1,7 +1,6 @@
 import { Composition, defineComposition, nodes as n } from "@lumiscia/lumen-shared";
 
 import { black } from "./components/layers.js";
-import { hasTrack } from "./lib/environment.js";
 import { diff } from "./shots/diff.js";
 import { drop } from "./shots/drop.js";
 import { edit } from "./shots/edit.js";
@@ -21,7 +20,7 @@ import { rise } from "./shots/rise.js";
 import { wall } from "./shots/wall.js";
 import { write } from "./shots/write.js";
 import { FPS, H, W } from "./theme.js";
-import { AUDIO, BARS, FRAMES, clock } from "./timing.js";
+import { BARS, FRAMES, clock } from "./timing.js";
 
 /** The edit, in order. `kilobytes` is the film's own size, which one shot prints. */
 function shots(kilobytes: number): readonly Shot[] {
@@ -61,7 +60,7 @@ function build(source: string, kilobytes: number): Composition {
       build: () => shot.build(t, source),
     }).clip({ start: t.start, duration });
   });
-  const film = new Composition({
+  return new Composition({
     timeline: { fps: FPS, duration_frames: FRAMES },
     renderSettings: { width: W, height: H },
     metadata: {
@@ -69,9 +68,6 @@ function build(source: string, kilobytes: number): Composition {
       description: "A film about Lumen, written with the Lumen SDK.",
     },
   }).addOutput(n.raster_multimerge({ layers: [black(), ...clips] }));
-  return hasTrack
-    ? film.addAudio({ source: AUDIO, startSeconds: 0, durationSeconds: FRAMES / FPS })
-    : film;
 }
 
 export function createFilm(): Composition {

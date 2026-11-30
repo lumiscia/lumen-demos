@@ -20,7 +20,7 @@ export const product: Product = {
   swatch: "#CF5845",
   price: 1290,
   currency: "USD",
-  model: "output/models/SheenChair.glb",
+  model: "media/SheenChair.glb",
 };
 
 export const price = (row: Product) =>
