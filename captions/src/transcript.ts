@@ -1,47 +1,73 @@
-import { CLIP_OFFSET, FPS } from "./theme.js";
+import { filmFrame } from "./clip.js";
+import { CAPTIONS_END } from "./timing.js";
 
-/** A spoken word and the film frame it starts on. */
-export interface Word {
+/** A spoken word and its Whisper start, in seconds of the clip. */
+export interface SpokenWord {
   readonly text: string;
-  readonly at: number;
+  readonly start: number;
   /** The payoff word: its own accent and a larger size. */
   readonly emphasis?: boolean;
 }
 
-/** The words shown together; a punch-in zooms the footage for the whole chunk. */
-export interface Chunk {
-  readonly words: readonly Word[];
+/** Words shown together; a punch-in zooms the footage for the whole chunk. */
+export interface SpokenChunk {
+  readonly words: readonly [SpokenWord, ...SpokenWord[]];
   readonly punch?: boolean;
 }
 
-export interface Transcript {
-  readonly chunks: readonly Chunk[];
-  /** The frame the last chunk leaves on. */
-  readonly end: number;
-}
-
-/** A word from its start in seconds of the source clip, as Whisper times it. */
-const w = (text: string, start: number, emphasis = false): Word => ({
+const word = (text: string, start: number, emphasis = false): SpokenWord => ({
   text,
-  at: Math.round((start - CLIP_OFFSET) * FPS),
+  start,
   emphasis,
 });
 
 /** "I hiked this trail every single day for a year, and day 300 changed everything." */
-export const TRANSCRIPT: Transcript = {
-  chunks: [
-    { words: [w("i", 1.2), w("hiked", 1.3)] },
-    { words: [w("this", 1.58), w("trail", 1.78)] },
-    { words: [w("every", 2.08), w("single", 2.68), w("day", 3.0)], punch: true },
-    { words: [w("for", 3.36), w("a", 3.66), w("year", 3.86)] },
-    { words: [w("and", 4.18), w("day", 5.22)] },
-    { words: [w("300", 5.48)], punch: true },
-    { words: [w("changed", 7.14)] },
-    { words: [w("everything", 7.45, true)], punch: true },
-  ],
-  end: 232,
-};
+export const TRANSCRIPT: readonly SpokenChunk[] = [
+  { words: [word("i", 1.2), word("hiked", 1.3)] },
+  { words: [word("this", 1.58), word("trail", 1.78)] },
+  { words: [word("every", 2.08), word("single", 2.68), word("day", 3.0)], punch: true },
+  { words: [word("for", 3.36), word("a", 3.66), word("year", 3.86)] },
+  { words: [word("and", 4.18), word("day", 5.22)] },
+  { words: [word("300", 5.48)], punch: true },
+  { words: [word("changed", 7.14)] },
+  { words: [word("everything", 7.45, true)], punch: true },
+];
 
-/** The frame a chunk leaves on: when the next one starts, or the transcript's end. */
-export const chunkEnd = (index: number): number =>
-  TRANSCRIPT.chunks[index + 1]?.words[0]?.at ?? TRANSCRIPT.end;
+/** A word in film frames: it is being said from `start` until `end`. */
+export interface CaptionWord {
+  readonly text: string;
+  readonly start: number;
+  readonly end: number;
+  readonly emphasis: boolean;
+}
+
+/** A chunk in film frames: on screen from its first word until the next chunk starts. */
+export interface CaptionChunk {
+  readonly words: readonly CaptionWord[];
+  readonly start: number;
+  readonly end: number;
+  readonly punch: boolean;
+}
+
+function timeChunk(chunk: SpokenChunk, end: number): CaptionChunk {
+  return {
+    words: chunk.words.map((spoken, i) => {
+      const next = chunk.words[i + 1];
+      return {
+        text: spoken.text,
+        start: filmFrame(spoken.start),
+        end: next ? filmFrame(next.start) : end,
+        emphasis: spoken.emphasis ?? false,
+      };
+    }),
+    start: filmFrame(chunk.words[0].start),
+    end,
+    punch: chunk.punch ?? false,
+  };
+}
+
+/** The transcript in film frames, each chunk ending where the next begins. */
+export const CHUNKS: readonly CaptionChunk[] = TRANSCRIPT.map((chunk, i) => {
+  const next = TRANSCRIPT[i + 1];
+  return timeChunk(chunk, next ? filmFrame(next.words[0].start) : CAPTIONS_END);
+});
