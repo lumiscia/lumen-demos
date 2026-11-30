@@ -1,32 +1,22 @@
-import {
-  frame,
-  glyph,
-  key,
-  keyframes,
-  mod,
-  nodes as n,
-  type NodeInput,
-  type Num,
-} from "@lumiscia/lumen-sdk";
+import { frame, glyph, key, keyframes, mod, nodes as n, vec2, type Num } from "@lumiscia/lumen-sdk";
 
-import { measure } from "../lib/measure.js";
-import { count, flag, minus, point } from "../lib/signals.js";
+import { glyphEdges } from "../lib/fonts.js";
+import { count, flag } from "../lib/signals.js";
 import { DIM, MONO, SANS, WHITE } from "../theme.js";
-import type { Layer } from "./layers.js";
-import { rect } from "./shapes.js";
+import { draw, filled, rect } from "./draw.js";
+import type { Layer, Params } from "./layers.js";
 
-type TextParams = NonNullable<NodeInput<"text">["params"]>;
-
-export type TextOptions = TextParams & {
-  readonly content: NonNullable<TextParams["content"]>;
+export type TextOptions = Params<"text"> & {
+  readonly content: NonNullable<Params<"text">["content"]>;
   readonly x: Num;
   /** Where the first baseline sits. */
   readonly baseline: Num;
-  readonly size: number;
+  readonly size: Num;
   readonly weight?: number;
   readonly family?: string;
 };
 
+/** A line of type standing on `baseline`, white unless told otherwise. */
 export function text({
   content,
   x,
@@ -42,7 +32,8 @@ export function text({
     font_weight: weight ?? 500,
     font_size: size,
     color: WHITE,
-    position: point(x, minus(baseline, 0.955 * size)),
+    position: vec2(x, baseline),
+    alignment_vertical: "baseline",
     font_features: { liga: 0, dlig: 0 },
     ...params,
   });
@@ -69,17 +60,12 @@ export interface TypedOptions {
   readonly blink?: number;
 }
 
-export interface Typed {
-  readonly line: Layer;
-  readonly cursor: Layer;
-}
-
 /** A line typed one character at a time, with the block cursor that follows it and then blinks. */
-export function typed(options: TypedOptions): Typed {
+export function typed(options: TypedOptions): Layer {
   const { content, x, baseline, size, at } = options;
   const weight = options.weight ?? 500;
   const blink = options.blink ?? 32;
-  const { xs } = measure(content, size, weight);
+  const edges = glyphEdges(content, size, weight);
   const done = at.at(-1) ?? 0;
   const line = text({
     content,
@@ -89,18 +75,21 @@ export function typed(options: TypedOptions): Typed {
     weight,
     glyph_opacity: flag(glyph.lt(count(at))),
   });
-  const cursor = rect({
-    x: keyframes(
-      frame,
-      "hold",
-      key((at[0] ?? 0) - 1, x),
-      ...at.map((frameAt, i) => key(frameAt, x + (xs[i + 1] ?? 0))),
-    ).add(size * 0.07),
-    y: baseline - size * 0.74,
-    width: size * 0.46,
-    height: size * 0.86,
-    fill: WHITE,
-    opacity: flag(frame.lt(done + 6).or(mod(frame.sub(done), blink).lt(blink / 2))),
-  });
-  return { line, cursor };
+  const cursorX = keyframes(
+    frame,
+    "hold",
+    key((at[0] ?? 0) - 1, x),
+    ...at.map((landed, i) => key(landed, x + (edges[i + 1] ?? 0))),
+  );
+  const cursor = filled(
+    rect({
+      x: cursorX.add(size * 0.07),
+      y: baseline - size * 0.74,
+      width: size * 0.46,
+      height: size * 0.86,
+    }),
+    WHITE,
+    { opacity: flag(frame.lt(done + 6).or(mod(frame.sub(done), blink).lt(blink / 2))) },
+  );
+  return n.raster_multimerge({ layers: [line, draw(cursor)] });
 }

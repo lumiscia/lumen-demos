@@ -1,15 +1,15 @@
-import { frame, nodes as n, random, vec2, type Expr } from "@lumiscia/lumen-sdk";
+import { frame, random, vec2, type Expr } from "@lumiscia/lumen-sdk";
 
+import { draw, filled, path, rect, stroked, type Drawing } from "../components/draw.js";
 import { headline } from "../components/headline.js";
-import { black, masked, pick, show, stack, type Layer } from "../components/layers.js";
+import { black, masked, pick, stack, type Layer } from "../components/layers.js";
 import { field, picture } from "../components/picture.js";
 import { breakup, screen } from "../components/screen.js";
-import { outline, stroke } from "../components/shapes.js";
 import { label } from "../components/text.js";
 import { form } from "../lib/forms.js";
 import { count, flag, pulse, stepped, steps, words } from "../lib/signals.js";
-import { H, M, W, WHITE } from "../theme.js";
-import { beat, every } from "../timing.js";
+import { H, MARGIN, W, WHITE } from "../theme.js";
+import { beat, every } from "../track.js";
 import type { Shot } from "./shot.js";
 
 const TILE = 330;
@@ -21,41 +21,40 @@ const NAME = (seed: number): string => String(seed).padStart(4, "0");
 function sheet(step: Expr<number>): Layer {
   // Every roll moves the light on, so each tile shows a different piece of it.
   const { light } = field(190, 23, step.mul(3.7).add(frame.mul(0.03)));
-  const masks: Layer[] = [];
-  const drawn: Layer[] = [];
+  const forms: Drawing[] = [];
+  const lines: Drawing[] = [];
+  const names: Layer[] = [];
   for (let i = 0; i < 10; i += 1) {
-    const cx = M + (i % 5) * (TILE + TILE_GAP) + TILE / 2;
+    const cx = MARGIN + (i % 5) * (TILE + TILE_GAP) + TILE / 2;
     const cy = TILES_TOP + Math.floor(i / 5) * (TILE + 20) + TILE / 2;
     const size = random(i, step).mul(0.16).add(0.36);
-    const pose = {
-      data: form(i * 3 + 1),
-      position: [cx, cy] as const,
+    const outline = path(form(i * 3 + 1), {
+      position: [cx, cy],
       scale: vec2(size, size),
       rotation: random(i + 40, step).mul(360),
-      // A tile is filled two frames after it lands.
-      opacity: flag(frame.gte(4 + i * 2)),
-    };
+    });
+    // A tile is boxed and named when it lands, and filled two frames later.
     const landed = flag(frame.gte(2 + i * 2));
+    const filledIn = flag(frame.gte(4 + i * 2));
     const corner = [cx - TILE / 2, cy - TILE / 2] as const;
-    masks.push(n.path({ ...pose, fill_paint: WHITE }));
-    drawn.push(
-      show(
-        outline({ x: corner[0], y: corner[1], width: TILE, height: TILE, stroke: "#4a4a4a" }),
-        landed,
-      ),
-      stroke({ ...pose, paint: WHITE, width: 4 }),
-      show(
-        label({
-          content: `${NAME(417 + i * 263)}.json`,
-          x: corner[0] + 14,
-          baseline: corner[1] + 30,
-          size: 18,
-        }),
-        landed,
-      ),
+    forms.push(filled(outline, WHITE, { opacity: filledIn }));
+    lines.push(
+      stroked(rect({ x: corner[0], y: corner[1], width: TILE, height: TILE }), "#4a4a4a", 2, {
+        opacity: landed,
+      }),
+      stroked(outline, WHITE, 4, { opacity: filledIn }),
+    );
+    names.push(
+      label({
+        content: `${NAME(417 + i * 263)}.json`,
+        x: corner[0] + 14,
+        baseline: corner[1] + 30,
+        size: 18,
+        opacity: landed,
+      }),
     );
   }
-  return stack(masked(light, stack(...masks)), ...drawn);
+  return stack(masked(light, draw(...forms)), draw(...lines), ...names);
 }
 
 /** A program writes the file, and writes it again: a sheet of variants, and then nothing else. */
@@ -70,7 +69,7 @@ export const generate: Shot = {
         [0, ...rolls],
         ["", ...rolls.map((_, i) => `for (const seed of seeds)   // ${NAME(417 + i * 1009)}`)],
       ),
-      x: M,
+      x: MARGIN,
       baseline: 352,
       size: 26,
     });
@@ -88,7 +87,7 @@ export const generate: Shot = {
       echoes: 8,
     });
     const sheeted = screen(
-      stack(black(), sheet(count(rolls)), counter, ...headline("Generate", "Diff")),
+      stack(black(), sheet(count(rolls)), counter, headline("Generate", "Diff")),
       { split: pulse(rolls, 3, 7), seed: stepped(2) },
     );
     const flood = screen(stack(black(), one), {

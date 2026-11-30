@@ -1,15 +1,26 @@
 import { ease, frame, hex, nodes as n, tween, when } from "@lumiscia/lumen-sdk";
 
-import { black, pick, stack } from "../components/layers.js";
+import { black, pick, stack, type Layer } from "../components/layers.js";
 import { arrow } from "../components/marks.js";
 import { arrive, move } from "../components/motion.js";
 import { THESIS } from "../components/poster.js";
 import { breakup, screen } from "../components/screen.js";
 import { label } from "../components/text.js";
-import { top } from "../lib/measure.js";
 import { count, pulse, words } from "../lib/signals.js";
-import { BLACK, HEAVY, MONO, ORANGE, PINK, SANS, SERIF, W, WHITE, type Hex } from "../theme.js";
-import { beat } from "../timing.js";
+import {
+  BLACK,
+  HEAVY,
+  MONO,
+  MONO_ADVANCE,
+  ORANGE,
+  PINK,
+  SANS,
+  SERIF,
+  W,
+  WHITE,
+  type Hex,
+} from "../theme.js";
+import { beat } from "../track.js";
 import type { Shot } from "./shot.js";
 
 interface Look {
@@ -53,7 +64,7 @@ const BASE = 380;
 const CODE = { size: 50, x: 400, pitch: 74, first: 630 } as const;
 
 /** The sentence in one of the looks the edits give it. */
-function sentence(look: Partial<Look>) {
+function sentence(look: Partial<Look>): Layer {
   const { family, weight, size, color, rotation, upper } = { ...PLAIN, ...look };
   return n.text({
     content: THESIS,
@@ -61,10 +72,10 @@ function sentence(look: Partial<Look>) {
     font_weight: weight,
     font_size: size,
     color,
-    position: [0, top(BASE - (200 - size) * 0.3, size)],
-    max_width: W,
+    position: [W / 2, BASE - (200 - size) * 0.3],
     alignment_horizontal: "center",
-    anchor: [W / 2, size * 0.6],
+    alignment_vertical: "baseline",
+    anchor: [0, -0.355 * size],
     rotation,
     text_transform: upper ? "uppercase" : "none",
     font_features: { liga: 0, dlig: 0 },
@@ -96,7 +107,8 @@ export const edit: Shot = {
       font_weight: 600,
       font_size: size,
       color: BLACK,
-      position: [x + 4 * size * 0.6, top(first + 3 * pitch, size)],
+      position: [x + 4 * size * MONO_ADVANCE, first + 3 * pitch],
+      alignment_vertical: "baseline",
       highlight: {
         paint: when(pulse(changes, 3).gt(0.01), hex(ORANGE), hex(WHITE)),
         padding: [16, 8],

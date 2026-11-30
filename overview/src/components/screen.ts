@@ -2,7 +2,7 @@ import { frame, key, keyframes } from "@lumiscia/lumen-sdk";
 
 import { flag, stepped } from "../lib/signals.js";
 import { pick, type Layer, type Raster } from "./layers.js";
-import { screenShader } from "./shaders.js";
+import { screenShader } from "../shaders/screen.js";
 
 export type ScreenOptions = NonNullable<Parameters<typeof screenShader.node>[0]>;
 

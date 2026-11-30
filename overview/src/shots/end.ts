@@ -1,14 +1,13 @@
 import { ease, frame, mod, nodes as n, tween, vec2 } from "@lumiscia/lumen-sdk";
 
+import { draw, filled, rect, stroked } from "../components/draw.js";
 import { pick, show, stack, white, type Layer } from "../components/layers.js";
 import { move, SNAP, snaps, whipped } from "../components/motion.js";
-import { outline, rect } from "../components/shapes.js";
 import { FOV, LOCK, orbit, sheet } from "../components/stage.js";
 import { wipe } from "../components/wipe.js";
-import { measure, top } from "../lib/measure.js";
 import { flag } from "../lib/signals.js";
-import { BLACK, MONO, SERIF, W, type Hex } from "../theme.js";
-import { beat } from "../timing.js";
+import { BLACK, MONO, MONO_ADVANCE, SERIF, W, type Hex } from "../theme.js";
+import { beat } from "../track.js";
 import type { Shot } from "./shot.js";
 
 const WIPE = 10;
@@ -49,15 +48,15 @@ function pieces(): Piece[] {
 }
 
 /** A centred line of small type that rises into place from frame `at`. */
-function small(content: string, y: number, size: number, color: Hex, at: number) {
+function small(content: string, baseline: number, size: number, color: Hex, at: number): Layer {
   return n.text({
     content,
     font_family: MONO,
     font_size: size,
     color,
-    position: vec2(0, tween(y + 22, y, at, 30, ease.outExpo)),
-    max_width: W,
+    position: vec2(W / 2, tween(baseline + 22, baseline, at, 30, ease.outExpo)),
     alignment_horizontal: "center",
+    alignment_vertical: "baseline",
     opacity: tween(0, 1, at, 24, ease.outCubic),
   });
 }
@@ -68,15 +67,14 @@ export const end: Shot = {
   sixteenths: 65,
   enter: WIPE,
   build(t) {
-    const size = 300;
-    const base = 600;
-    const { width } = measure("Lumen", size, 400, SERIF);
     const word = n.text({
       content: "Lumen",
       font_family: SERIF,
-      font_size: size,
+      font_size: 300,
       color: BLACK,
-      position: [(W - width) / 2, top(base, size)],
+      position: [W / 2, 600],
+      alignment_horizontal: "center",
+      alignment_vertical: "baseline",
       font_features: { liga: 0 },
     });
     const turns = [beat(t, 5), beat(t, 11)] as const;
@@ -101,15 +99,17 @@ export const end: Shot = {
       [locked, 1],
     ]);
     const all = pieces();
-    const edges = stack(
+    const edges = draw(
       ...all.map((piece) =>
-        outline({
-          x: piece.x + 3,
-          y: piece.y + 3,
-          width: piece.width - 6,
-          height: piece.height - 6,
-          stroke: "#b4b4b4",
-        }),
+        stroked(
+          rect({
+            x: piece.x + 3,
+            y: piece.y + 3,
+            width: piece.width - 6,
+            height: piece.height - 6,
+          }),
+          "#b4b4b4",
+        ),
       ),
     );
     const cut = stack(word, show(edges, tween(1, 0, locked, SNAP, ease.outCubic)));
@@ -130,24 +130,21 @@ export const end: Shot = {
     });
     const hung = whipped(n.render_3d({ supersample: 1, scene }), [0, ...turns, locked]);
     const linked = beat(t, 25);
-    const half = measure(ADDRESS, 30, 500, MONO).width / 2;
+    const half = (ADDRESS.length * 30 * MONO_ADVANCE) / 2;
     const card: Layer = stack(
       white(),
       // Once the pieces line up they are the word, so the word itself takes their place.
       pick(flag(frame.gte(locked + SNAP)), hung, word),
-      small(ADDRESS, 712, 30, BLACK, linked),
+      small(ADDRESS, 741, 30, BLACK, linked),
       // A cursor after the address, blinking on the beat.
-      rect({
-        x: W / 2 + half + 10,
-        y: 716,
-        width: 16,
-        height: 30,
-        fill: BLACK,
-        opacity: flag(frame.gte(linked + 24).and(mod(frame.sub(linked), 42).lt(21))),
-      }),
+      draw(
+        filled(rect({ x: W / 2 + half + 10, y: 716, width: 16, height: 30 }), BLACK, {
+          opacity: flag(frame.gte(linked + 24).and(mod(frame.sub(linked), 42).lt(21))),
+        }),
+      ),
       small(
         "Every frame of this film is one JSON file, written with the Lumen SDK and rendered by Lumen.",
-        962,
+        985,
         24,
         "#00000099",
         beat(t, 29),

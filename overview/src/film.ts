@@ -12,15 +12,15 @@ import { or } from "./shots/or.js";
 import { page } from "./shots/page.js";
 import { preroll } from "./shots/preroll.js";
 import { render } from "./shots/render.js";
+import { rise } from "./shots/rise.js";
+import { sheets } from "./shots/sheets.js";
 import type { Shot } from "./shots/shot.js";
-import { stack } from "./shots/stack.js";
 import { stomps } from "./shots/stomps.js";
 import { storm } from "./shots/storm.js";
-import { rise } from "./shots/rise.js";
 import { wall } from "./shots/wall.js";
 import { write } from "./shots/write.js";
 import { FPS, H, W } from "./theme.js";
-import { BARS, FRAMES, clock } from "./timing.js";
+import { BARS, FRAMES, clock } from "./track.js";
 
 /** The edit, in order. `kilobytes` is the film's own size, which one shot prints. */
 function shots(kilobytes: number): readonly Shot[] {
@@ -38,7 +38,7 @@ function shots(kilobytes: number): readonly Shot[] {
     render,
     hero,
     storm,
-    stack,
+    sheets,
     wall,
     stomps(kilobytes),
     end,
@@ -46,7 +46,7 @@ function shots(kilobytes: number): readonly Shot[] {
 }
 
 /** The film, with `source` as the text its cells are set in. */
-function build(source: string, kilobytes: number): Composition {
+function assemble(source: string, kilobytes: number): Composition {
   const list = shots(kilobytes);
   let from = 0;
   // A shot plays on under the next one for as long as that one takes to arrive over it.
@@ -61,7 +61,7 @@ function build(source: string, kilobytes: number): Composition {
     }).clip({ start: t.start, duration });
   });
   return new Composition({
-    timeline: { fps: FPS, duration_frames: FRAMES },
+    timeline: { fps: FPS, durationFrames: FRAMES },
     renderSettings: { width: W, height: H },
     metadata: {
       name: "A video is a file",
@@ -70,23 +70,25 @@ function build(source: string, kilobytes: number): Composition {
   }).addOutput(n.raster_multimerge({ layers: [black(), ...clips] }));
 }
 
+/**
+ * The film. Its cells print its own JSON and one shot prints its size, so it is built once for
+ * the text, then again until the size it prints is the size it has.
+ */
 export function createFilm(): Composition {
   const sixteenths = shots(0).reduce((sum, shot) => sum + shot.sixteenths, 0);
   if (sixteenths !== BARS * 16) {
     throw new Error(`The shots run ${sixteenths} sixteenths and the track's cut ${BARS * 16}.`);
   }
-  // The cells print the film's own JSON and one shot prints its size, so it is built once for
-  // the text and then until the size it prints is the size it has.
-  const source = JSON.stringify(build("", 0));
+  const source = JSON.stringify(assemble("", 0));
   let kilobytes = 0;
-  let film = build(source, kilobytes);
+  let film = assemble(source, kilobytes);
   for (let pass = 0; pass < 5; pass += 1) {
     const size = Math.round(JSON.stringify(film).length / 1024);
     if (size === kilobytes) {
       break;
     }
     kilobytes = size;
-    film = build(source, kilobytes);
+    film = assemble(source, kilobytes);
   }
   return film;
 }

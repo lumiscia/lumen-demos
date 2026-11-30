@@ -10,8 +10,8 @@ import { screen } from "../components/screen.js";
 import { text } from "../components/text.js";
 import { between, count, flag, stepped } from "../lib/signals.js";
 import { offsetAt } from "../lib/source.js";
-import { DIM, LARGE, M, MEDIUM, MONO, SMALL } from "../theme.js";
-import { beat } from "../timing.js";
+import { DIM, LARGE, MARGIN, MEDIUM, MONO, SMALL } from "../theme.js";
+import { beat } from "../track.js";
 import type { Shot } from "./shot.js";
 
 /** The picture comes out of its own text, and stays. */
@@ -55,8 +55,8 @@ export const render: Shot = {
       lit: (node) => (node === 6 ? frame.gte(resolve) : between(reach(node), reach(node) + 6)),
     });
     const readout = text({
-      content: "1920 × 1080   60 fps   motion_blur 200°",
-      x: tween(M - 60, M, resolve + 4, 12, ease.outExpo),
+      content: "1920 × 1080   60 fps   glow radius 44",
+      x: tween(MARGIN - 60, MARGIN, resolve + 4, 12, ease.outExpo),
       baseline: 372,
       size: 30,
       family: MONO,
@@ -65,7 +65,7 @@ export const render: Shot = {
     });
     // The headline and the graph drop away and leave the picture to the shots that follow.
     const leaving = show(
-      move(stack(...headline("Render", "Generate"), nodes, readout), {
+      move(stack(headline("Render", "Generate"), nodes, readout), {
         y: tween(0, 500, t.frames - 10, 10, ease.inCubic),
         blur: 180,
       }),

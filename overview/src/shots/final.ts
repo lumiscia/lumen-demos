@@ -1,15 +1,15 @@
-import { ease, frame, hex, nodes as n, tween, vec2, when } from "@lumiscia/lumen-sdk";
+import { ease, frame, hex, tween, vec2, when } from "@lumiscia/lumen-sdk";
 
-import { stack, white } from "../components/layers.js";
+import { circle, draw, filled, path, rect, stroked } from "../components/draw.js";
+import { show, stack, white } from "../components/layers.js";
 import { zoom } from "../components/motion.js";
 import { B2, lead, reel } from "../components/poster.js";
 import { screen } from "../components/screen.js";
-import { rect } from "../components/shapes.js";
 import { text } from "../components/text.js";
-import { fit } from "../lib/measure.js";
+import { fitSize } from "../lib/fonts.js";
 import { between, flag, pulse, stepped } from "../lib/signals.js";
-import { BLACK, FULL, H, HEAVY, M, MONO, W, WHITE } from "../theme.js";
-import { beat, every } from "../timing.js";
+import { BLACK, H, HEAVY, LINE, MARGIN, MONO, W, WHITE } from "../theme.js";
+import { beat, every } from "../track.js";
 import type { Shot } from "./shot.js";
 
 const FINALS = [
@@ -48,57 +48,52 @@ export const final: Shot = {
       color: when(picked, hex(WHITE), hex(BLACK)),
       box: when(picked, hex(BLACK), hex(WHITE)),
     });
-    const size = fit("final_v7.mp4", FULL, HEAVY, MONO);
-    const target = [M + FULL * 0.62, B2 - size * 0.3] as const;
+    const size = fitSize("final_v7.mp4", LINE, HEAVY, MONO);
+    const target = [MARGIN + LINE * 0.62, B2 - size * 0.3] as const;
     const press = pulse([click, again], 5, 0.2).oneMinus().mul(3.4);
-    const pointer = n.path({
-      data: POINTER,
-      fill_paint: BLACK,
-      stroke_enabled: true,
-      stroke_paint: WHITE,
-      stroke_width: 3,
+    const arrow = path(POINTER, {
       scale: vec2(press, press),
       position: vec2(
         tween(W + 200, target[0], landed, 12, ease.outExpo),
         tween(40, target[1], landed, 12, ease.outExpo),
       ),
-      motion_blur: 180,
-      opacity: flag(between(landed, buried)),
     });
-    const rings = [click, again].map((at) => {
-      const wide = tween(80, 700, at, 14, ease.outCubic);
-      return n.shape({
-        geometry_kind: "ellipse",
-        position: vec2(wide.mul(-0.5).add(target[0]), wide.mul(-0.5).add(target[1])),
-        width: wide,
-        height: wide,
-        fill_enabled: false,
-        stroke_enabled: true,
-        stroke_paint: BLACK,
-        stroke_width: 8,
-        opacity: when(frame.gte(at), tween(1, 0, at, 14), 0),
-      });
-    });
-
-    const pitch = H / WALL.length;
-    const wall = WALL.flatMap((copy, i) => {
-      const shown = flag(frame.gte(buried + i * 3));
-      return [
-        rect({ x: 0, y: i * pitch, width: W, height: pitch + 1, fill: BLACK, opacity: shown }),
-        text({
-          content: copy,
-          x: M - 30,
-          baseline: i * pitch + pitch * 0.79,
-          size: 150,
-          family: MONO,
-          weight: HEAVY,
-          opacity: shown,
+    const pointer = show(
+      draw(filled(arrow, BLACK), stroked(arrow, WHITE, 3)),
+      flag(between(landed, buried)),
+    );
+    const rings = draw(
+      ...[click, again].map((at) =>
+        stroked(circle(target[0], target[1], tween(80, 700, at, 14, ease.outCubic)), BLACK, 8, {
+          opacity: when(frame.gte(at), tween(1, 0, at, 14), 0),
         }),
-      ];
-    });
+      ),
+    );
+
+    // The copies stack down the frame from the top, one every three frames.
+    const pitch = H / WALL.length;
+    const shown = (i: number) => flag(frame.gte(buried + i * 3));
+    const bands = draw(
+      ...WALL.map((_, i) =>
+        filled(rect({ x: 0, y: i * pitch, width: W, height: pitch + 1 }), BLACK, {
+          opacity: shown(i),
+        }),
+      ),
+    );
+    const copies = WALL.map((copy, i) =>
+      text({
+        content: copy,
+        x: MARGIN - 30,
+        baseline: i * pitch + pitch * 0.79,
+        size: 150,
+        family: MONO,
+        weight: HEAVY,
+        opacity: shown(i),
+      }),
+    );
 
     const jolts = [click, again, beat(t, 11)];
-    const whole = screen(stack(white(), lead(BLACK), name, ...rings, pointer, ...wall), {
+    const whole = screen(stack(white(), lead(BLACK), name, rings, pointer, bands, ...copies), {
       block: [240, 77],
       mosh: when(frame.gte(buried + 3), 0.12, 0),
       melt: tween(0, 0.3, buried + 4, 14),

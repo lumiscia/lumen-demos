@@ -1,5 +1,5 @@
 import { hash, noise } from "../lib/noise.js";
-import { FRAGMENT } from "./found.js";
+import { FRAGMENT } from "./claim.js";
 
 export interface Bed {
   readonly columns: number;

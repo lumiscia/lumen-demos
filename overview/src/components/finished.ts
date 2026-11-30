@@ -1,7 +1,7 @@
 import { frame, key, keyframes, nodes as n, type Expr, type Key } from "@lumiscia/lumen-sdk";
 
 import { form } from "../lib/forms.js";
-import { clock, hits, type Clock } from "../timing.js";
+import { clock, hits, type Clock } from "../track.js";
 import type { Layer, Raster } from "./layers.js";
 import { stages, type Stages } from "./picture.js";
 
@@ -60,7 +60,6 @@ export function finishedStages(t: Clock, cx = PX, cy = PY): Stages {
     form: outline(phase, t.frames + 30),
     rotation: frame.add(phase).mul(0.45),
     scale: 0.96,
-    shutter: 200,
     flow: 0.02,
     phase,
   });

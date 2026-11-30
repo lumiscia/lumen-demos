@@ -11,15 +11,15 @@ import {
 } from "@lumiscia/lumen-sdk";
 
 import { finishedStages, glowing } from "../components/finished.js";
-import { black, masked, show, stack as layers, type Layer } from "../components/layers.js";
+import { black, masked, stack, type Layer } from "../components/layers.js";
 import { tracker } from "../components/marks.js";
 import { SNAP, snaps, whipped } from "../components/motion.js";
-import { rect } from "../components/shapes.js";
+import { draw, filled, rect } from "../components/draw.js";
 import { UNIT, orbit, seen, sheet, type Scene } from "../components/stage.js";
 import { label } from "../components/text.js";
 import { between, flag } from "../lib/signals.js";
-import { H, M, ORANGE, RIGHT, W, WHITE } from "../theme.js";
-import { beat, type Clock } from "../timing.js";
+import { H, MARGIN, ORANGE, RIGHT, W, WHITE } from "../theme.js";
+import { beat, type Clock } from "../track.js";
 import type { Shot } from "./shot.js";
 
 /** Half the side of the frame the picture is delivered in. */
@@ -32,24 +32,23 @@ const NAMES = [
   "fractal_noise",
   "levels",
   "color_grade",
-  "path",
-  "repeat",
-  "stroke_dash",
+  "path_2d",
+  "stroke_2d",
+  "dash",
   "media_output",
 ] as const;
 
 /** A node's name under its sheet, on a sheet of its own that faces the side. */
 function name(content: string, k: number, from: number): Layer {
   const low = k % 2 === 1;
-  return layers(
-    rect({ x: W / 2 - 1, y: 1010, width: 2, height: low ? 46 : 14, fill: "#6a6a6a" }),
+  return stack(
+    draw(filled(rect({ x: W / 2 - 1, y: 1010, width: 2, height: low ? 46 : 14 }), "#6a6a6a")),
     label({
       content,
-      x: 0,
+      x: W / 2,
       baseline: low ? 1070 : 1038,
       size: 26,
       color: WHITE,
-      max_width: W,
       alignment_horizontal: "center",
       opacity: flag(frame.gte(from + k * 2)),
     }),
@@ -57,8 +56,8 @@ function name(content: string, k: number, from: number): Layer {
 }
 
 /** The flat picture turns out to be a row of sheets, one for each node: side-on, three-quarter, and flat again. */
-export const stack: Shot = {
-  name: "stack",
+export const sheets: Shot = {
+  name: "sheets",
   sixteenths: 16,
   build(t: Clock) {
     const open = beat(t, 4);
@@ -139,35 +138,32 @@ export const stack: Shot = {
     );
 
     const line = { size: 24 } as const;
-    return layers(
+    return stack(
       black(),
       glowing(pictured),
       names,
-      label({ ...line, content: "camera_3d   orthographic", x: M, baseline: 84 }),
+      label({ ...line, content: "camera_3d   orthographic", x: MARGIN, baseline: 84 }),
       label({
         ...line,
         content: concat("yaw ", format(yaw, 0, 3), "°   pitch ", format(pitch, 0, 2), "°"),
-        x: M,
+        x: MARGIN,
         baseline: 120,
         color: WHITE,
       }),
-      label({ ...line, content: "x 960   y 540", x: M, baseline: 84, color: WHITE, ...RIGHT }),
-      show(
-        label({
-          ...line,
-          content: concat("z ", format(gap.mul(order.length - 1), 2)),
-          x: M,
-          baseline: 120,
-          color: ORANGE,
-          ...RIGHT,
-        }),
-        flag(frame.gte(open)),
-      ),
-      label({ ...line, content: "frame", x: M, baseline: 1020 }),
+      label({ ...line, content: "x 960   y 540", baseline: 84, color: WHITE, ...RIGHT }),
+      label({
+        ...line,
+        content: concat("z ", format(gap.mul(order.length - 1), 2)),
+        baseline: 120,
+        color: ORANGE,
+        opacity: flag(frame.gte(open)),
+        ...RIGHT,
+      }),
+      label({ ...line, content: "frame", x: MARGIN, baseline: 1020 }),
       label({
         ...line,
         content: round(frame.add(t.start)),
-        x: M + 96,
+        x: MARGIN + 96,
         baseline: 1020,
         color: WHITE,
       }),

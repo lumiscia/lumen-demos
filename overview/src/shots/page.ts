@@ -1,7 +1,7 @@
 import { ease, floor, frame, tween, vec2 } from "@lumiscia/lumen-sdk";
 
 import { cells } from "../components/cells.js";
-import { FRAGMENT, HELD, PIVOT, X, Y, found } from "../components/found.js";
+import { FRAGMENT, HELD, PIVOT, X, Y, claimOnPage } from "../components/claim.js";
 import { black, pick, show, stack } from "../components/layers.js";
 import { move } from "../components/motion.js";
 import { lamp, picture } from "../components/picture.js";
@@ -10,7 +10,7 @@ import { morph } from "../lib/forms.js";
 import { count, flag, pulse, stepped, steps } from "../lib/signals.js";
 import { offsetAt, offsetOf } from "../lib/source.js";
 import { H, LARGE, MEDIUM, SMALL, W } from "../theme.js";
-import { beat, hitFrames } from "../timing.js";
+import { beat, hitFrames } from "../track.js";
 import type { Shot } from "./shot.js";
 
 /** Inside the file: its text runs past in the film's colours until one string of it is left. */
@@ -42,7 +42,7 @@ export const page: Shot = {
       cells(light, {
         source,
         size: LARGE,
-        offset: offsetOf(source, '"type":"path"'),
+        offset: offsetOf(source, '"type":"path_2d"'),
         scroll: vec2(floor(frame.mul(38)), 0),
         gain: 1.7,
       }),
@@ -75,7 +75,7 @@ export const page: Shot = {
 
     // The string is left where the next shot stands its letters up.
     const kept = show(
-      move(found(FRAGMENT), {
+      move(claimOnPage(), {
         pivot: PIVOT,
         scale: tween(1, HELD.scale, alone, t.frames - alone, ease.inOutCubic),
         y: tween(0, HELD.y + HELD.size / 2 - PIVOT[1], alone, t.frames - alone, ease.inOutCubic),

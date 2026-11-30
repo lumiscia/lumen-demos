@@ -1,4 +1,4 @@
-import { W } from "../theme.js";
+import { MONO_ADVANCE, W } from "../theme.js";
 
 /** Where `marker` first appears in the film's source, or 0, as an offset for `cells`. */
 export function offsetOf(source: string, marker: string): number {
@@ -13,7 +13,7 @@ export function offsetAt(
   y: number,
   size: number,
 ): number {
-  const columns = Math.ceil(W / (size * 0.6));
-  const cell = Math.floor(y / size) * columns + Math.floor(x / (size * 0.6));
+  const columns = Math.ceil(W / (size * MONO_ADVANCE));
+  const cell = Math.floor(y / size) * columns + Math.floor(x / (size * MONO_ADVANCE));
   return Math.max(0, offsetOf(source, marker) - cell);
 }

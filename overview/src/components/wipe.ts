@@ -1,8 +1,8 @@
-import { ease, nodes as n, tween, vec2 } from "@lumiscia/lumen-sdk";
+import { ease, tween, vec2 } from "@lumiscia/lumen-sdk";
 
 import { H, ORANGE, W, WHITE } from "../theme.js";
+import { draw, filled, path, stroked } from "./draw.js";
 import { masked, stack, type Layer, type Raster } from "./layers.js";
-import { stroke } from "./shapes.js";
 
 const SLANT = 300;
 
@@ -13,16 +13,10 @@ const SLANT = 300;
 export function wipe(content: Raster, frames: number): Layer {
   const far = -(W + SLANT + 400);
   const position = vec2(tween(-40, W + SLANT + 40, 0, frames, ease.inOutCubic), 0);
-  const cover = n.path({
-    data: `M ${-SLANT} -40 L ${far} -40 L ${far} ${H + 40} L 0 ${H + 40} Z`,
-    fill_paint: WHITE,
-    position,
-  });
-  const edge = stroke({
-    data: `M ${-(SLANT + 10)} -40 L -10 ${H + 40}`,
-    paint: ORANGE,
-    width: 8,
-    position,
-  });
-  return masked(stack(content, edge), cover);
+  const cover = filled(
+    path(`M ${-SLANT} -40 L ${far} -40 L ${far} ${H + 40} L 0 ${H + 40} Z`, { position }),
+    WHITE,
+  );
+  const edge = stroked(path(`M ${-(SLANT + 10)} -40 L -10 ${H + 40}`, { position }), ORANGE, 8);
+  return masked(stack(content, draw(edge)), draw(cover));
 }

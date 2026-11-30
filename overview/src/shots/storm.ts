@@ -8,7 +8,7 @@ import { screen } from "../components/screen.js";
 import { pulse, stepped, steps } from "../lib/signals.js";
 import { offsetOf } from "../lib/source.js";
 import { LARGE, MEDIUM, SMALL, W } from "../theme.js";
-import { every } from "../timing.js";
+import { every } from "../track.js";
 import type { Shot } from "./shot.js";
 
 interface Cut {
@@ -70,7 +70,12 @@ export const storm: Shot = {
         gain: 1.4,
       }),
       cells(subject, { source, size: MEDIUM, dots: 1, gain: 1.4 }),
-      cells(subject, { source, size: LARGE, offset: offsetOf(source, '"type":"path"'), gain: 1.6 }),
+      cells(subject, {
+        source,
+        size: LARGE,
+        offset: offsetOf(source, '"type":"path_2d"'),
+        gain: 1.6,
+      }),
       cells(subject, {
         source,
         size: SMALL,
