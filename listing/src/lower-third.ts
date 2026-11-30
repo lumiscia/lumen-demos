@@ -1,4 +1,4 @@
-import { ease, nodes as n, tween, type TextSpan } from "@lumiscia/lumen-shared";
+import { ease, nodes as n, tween, type TextSpan } from "@lumiscia/lumen-sdk";
 
 import { price, stats, type Listing } from "./data.js";
 import { enter, leave, settle, stack } from "./motion.js";

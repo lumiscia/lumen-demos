@@ -5,7 +5,7 @@ import {
   nodes as n,
   progress,
   type Expr,
-} from "@lumiscia/lumen-shared";
+} from "@lumiscia/lumen-sdk";
 import { bg, rect, stack, type Layer } from "../components/layers.js";
 import { fixed } from "../lib/geometry.js";
 import { FOREST, GREEN, INK, MINT, ORANGE, PAPER, PINK, RED, W, YELLOW } from "../theme.js";

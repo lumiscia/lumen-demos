@@ -1,4 +1,4 @@
-import { Composition, frame, nodes as n, when, type Expr } from "@lumiscia/lumen-shared";
+import { Composition, frame, nodes as n, when, type Expr } from "@lumiscia/lumen-sdk";
 import { camera, lens, type Lens, type Path, type Scene } from "./components/camera.js";
 import { finish } from "./components/finish.js";
 import type { Raster } from "./components/sky.js";

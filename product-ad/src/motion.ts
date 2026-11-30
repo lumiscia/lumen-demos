@@ -1,4 +1,4 @@
-import { ease, nodes as n, tween, type Expr } from "@lumiscia/lumen-shared";
+import { ease, nodes as n, tween, type Expr } from "@lumiscia/lumen-sdk";
 
 import { CUE, type Layer } from "./theme.js";
 

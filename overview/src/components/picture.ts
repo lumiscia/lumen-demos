@@ -1,4 +1,4 @@
-import { frame, nodes as n, type Expr, type Num } from "@lumiscia/lumen-shared";
+import { frame, nodes as n, type Expr, type Num } from "@lumiscia/lumen-sdk";
 
 import { heatLut } from "../lib/heat.js";
 import { point } from "../lib/signals.js";

@@ -1,4 +1,4 @@
-import { ease, frame, mod, nodes as n, sin, tween, vec2 } from "@lumiscia/lumen-shared";
+import { ease, frame, mod, nodes as n, sin, tween, vec2 } from "@lumiscia/lumen-sdk";
 
 import {
   boil,

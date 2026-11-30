@@ -1,4 +1,4 @@
-import { ease, inCubic, outBack, round } from "@lumiscia/lumen-shared";
+import { ease, inCubic, outBack, round } from "@lumiscia/lumen-sdk";
 import { rect, text } from "../../components/primitives.js";
 import { ramp } from "../../lib/clock.js";
 import { plus, point, times } from "../../lib/num.js";

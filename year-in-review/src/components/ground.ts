@@ -1,4 +1,4 @@
-import { nodes as n, wgslShader } from "@lumiscia/lumen-shared";
+import { nodes as n, wgslShader } from "@lumiscia/lumen-sdk";
 
 import { vec3 } from "../lib/colour.js";
 import type { Point } from "../lib/geometry.js";

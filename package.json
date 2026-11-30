@@ -11,7 +11,6 @@
     "lint": "oxlint ."
   },
   "devDependencies": {
-    "@lumiscia/lumen-cli": "catalog:",
     "@types/node": "catalog:",
     "oxfmt": "^0.74.0",
     "oxlint": "^1.89.0",

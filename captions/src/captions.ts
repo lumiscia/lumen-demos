@@ -7,7 +7,7 @@ import {
   vec2,
   when,
   type TextSpan,
-} from "@lumiscia/lumen-shared";
+} from "@lumiscia/lumen-sdk";
 
 import type { Layer } from "./footage.js";
 import { ACCENT, CAPTION_FONT, CLEAR, HOT, INK, W, WHITE } from "./theme.js";

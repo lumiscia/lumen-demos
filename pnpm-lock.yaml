@@ -18,15 +18,12 @@ catalogs:
 
 overrides:
   '@lumiscia/lumen-cli': link:../lumen-oss/packages/lumen-cli
-  '@lumiscia/lumen-shared': link:../lumen-oss/packages/lumen-shared
+  '@lumiscia/lumen-sdk': link:../lumen-oss/packages/lumen-sdk
 
 importers:
 
   .:
     devDependencies:
-      '@lumiscia/lumen-cli':
-        specifier: link:../lumen-oss/packages/lumen-cli
-        version: link:../lumen-oss/packages/lumen-cli
       '@types/node':
         specifier: 'catalog:'
         version: 22.20.5
@@ -48,13 +45,12 @@ importers:
       '@lumen-demos/fonts':
         specifier: workspace:*
         version: link:../fonts
-      '@lumiscia/lumen-shared':
-        specifier: link:../../lumen-oss/packages/lumen-shared
-        version: link:../../lumen-oss/packages/lumen-shared
-    devDependencies:
-      '@lumen-demos/tooling':
-        specifier: workspace:*
-        version: link:../tooling
+      '@lumiscia/lumen-cli':
+        specifier: link:../../lumen-oss/packages/lumen-cli
+        version: link:../../lumen-oss/packages/lumen-cli
+      '@lumiscia/lumen-sdk':
+        specifier: link:../../lumen-oss/packages/lumen-sdk
+        version: link:../../lumen-oss/packages/lumen-sdk
 
   bench:
     dependencies:
@@ -101,13 +97,9 @@ importers:
       '@lumiscia/lumen-cli':
         specifier: link:../../../lumen-oss/packages/lumen-cli
         version: link:../../../lumen-oss/packages/lumen-cli
-      '@lumiscia/lumen-shared':
-        specifier: link:../../../lumen-oss/packages/lumen-shared
-        version: link:../../../lumen-oss/packages/lumen-shared
-    devDependencies:
-      '@lumen-demos/tooling':
-        specifier: workspace:*
-        version: link:../../tooling
+      '@lumiscia/lumen-sdk':
+        specifier: link:../../../lumen-oss/packages/lumen-sdk
+        version: link:../../../lumen-oss/packages/lumen-sdk
 
   bench/remotion:
     dependencies:
@@ -141,65 +133,60 @@ importers:
       '@lumen-demos/fonts':
         specifier: workspace:*
         version: link:../fonts
-      '@lumiscia/lumen-shared':
-        specifier: link:../../lumen-oss/packages/lumen-shared
-        version: link:../../lumen-oss/packages/lumen-shared
-    devDependencies:
-      '@lumen-demos/tooling':
-        specifier: workspace:*
-        version: link:../tooling
+      '@lumiscia/lumen-cli':
+        specifier: link:../../lumen-oss/packages/lumen-cli
+        version: link:../../lumen-oss/packages/lumen-cli
+      '@lumiscia/lumen-sdk':
+        specifier: link:../../lumen-oss/packages/lumen-sdk
+        version: link:../../lumen-oss/packages/lumen-sdk
 
   chat-story:
     dependencies:
       '@lumen-demos/fonts':
         specifier: workspace:*
         version: link:../fonts
-      '@lumiscia/lumen-shared':
-        specifier: link:../../lumen-oss/packages/lumen-shared
-        version: link:../../lumen-oss/packages/lumen-shared
-    devDependencies:
-      '@lumen-demos/tooling':
-        specifier: workspace:*
-        version: link:../tooling
+      '@lumiscia/lumen-cli':
+        specifier: link:../../lumen-oss/packages/lumen-cli
+        version: link:../../lumen-oss/packages/lumen-cli
+      '@lumiscia/lumen-sdk':
+        specifier: link:../../lumen-oss/packages/lumen-sdk
+        version: link:../../lumen-oss/packages/lumen-sdk
 
   diorama:
     dependencies:
       '@lumen-demos/fonts':
         specifier: workspace:*
         version: link:../fonts
-      '@lumiscia/lumen-shared':
-        specifier: link:../../lumen-oss/packages/lumen-shared
-        version: link:../../lumen-oss/packages/lumen-shared
-    devDependencies:
-      '@lumen-demos/tooling':
-        specifier: workspace:*
-        version: link:../tooling
+      '@lumiscia/lumen-cli':
+        specifier: link:../../lumen-oss/packages/lumen-cli
+        version: link:../../lumen-oss/packages/lumen-cli
+      '@lumiscia/lumen-sdk':
+        specifier: link:../../lumen-oss/packages/lumen-sdk
+        version: link:../../lumen-oss/packages/lumen-sdk
 
   emu-war:
     dependencies:
       '@lumen-demos/fonts':
         specifier: workspace:*
         version: link:../fonts
-      '@lumiscia/lumen-shared':
-        specifier: link:../../lumen-oss/packages/lumen-shared
-        version: link:../../lumen-oss/packages/lumen-shared
-    devDependencies:
-      '@lumen-demos/tooling':
-        specifier: workspace:*
-        version: link:../tooling
+      '@lumiscia/lumen-cli':
+        specifier: link:../../lumen-oss/packages/lumen-cli
+        version: link:../../lumen-oss/packages/lumen-cli
+      '@lumiscia/lumen-sdk':
+        specifier: link:../../lumen-oss/packages/lumen-sdk
+        version: link:../../lumen-oss/packages/lumen-sdk
 
   explainers:
     dependencies:
       '@lumen-demos/fonts':
         specifier: workspace:*
         version: link:../fonts
-      '@lumiscia/lumen-shared':
-        specifier: link:../../lumen-oss/packages/lumen-shared
-        version: link:../../lumen-oss/packages/lumen-shared
-    devDependencies:
-      '@lumen-demos/tooling':
-        specifier: workspace:*
-        version: link:../tooling
+      '@lumiscia/lumen-cli':
+        specifier: link:../../lumen-oss/packages/lumen-cli
+        version: link:../../lumen-oss/packages/lumen-cli
+      '@lumiscia/lumen-sdk':
+        specifier: link:../../lumen-oss/packages/lumen-sdk
+        version: link:../../lumen-oss/packages/lumen-sdk
 
   fonts: {}
 
@@ -208,68 +195,64 @@ importers:
       '@lumen-demos/fonts':
         specifier: workspace:*
         version: link:../fonts
-      '@lumiscia/lumen-shared':
-        specifier: link:../../lumen-oss/packages/lumen-shared
-        version: link:../../lumen-oss/packages/lumen-shared
-    devDependencies:
-      '@lumen-demos/tooling':
-        specifier: workspace:*
-        version: link:../tooling
+      '@lumiscia/lumen-cli':
+        specifier: link:../../lumen-oss/packages/lumen-cli
+        version: link:../../lumen-oss/packages/lumen-cli
+      '@lumiscia/lumen-sdk':
+        specifier: link:../../lumen-oss/packages/lumen-sdk
+        version: link:../../lumen-oss/packages/lumen-sdk
 
   launch:
     dependencies:
       '@lumen-demos/fonts':
         specifier: workspace:*
         version: link:../fonts
-      '@lumiscia/lumen-shared':
-        specifier: link:../../lumen-oss/packages/lumen-shared
-        version: link:../../lumen-oss/packages/lumen-shared
-    devDependencies:
-      '@lumen-demos/tooling':
-        specifier: workspace:*
-        version: link:../tooling
+      '@lumiscia/lumen-cli':
+        specifier: link:../../lumen-oss/packages/lumen-cli
+        version: link:../../lumen-oss/packages/lumen-cli
+      '@lumiscia/lumen-sdk':
+        specifier: link:../../lumen-oss/packages/lumen-sdk
+        version: link:../../lumen-oss/packages/lumen-sdk
 
   listing:
     dependencies:
       '@lumen-demos/fonts':
         specifier: workspace:*
         version: link:../fonts
-      '@lumiscia/lumen-shared':
-        specifier: link:../../lumen-oss/packages/lumen-shared
-        version: link:../../lumen-oss/packages/lumen-shared
-    devDependencies:
-      '@lumen-demos/tooling':
-        specifier: workspace:*
-        version: link:../tooling
+      '@lumiscia/lumen-cli':
+        specifier: link:../../lumen-oss/packages/lumen-cli
+        version: link:../../lumen-oss/packages/lumen-cli
+      '@lumiscia/lumen-sdk':
+        specifier: link:../../lumen-oss/packages/lumen-sdk
+        version: link:../../lumen-oss/packages/lumen-sdk
 
   order-update:
     dependencies:
       '@lumen-demos/fonts':
         specifier: workspace:*
         version: link:../fonts
-      '@lumiscia/lumen-shared':
-        specifier: link:../../lumen-oss/packages/lumen-shared
-        version: link:../../lumen-oss/packages/lumen-shared
-    devDependencies:
-      '@lumen-demos/tooling':
-        specifier: workspace:*
-        version: link:../tooling
+      '@lumiscia/lumen-cli':
+        specifier: link:../../lumen-oss/packages/lumen-cli
+        version: link:../../lumen-oss/packages/lumen-cli
+      '@lumiscia/lumen-sdk':
+        specifier: link:../../lumen-oss/packages/lumen-sdk
+        version: link:../../lumen-oss/packages/lumen-sdk
 
   overview:
     dependencies:
       '@lumen-demos/fonts':
         specifier: workspace:*
         version: link:../fonts
-      '@lumiscia/lumen-shared':
-        specifier: link:../../lumen-oss/packages/lumen-shared
-        version: link:../../lumen-oss/packages/lumen-shared
+      '@lumiscia/lumen-cli':
+        specifier: link:../../lumen-oss/packages/lumen-cli
+        version: link:../../lumen-oss/packages/lumen-cli
+      '@lumiscia/lumen-sdk':
+        specifier: link:../../lumen-oss/packages/lumen-sdk
+        version: link:../../lumen-oss/packages/lumen-sdk
       fontkit:
         specifier: ^2.0.4
         version: 2.0.4
     devDependencies:
-      '@lumen-demos/tooling':
-        specifier: workspace:*
-        version: link:../tooling
       '@types/fontkit':
         specifier: ^2.0.9
         version: 2.0.9
@@ -279,126 +262,108 @@ importers:
       '@lumen-demos/fonts':
         specifier: workspace:*
         version: link:../fonts
-      '@lumiscia/lumen-shared':
-        specifier: link:../../lumen-oss/packages/lumen-shared
-        version: link:../../lumen-oss/packages/lumen-shared
-    devDependencies:
-      '@lumen-demos/tooling':
-        specifier: workspace:*
-        version: link:../tooling
+      '@lumiscia/lumen-cli':
+        specifier: link:../../lumen-oss/packages/lumen-cli
+        version: link:../../lumen-oss/packages/lumen-cli
+      '@lumiscia/lumen-sdk':
+        specifier: link:../../lumen-oss/packages/lumen-sdk
+        version: link:../../lumen-oss/packages/lumen-sdk
 
   product-ad:
     dependencies:
       '@lumen-demos/fonts':
         specifier: workspace:*
         version: link:../fonts
-      '@lumiscia/lumen-shared':
-        specifier: link:../../lumen-oss/packages/lumen-shared
-        version: link:../../lumen-oss/packages/lumen-shared
-    devDependencies:
-      '@lumen-demos/tooling':
-        specifier: workspace:*
-        version: link:../tooling
+      '@lumiscia/lumen-cli':
+        specifier: link:../../lumen-oss/packages/lumen-cli
+        version: link:../../lumen-oss/packages/lumen-cli
+      '@lumiscia/lumen-sdk':
+        specifier: link:../../lumen-oss/packages/lumen-sdk
+        version: link:../../lumen-oss/packages/lumen-sdk
 
   recap:
     dependencies:
       '@lumen-demos/fonts':
         specifier: workspace:*
         version: link:../fonts
-      '@lumiscia/lumen-shared':
-        specifier: link:../../lumen-oss/packages/lumen-shared
-        version: link:../../lumen-oss/packages/lumen-shared
-    devDependencies:
-      '@lumen-demos/tooling':
-        specifier: workspace:*
-        version: link:../tooling
+      '@lumiscia/lumen-cli':
+        specifier: link:../../lumen-oss/packages/lumen-cli
+        version: link:../../lumen-oss/packages/lumen-cli
+      '@lumiscia/lumen-sdk':
+        specifier: link:../../lumen-oss/packages/lumen-sdk
+        version: link:../../lumen-oss/packages/lumen-sdk
 
   record-heat:
     dependencies:
       '@lumen-demos/fonts':
         specifier: workspace:*
         version: link:../fonts
-      '@lumiscia/lumen-shared':
-        specifier: link:../../lumen-oss/packages/lumen-shared
-        version: link:../../lumen-oss/packages/lumen-shared
-    devDependencies:
-      '@lumen-demos/tooling':
-        specifier: workspace:*
-        version: link:../tooling
+      '@lumiscia/lumen-cli':
+        specifier: link:../../lumen-oss/packages/lumen-cli
+        version: link:../../lumen-oss/packages/lumen-cli
+      '@lumiscia/lumen-sdk':
+        specifier: link:../../lumen-oss/packages/lumen-sdk
+        version: link:../../lumen-oss/packages/lumen-sdk
 
   reframe:
     dependencies:
       '@lumen-demos/fonts':
         specifier: workspace:*
         version: link:../fonts
-      '@lumiscia/lumen-shared':
-        specifier: link:../../lumen-oss/packages/lumen-shared
-        version: link:../../lumen-oss/packages/lumen-shared
-    devDependencies:
-      '@lumen-demos/tooling':
-        specifier: workspace:*
-        version: link:../tooling
+      '@lumiscia/lumen-cli':
+        specifier: link:../../lumen-oss/packages/lumen-cli
+        version: link:../../lumen-oss/packages/lumen-cli
+      '@lumiscia/lumen-sdk':
+        specifier: link:../../lumen-oss/packages/lumen-sdk
+        version: link:../../lumen-oss/packages/lumen-sdk
 
   savings:
     dependencies:
       '@lumen-demos/fonts':
         specifier: workspace:*
         version: link:../fonts
-      '@lumiscia/lumen-shared':
-        specifier: link:../../lumen-oss/packages/lumen-shared
-        version: link:../../lumen-oss/packages/lumen-shared
-    devDependencies:
-      '@lumen-demos/tooling':
-        specifier: workspace:*
-        version: link:../tooling
-
-  tooling:
-    dependencies:
-      '@lumiscia/lumen-shared':
-        specifier: link:../../lumen-oss/packages/lumen-shared
-        version: link:../../lumen-oss/packages/lumen-shared
-      tsx:
-        specifier: 'catalog:'
-        version: 4.23.15
+      '@lumiscia/lumen-cli':
+        specifier: link:../../lumen-oss/packages/lumen-cli
+        version: link:../../lumen-oss/packages/lumen-cli
+      '@lumiscia/lumen-sdk':
+        specifier: link:../../lumen-oss/packages/lumen-sdk
+        version: link:../../lumen-oss/packages/lumen-sdk
 
   turntable:
     dependencies:
       '@lumen-demos/fonts':
         specifier: workspace:*
         version: link:../fonts
-      '@lumiscia/lumen-shared':
-        specifier: link:../../lumen-oss/packages/lumen-shared
-        version: link:../../lumen-oss/packages/lumen-shared
-    devDependencies:
-      '@lumen-demos/tooling':
-        specifier: workspace:*
-        version: link:../tooling
+      '@lumiscia/lumen-cli':
+        specifier: link:../../lumen-oss/packages/lumen-cli
+        version: link:../../lumen-oss/packages/lumen-cli
+      '@lumiscia/lumen-sdk':
+        specifier: link:../../lumen-oss/packages/lumen-sdk
+        version: link:../../lumen-oss/packages/lumen-sdk
 
   type-3d:
     dependencies:
       '@lumen-demos/fonts':
         specifier: workspace:*
         version: link:../fonts
-      '@lumiscia/lumen-shared':
-        specifier: link:../../lumen-oss/packages/lumen-shared
-        version: link:../../lumen-oss/packages/lumen-shared
-    devDependencies:
-      '@lumen-demos/tooling':
-        specifier: workspace:*
-        version: link:../tooling
+      '@lumiscia/lumen-cli':
+        specifier: link:../../lumen-oss/packages/lumen-cli
+        version: link:../../lumen-oss/packages/lumen-cli
+      '@lumiscia/lumen-sdk':
+        specifier: link:../../lumen-oss/packages/lumen-sdk
+        version: link:../../lumen-oss/packages/lumen-sdk
 
   year-in-review:
     dependencies:
       '@lumen-demos/fonts':
         specifier: workspace:*
         version: link:../fonts
-      '@lumiscia/lumen-shared':
-        specifier: link:../../lumen-oss/packages/lumen-shared
-        version: link:../../lumen-oss/packages/lumen-shared
-    devDependencies:
-      '@lumen-demos/tooling':
-        specifier: workspace:*
-        version: link:../tooling
+      '@lumiscia/lumen-cli':
+        specifier: link:../../lumen-oss/packages/lumen-cli
+        version: link:../../lumen-oss/packages/lumen-cli
+      '@lumiscia/lumen-sdk':
+        specifier: link:../../lumen-oss/packages/lumen-sdk
+        version: link:../../lumen-oss/packages/lumen-sdk
 
 packages:
 

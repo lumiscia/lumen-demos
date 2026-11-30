@@ -1,5 +1,5 @@
-import { vec2 } from "@lumiscia/lumen-shared";
-import type { Expr, Num, Vec2 } from "@lumiscia/lumen-shared";
+import { vec2 } from "@lumiscia/lumen-sdk";
+import type { Expr, Num, Vec2 } from "@lumiscia/lumen-sdk";
 
 /** The sum of numbers and expressions, folding the numbers so constant layouts stay constant. */
 export function plus(...values: readonly Num[]): Num {

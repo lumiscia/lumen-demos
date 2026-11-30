@@ -1,5 +1,5 @@
-import { clamp, ease, frame, glyph, tween, vec2 } from "@lumiscia/lumen-shared";
-import type { HexColor, Num } from "@lumiscia/lumen-shared";
+import { clamp, ease, frame, glyph, tween, vec2 } from "@lumiscia/lumen-sdk";
+import type { HexColor, Num } from "@lumiscia/lumen-sdk";
 import { text } from "../../components/primitives.js";
 import { between, springFrom } from "../../lib/clock.js";
 import { plus, point } from "../../lib/num.js";

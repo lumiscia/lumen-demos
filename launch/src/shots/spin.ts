@@ -5,7 +5,7 @@ import {
   nodes as n,
   progress,
   type Expr,
-} from "@lumiscia/lumen-shared";
+} from "@lumiscia/lumen-sdk";
 import { confetti } from "../components/confetti.js";
 import { crisp } from "../components/effects.js";
 import { bg, stack, type Layer, type ShapeProps } from "../components/layers.js";

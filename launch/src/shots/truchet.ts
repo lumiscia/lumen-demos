@@ -6,7 +6,7 @@ import {
   outBack,
   random,
   type Expr,
-} from "@lumiscia/lumen-shared";
+} from "@lumiscia/lumen-sdk";
 import { shadow } from "../components/effects.js";
 import { bg, path, stack } from "../components/layers.js";
 import { fixed } from "../lib/geometry.js";

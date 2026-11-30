@@ -1,4 +1,4 @@
-import type { NodeValue } from "@lumiscia/lumen-shared";
+import type { NodeValue } from "@lumiscia/lumen-sdk";
 
 export type Layer = NodeValue<"raster">;
 export type Scene = NodeValue<"scene">;

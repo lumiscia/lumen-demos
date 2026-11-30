@@ -9,7 +9,7 @@ import {
   type Color,
   type Expr,
   type NodeInput,
-} from "@lumiscia/lumen-shared";
+} from "@lumiscia/lumen-sdk";
 
 import { bed, type Bed } from "../components/bed.js";
 import { HELD, KEY, PIVOT, tracked } from "../components/found.js";

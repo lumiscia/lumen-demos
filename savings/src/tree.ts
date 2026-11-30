@@ -7,7 +7,7 @@ import {
   vec2,
   when,
   type Expr,
-} from "@lumiscia/lumen-shared";
+} from "@lumiscia/lumen-sdk";
 
 import { boil, noise, Sketch, stack, stroke, track, type Layer, type Pt } from "./ink.js";
 import { PILE_TOP } from "./jar.js";

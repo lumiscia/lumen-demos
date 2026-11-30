@@ -1,4 +1,4 @@
-import { ease, frame, nodes as n, tween, when } from "@lumiscia/lumen-shared";
+import { ease, frame, nodes as n, tween, when } from "@lumiscia/lumen-sdk";
 
 import { CLIMB, cells } from "../components/cells.js";
 import { PX, PY, finished } from "../components/finished.js";

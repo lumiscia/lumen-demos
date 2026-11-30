@@ -1,4 +1,4 @@
-import { ease, sec, tween } from "@lumiscia/lumen-shared";
+import { ease, sec, tween } from "@lumiscia/lumen-sdk";
 import { between } from "../../lib/clock.js";
 import { plus, times } from "../../lib/num.js";
 import { palette } from "../../theme.js";

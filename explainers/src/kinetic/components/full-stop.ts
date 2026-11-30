@@ -1,4 +1,4 @@
-import type { HexColor } from "@lumiscia/lumen-shared";
+import type { HexColor } from "@lumiscia/lumen-sdk";
 import { rect } from "../../components/primitives.js";
 import { between } from "../../lib/clock.js";
 import { flight, type FlightPose } from "../lib/flight.js";

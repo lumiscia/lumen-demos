@@ -1,4 +1,4 @@
-import { nodes as n } from "@lumiscia/lumen-shared";
+import { nodes as n } from "@lumiscia/lumen-sdk";
 import { rect } from "../../components/primitives.js";
 import { ramp } from "../../lib/clock.js";
 import { plus, point } from "../../lib/num.js";

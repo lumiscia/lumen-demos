@@ -1,5 +1,5 @@
-import { ease, sec, tween } from "@lumiscia/lumen-shared";
-import type { HexColor, Num } from "@lumiscia/lumen-shared";
+import { ease, sec, tween } from "@lumiscia/lumen-sdk";
+import type { HexColor, Num } from "@lumiscia/lumen-sdk";
 import { between } from "../../lib/clock.js";
 import { plus, point, times } from "../../lib/num.js";
 import { fonts, palette } from "../../theme.js";

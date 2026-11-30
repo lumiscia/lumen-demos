@@ -8,7 +8,7 @@ import {
   sin,
   spring,
   vec2,
-} from "@lumiscia/lumen-shared";
+} from "@lumiscia/lumen-sdk";
 import { shadow } from "../components/effects.js";
 import { bg, stack } from "../components/layers.js";
 import { CX, CY, INK, PAPER, W } from "../theme.js";

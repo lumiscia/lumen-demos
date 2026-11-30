@@ -1,4 +1,4 @@
-import { Composition, nodes as n } from "@lumiscia/lumen-shared";
+import { Composition, nodes as n } from "@lumiscia/lumen-sdk";
 
 import { reframe, type Format } from "./format.js";
 import { feed, label, reels, sourceChip, youtube } from "./overlays.js";

@@ -10,7 +10,7 @@ import {
   type Key,
   type Num,
   type Vec2,
-} from "@lumiscia/lumen-shared";
+} from "@lumiscia/lumen-sdk";
 
 /** `1` while `condition` holds, else `0`. */
 export function flag(condition: Condition): Expr<number> {

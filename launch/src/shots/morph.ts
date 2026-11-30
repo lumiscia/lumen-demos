@@ -1,4 +1,4 @@
-import { defineComposition, ease, frame, key, keyframes, sin } from "@lumiscia/lumen-shared";
+import { defineComposition, ease, frame, key, keyframes, sin } from "@lumiscia/lumen-sdk";
 import { shadow } from "../components/effects.js";
 import { bg, path, stack } from "../components/layers.js";
 import { fixed, polarD } from "../lib/geometry.js";

@@ -20,7 +20,7 @@ import {
   vec3,
   when,
   type Expr,
-} from "@lumiscia/lumen-shared";
+} from "@lumiscia/lumen-sdk";
 
 import { finishedStages } from "../components/finished.js";
 import { black, pick, stack, type Layer } from "../components/layers.js";

@@ -1,4 +1,4 @@
-import { frame, nodes as n, random, vec2, type Expr } from "@lumiscia/lumen-shared";
+import { frame, nodes as n, random, vec2, type Expr } from "@lumiscia/lumen-sdk";
 
 import { headline } from "../components/headline.js";
 import { black, masked, pick, show, stack, type Layer } from "../components/layers.js";

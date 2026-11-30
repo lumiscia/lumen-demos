@@ -1,4 +1,4 @@
-import { nodes as n, vec2, type NodeInput } from "@lumiscia/lumen-shared";
+import { nodes as n, vec2, type NodeInput } from "@lumiscia/lumen-sdk";
 
 import { fit } from "../lib/measure.js";
 import { steps, words } from "../lib/signals.js";

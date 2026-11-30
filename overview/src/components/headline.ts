@@ -1,4 +1,4 @@
-import { ease, tween } from "@lumiscia/lumen-shared";
+import { ease, tween } from "@lumiscia/lumen-sdk";
 
 import { measure } from "../lib/measure.js";
 import { HEAVY, M, WHITE } from "../theme.js";

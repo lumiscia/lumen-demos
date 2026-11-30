@@ -1,4 +1,4 @@
-import { ease, frame, lerp, max, nodes as n, tween, vec2 } from "@lumiscia/lumen-shared";
+import { ease, frame, lerp, max, nodes as n, tween, vec2 } from "@lumiscia/lumen-sdk";
 
 import { FRAMES, H, W, WHITE, type Layer } from "./theme.js";
 

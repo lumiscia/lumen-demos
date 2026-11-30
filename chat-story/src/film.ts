@@ -1,4 +1,4 @@
-import { Composition, nodes as n } from "@lumiscia/lumen-shared";
+import { Composition, nodes as n } from "@lumiscia/lumen-sdk";
 import { bubbles } from "./components/bubbles.js";
 import { thread } from "./components/thread.js";
 import { STORY } from "./story.js";

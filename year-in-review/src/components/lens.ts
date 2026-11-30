@@ -1,5 +1,5 @@
-import { abs, cos, fn, frame, pow, sin, vec2 } from "@lumiscia/lumen-shared";
-import type { Expr, FunctionDefinition, Num, Vec2 } from "@lumiscia/lumen-shared";
+import { abs, cos, fn, frame, pow, sin, vec2 } from "@lumiscia/lumen-sdk";
+import type { Expr, FunctionDefinition, Num, Vec2 } from "@lumiscia/lumen-sdk";
 
 import { neg, point, sum, times, type Spot } from "../lib/num.js";
 import { H, W } from "../theme.js";

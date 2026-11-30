@@ -1,4 +1,4 @@
-import { ease, frame, round, tween } from "@lumiscia/lumen-shared";
+import { ease, frame, round, tween } from "@lumiscia/lumen-sdk";
 
 import { NEAR, PUSH, PX, PY, finished } from "../components/finished.js";
 import { black, show, stack } from "../components/layers.js";

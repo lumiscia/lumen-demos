@@ -1,5 +1,5 @@
-import { ease as eased, sin, time } from "@lumiscia/lumen-shared";
-import type { EasingName, Num } from "@lumiscia/lumen-shared";
+import { ease as eased, sin, time } from "@lumiscia/lumen-sdk";
+import type { EasingName, Num } from "@lumiscia/lumen-sdk";
 import { ramp } from "../../lib/clock.js";
 import { plus, times } from "../../lib/num.js";
 

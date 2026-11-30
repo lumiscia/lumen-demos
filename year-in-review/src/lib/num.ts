@@ -1,5 +1,5 @@
-import { vec2 } from "@lumiscia/lumen-shared";
-import type { Expr, Num, Vec2 } from "@lumiscia/lumen-shared";
+import { vec2 } from "@lumiscia/lumen-sdk";
+import type { Expr, Num, Vec2 } from "@lumiscia/lumen-sdk";
 
 /** A point whose coordinates may be measured by the engine. */
 export type Spot = readonly [Num, Num];

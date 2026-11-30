@@ -1,4 +1,4 @@
-import { ease, nodes as n, tween, vec2 } from "@lumiscia/lumen-shared";
+import { ease, nodes as n, tween, vec2 } from "@lumiscia/lumen-sdk";
 
 import { RECAP } from "./data.js";
 import {

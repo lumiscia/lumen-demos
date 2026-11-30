@@ -1,4 +1,4 @@
-import { ease, nodes as n, pathPoint, tween, vec2, when } from "@lumiscia/lumen-shared";
+import { ease, nodes as n, pathPoint, tween, vec2, when } from "@lumiscia/lumen-sdk";
 
 import { RECAP } from "./data.js";
 import { enter, rise, sizeFor, stack, topForCap, type Layer } from "./kit.js";

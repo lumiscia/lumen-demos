@@ -1,4 +1,4 @@
-import { frame, nodes as n, vec3 } from "@lumiscia/lumen-shared";
+import { frame, nodes as n, vec3 } from "@lumiscia/lumen-sdk";
 
 import { EDGE, FRAMES, H, LIGHT, PAPER, STAGE_X, W, type Layer, type Scene } from "./theme.js";
 

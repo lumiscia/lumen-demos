@@ -12,7 +12,7 @@ import {
   type Condition,
   type Expr,
   type Key,
-} from "@lumiscia/lumen-shared";
+} from "@lumiscia/lumen-sdk";
 
 import { CLIMB, cells, printed } from "../components/cells.js";
 import { PX, PY } from "../components/finished.js";

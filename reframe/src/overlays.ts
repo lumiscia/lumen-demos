@@ -8,7 +8,7 @@ import {
   when,
   type Expr,
   type TextSpan,
-} from "@lumiscia/lumen-shared";
+} from "@lumiscia/lumen-sdk";
 
 import type { Box, Layer } from "./format.js";
 import {

@@ -1,5 +1,5 @@
-import { ease, tween, vec2 } from "@lumiscia/lumen-shared";
-import type { EasingName, HexColor } from "@lumiscia/lumen-shared";
+import { ease, tween, vec2 } from "@lumiscia/lumen-sdk";
+import type { EasingName, HexColor } from "@lumiscia/lumen-sdk";
 import { rect } from "../../components/primitives.js";
 import { between } from "../../lib/clock.js";
 

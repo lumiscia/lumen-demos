@@ -1,4 +1,4 @@
-import { Composition, nodes as n } from "@lumiscia/lumen-shared";
+import { Composition, nodes as n } from "@lumiscia/lumen-sdk";
 
 import { stack } from "./boil.js";
 import { eta, message } from "./copy.js";

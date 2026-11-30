@@ -1,4 +1,4 @@
-import { Composition, nodes as n } from "@lumiscia/lumen-shared";
+import { Composition, nodes as n } from "@lumiscia/lumen-sdk";
 
 import { RECAP } from "./data.js";
 import { distance } from "./distance.js";

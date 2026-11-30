@@ -1,4 +1,4 @@
-import { ease, frame, hex, nodes as n, tween, vec2, when } from "@lumiscia/lumen-shared";
+import { ease, frame, hex, nodes as n, tween, vec2, when } from "@lumiscia/lumen-sdk";
 
 import { stack, white } from "../components/layers.js";
 import { zoom } from "../components/motion.js";

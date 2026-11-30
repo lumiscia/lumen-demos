@@ -1,4 +1,4 @@
-import { frame, nodes as n } from "@lumiscia/lumen-shared";
+import { frame, nodes as n } from "@lumiscia/lumen-sdk";
 
 import { black, pick, show, stack, white } from "../components/layers.js";
 import { slam } from "../components/motion.js";

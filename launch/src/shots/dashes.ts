@@ -1,11 +1,4 @@
-import {
-  defineComposition,
-  frame,
-  nodes as n,
-  outBack,
-  progress,
-  vec2,
-} from "@lumiscia/lumen-shared";
+import { defineComposition, frame, nodes as n, outBack, progress, vec2 } from "@lumiscia/lumen-sdk";
 import { shadow } from "../components/effects.js";
 import { bg, path, stack } from "../components/layers.js";
 import { CY, GREEN, INK, ORANGE, PAPER, PINK, RED, W, YELLOW, type Hex } from "../theme.js";

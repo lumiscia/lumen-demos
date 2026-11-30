@@ -1,4 +1,4 @@
-import { ease, moves, tween } from "@lumiscia/lumen-shared";
+import { ease, moves, tween } from "@lumiscia/lumen-sdk";
 
 import { cells } from "../components/cells.js";
 import { black, stack } from "../components/layers.js";

@@ -8,7 +8,7 @@ import {
   type NodeValue,
   type Num,
   type Vec3Value,
-} from "@lumiscia/lumen-shared";
+} from "@lumiscia/lumen-sdk";
 
 import { H, W } from "../theme.js";
 import type { Raster } from "./layers.js";

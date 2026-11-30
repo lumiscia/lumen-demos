@@ -1,14 +1,5 @@
-import {
-  floor,
-  format,
-  frame,
-  min,
-  mod,
-  nodes as n,
-  textWidth,
-  when,
-} from "@lumiscia/lumen-shared";
-import type { EasingArg, Expr, Num } from "@lumiscia/lumen-shared";
+import { floor, format, frame, min, mod, nodes as n, textWidth, when } from "@lumiscia/lumen-sdk";
+import type { EasingArg, Expr, Num } from "@lumiscia/lumen-sdk";
 
 import { grouped } from "../lib/format.js";
 import { sum, times, type Spot } from "../lib/num.js";

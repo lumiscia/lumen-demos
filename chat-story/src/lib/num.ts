@@ -1,4 +1,4 @@
-import { vec2, type Expr, type Num, type Vec2 } from "@lumiscia/lumen-shared";
+import { vec2, type Expr, type Num, type Vec2 } from "@lumiscia/lumen-sdk";
 
 /** Sums numbers and expressions, folding the numbers so that literal layouts stay literal. */
 export function sum(...parts: readonly Num[]): Num {

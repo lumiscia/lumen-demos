@@ -1,4 +1,4 @@
-import { defineComposition, nodes as n } from "@lumiscia/lumen-shared";
+import { defineComposition, nodes as n } from "@lumiscia/lumen-sdk";
 import { backdrop } from "../components/primitives.js";
 import { flightSegment } from "./lib/flight.js";
 import { closing } from "./scenes/closing.js";

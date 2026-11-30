@@ -1,4 +1,4 @@
-import { ease, max, min, tween, type Expr, type Num } from "@lumiscia/lumen-shared";
+import { ease, max, min, tween, type Expr, type Num } from "@lumiscia/lumen-sdk";
 
 import { DRAW, DRAW_AT, ERASE, ERASE_AT, OUT_AT } from "./theme.js";
 

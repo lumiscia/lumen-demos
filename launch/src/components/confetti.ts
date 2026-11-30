@@ -1,4 +1,4 @@
-import { frame, nodes as n, noise, vec2 } from "@lumiscia/lumen-shared";
+import { frame, nodes as n, noise, vec2 } from "@lumiscia/lumen-sdk";
 import { fixed } from "../lib/geometry.js";
 import { seeded } from "../lib/random.js";
 import { H, W, type Hex } from "../theme.js";

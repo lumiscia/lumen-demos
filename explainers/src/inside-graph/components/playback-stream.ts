@@ -1,4 +1,4 @@
-import { sec } from "@lumiscia/lumen-shared";
+import { sec } from "@lumiscia/lumen-sdk";
 import { between } from "../../lib/clock.js";
 import { plus, point } from "../../lib/num.js";
 import { palette } from "../../theme.js";

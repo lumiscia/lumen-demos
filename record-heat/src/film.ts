@@ -1,4 +1,4 @@
-import { Composition, nodes as n } from "@lumiscia/lumen-shared";
+import { Composition, nodes as n } from "@lumiscia/lumen-sdk";
 
 import { bars, coldestMark, grid, line, recordMark, tipMark } from "./chart.js";
 import { RECORD } from "./facts.js";

@@ -1,4 +1,4 @@
-import { nodes as n, vec3, type Expr } from "@lumiscia/lumen-shared";
+import { nodes as n, vec3, type Expr } from "@lumiscia/lumen-sdk";
 import { eased } from "../components/motion.js";
 import { drift, flower, oddPetal, type Flower } from "../components/petal.js";
 import { rays } from "../components/sky.js";

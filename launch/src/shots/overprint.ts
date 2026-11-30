@@ -6,7 +6,7 @@ import {
   spring,
   vec2,
   type Expr,
-} from "@lumiscia/lumen-shared";
+} from "@lumiscia/lumen-sdk";
 import { bg, stack, type ShapeProps } from "../components/layers.js";
 import { CX, CY, INK, PAPER, PINK, YELLOW, type Hex } from "../theme.js";
 

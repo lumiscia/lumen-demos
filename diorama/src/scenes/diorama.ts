@@ -1,12 +1,4 @@
-import {
-  cos,
-  frame,
-  instance,
-  nodes as n,
-  sin,
-  vec3,
-  type NodeValue,
-} from "@lumiscia/lumen-shared";
+import { cos, frame, instance, nodes as n, sin, vec3, type NodeValue } from "@lumiscia/lumen-sdk";
 import type { Pass } from "../lib/glb.js";
 import { modelPath, type Model } from "../island/models.js";
 import { FRAMES, LOW_H, LOW_W } from "../theme.js";

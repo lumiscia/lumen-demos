@@ -10,7 +10,7 @@ import {
   progress,
   vec2,
   when,
-} from "@lumiscia/lumen-shared";
+} from "@lumiscia/lumen-sdk";
 import { shadow } from "../components/effects.js";
 import { bg, disc, rect, stack } from "../components/layers.js";
 import { FOREST, H, MINT, ORANGE, PAPER, PINK, W, YELLOW } from "../theme.js";

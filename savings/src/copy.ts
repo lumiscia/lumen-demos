@@ -14,7 +14,7 @@ import {
   vec2,
   when,
   word,
-} from "@lumiscia/lumen-shared";
+} from "@lumiscia/lumen-sdk";
 
 import { COPY, PLAN } from "./data.js";
 import { stack, type Layer } from "./ink.js";

@@ -7,7 +7,7 @@ import {
   noise,
   pow,
   vec2,
-} from "@lumiscia/lumen-shared";
+} from "@lumiscia/lumen-sdk";
 import { bg, stack } from "../components/layers.js";
 import { fixed } from "../lib/geometry.js";
 import { CX, CY, INK, ORANGE, PINK, RED, YELLOW } from "../theme.js";

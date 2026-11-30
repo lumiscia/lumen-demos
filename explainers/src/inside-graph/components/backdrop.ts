@@ -1,4 +1,4 @@
-import type { HexColor, Num } from "@lumiscia/lumen-shared";
+import type { HexColor, Num } from "@lumiscia/lumen-sdk";
 import { path } from "./ink.js";
 
 /** A printed dot grid: the paper's texture, drawn as one path. */

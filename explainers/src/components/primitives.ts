@@ -1,5 +1,5 @@
-import { nodes as n } from "@lumiscia/lumen-shared";
-import type { NodeProps, NodeSource } from "@lumiscia/lumen-shared";
+import { nodes as n } from "@lumiscia/lumen-sdk";
+import type { NodeProps, NodeSource } from "@lumiscia/lumen-sdk";
 import { fonts, palette } from "../theme.js";
 
 export function rect(props: NodeProps<"shape">) {

@@ -8,7 +8,7 @@ import {
   sin,
   vec3,
   type Expr,
-} from "@lumiscia/lumen-shared";
+} from "@lumiscia/lumen-sdk";
 import { curve, type Knot } from "../lib/curve.js";
 import type { Point } from "../lib/space.js";
 import type { Hex } from "../theme.js";

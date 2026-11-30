@@ -1,4 +1,4 @@
-import { ease, lerp, nodes as n, tween } from "@lumiscia/lumen-shared";
+import { ease, lerp, nodes as n, tween } from "@lumiscia/lumen-sdk";
 
 import type { Layer, Pt } from "./ink.js";
 import { FPS, H, W } from "./theme.js";

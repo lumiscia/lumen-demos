@@ -1,4 +1,4 @@
-import { nodes as n, wgslShader } from "@lumiscia/lumen-shared";
+import { nodes as n, wgslShader } from "@lumiscia/lumen-sdk";
 import type { Hex } from "../theme.js";
 import type { Raster } from "./sky.js";
 

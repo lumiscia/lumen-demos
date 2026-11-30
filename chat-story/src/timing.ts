@@ -1,4 +1,4 @@
-import { cubicBezier, ease, moves, tween, type Expr, type Num } from "@lumiscia/lumen-shared";
+import { cubicBezier, ease, moves, tween, type Expr, type Num } from "@lumiscia/lumen-sdk";
 
 /** The thread's glide when it makes room: a quick start and a long, soft landing. */
 export const GLIDE = cubicBezier([0.3, 0], [0.12, 1]);

@@ -1,5 +1,5 @@
-import { clamp, fps, frame, max, spring, time } from "@lumiscia/lumen-shared";
-import type { Num } from "@lumiscia/lumen-shared";
+import { clamp, fps, frame, max, spring, time } from "@lumiscia/lumen-sdk";
+import type { Num } from "@lumiscia/lumen-sdk";
 
 /** 1 from frame `start` up to, but not including, frame `end`, so finished layers stop drawing. */
 export function between(start: Num, end: Num) {

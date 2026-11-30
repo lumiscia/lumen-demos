@@ -1,5 +1,5 @@
-import { max, sin, time } from "@lumiscia/lumen-shared";
-import type { HexColor, Num, NodeProps } from "@lumiscia/lumen-shared";
+import { max, sin, time } from "@lumiscia/lumen-sdk";
+import type { HexColor, Num, NodeProps } from "@lumiscia/lumen-sdk";
 import { plus, point, times } from "../../lib/num.js";
 import { fonts, palette } from "../../theme.js";
 import { at, zoom, type Pose } from "../lib/pose.js";

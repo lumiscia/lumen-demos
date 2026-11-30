@@ -1,4 +1,4 @@
-import { defineComposition, nodes as n } from "@lumiscia/lumen-shared";
+import { defineComposition, nodes as n } from "@lumiscia/lumen-sdk";
 import { backdrop } from "../components/primitives.js";
 import { aperture, hero, rebuild } from "./scenes/aperture.js";
 import { ring } from "./scenes/ring.js";

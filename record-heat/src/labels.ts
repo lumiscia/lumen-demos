@@ -1,4 +1,4 @@
-import { floor, format, frame, glyph, nodes as n, vec2, type Expr } from "@lumiscia/lumen-shared";
+import { floor, format, frame, glyph, nodes as n, vec2, type Expr } from "@lumiscia/lumen-sdk";
 
 import type { Layer } from "./chart.js";
 import { drawing, GRID_TICKS, tipAt, tipYear } from "./chart.js";

@@ -1,4 +1,4 @@
-import { defineComposition, frame, nodes as n } from "@lumiscia/lumen-shared";
+import { defineComposition, frame, nodes as n } from "@lumiscia/lumen-sdk";
 import {
   FOREST,
   GREEN,

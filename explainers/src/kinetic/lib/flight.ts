@@ -1,5 +1,5 @@
-import { clamp, fn, frame, vec2 } from "@lumiscia/lumen-shared";
-import type { Expr, Num } from "@lumiscia/lumen-shared";
+import { clamp, fn, frame, vec2 } from "@lumiscia/lumen-sdk";
+import type { Expr, Num } from "@lumiscia/lumen-sdk";
 import { plus } from "../../lib/num.js";
 
 export type FlightPose = readonly [

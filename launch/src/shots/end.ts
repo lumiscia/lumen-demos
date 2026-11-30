@@ -13,7 +13,7 @@ import {
   vec2,
   type Expr,
   type TextContent,
-} from "@lumiscia/lumen-shared";
+} from "@lumiscia/lumen-sdk";
 import { clear, bg, disc, rect, stack } from "../components/layers.js";
 import { fixed } from "../lib/geometry.js";
 import {

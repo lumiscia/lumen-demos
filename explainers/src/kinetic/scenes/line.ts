@@ -1,5 +1,5 @@
-import { cos, ease, glyph, sin, tween, vec2 } from "@lumiscia/lumen-shared";
-import type { Expr } from "@lumiscia/lumen-shared";
+import { cos, ease, glyph, sin, tween, vec2 } from "@lumiscia/lumen-sdk";
+import type { Expr } from "@lumiscia/lumen-sdk";
 import { masked, rect } from "../../components/primitives.js";
 import { between } from "../../lib/clock.js";
 import { fonts, palette } from "../../theme.js";

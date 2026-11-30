@@ -1,4 +1,4 @@
-import { nodes as n, wgslShader, type NodeValue } from "@lumiscia/lumen-shared";
+import { nodes as n, wgslShader, type NodeValue } from "@lumiscia/lumen-sdk";
 import { float } from "../lib/wgsl.js";
 import { BACKDROP_WGSL } from "../shaders/backdrop.js";
 import { CHART_WGSL } from "../shaders/chart.js";

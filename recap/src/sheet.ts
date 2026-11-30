@@ -1,4 +1,4 @@
-import { ease, frame, nodes as n, tween, vec2, when } from "@lumiscia/lumen-shared";
+import { ease, frame, nodes as n, tween, vec2, when } from "@lumiscia/lumen-sdk";
 
 import { stack, type Layer } from "./kit.js";
 import { CLEAR, fade, GROTESK, H, INK, MARGIN, SLIDE, W, type Hex } from "./theme.js";

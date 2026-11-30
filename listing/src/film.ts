@@ -1,4 +1,4 @@
-import { Composition, nodes as n } from "@lumiscia/lumen-shared";
+import { Composition, nodes as n } from "@lumiscia/lumen-sdk";
 
 import { agentCard, scrim } from "./agent-card.js";
 import { listing } from "./data.js";

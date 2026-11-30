@@ -7,7 +7,7 @@ import {
   sin,
   vec3,
   type Expr,
-} from "@lumiscia/lumen-shared";
+} from "@lumiscia/lumen-sdk";
 import { add, turn, type Point } from "../lib/space.js";
 import type { Hex } from "../theme.js";
 import type { Scene } from "./camera.js";

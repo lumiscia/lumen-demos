@@ -9,7 +9,7 @@ import {
   tween,
   vec2,
   type Num,
-} from "@lumiscia/lumen-shared";
+} from "@lumiscia/lumen-sdk";
 
 import { BOIL, boil, curve, ink, sketch, stack, type Layer } from "./boil.js";
 import { ORDER, status } from "./data.js";

@@ -1,4 +1,4 @@
-import { nodes as n } from "@lumiscia/lumen-shared";
+import { nodes as n } from "@lumiscia/lumen-sdk";
 import { SPLIT } from "../theme.js";
 import type { Raster } from "./chart.js";
 

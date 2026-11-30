@@ -4,7 +4,7 @@ import {
   type Num,
   type NodeSource,
   type NodeValue,
-} from "@lumiscia/lumen-shared";
+} from "@lumiscia/lumen-sdk";
 
 import { BLACK, CLEAR, WHITE, type Hex } from "../theme.js";
 

@@ -1,5 +1,5 @@
-import { ease, frame, sin, tween, vec2 } from "@lumiscia/lumen-shared";
-import type { Num } from "@lumiscia/lumen-shared";
+import { ease, frame, sin, tween, vec2 } from "@lumiscia/lumen-sdk";
+import type { Num } from "@lumiscia/lumen-sdk";
 import { rect } from "../../components/primitives.js";
 import { between } from "../../lib/clock.js";
 import { times } from "../../lib/num.js";

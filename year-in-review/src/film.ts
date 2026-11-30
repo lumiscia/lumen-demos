@@ -1,4 +1,4 @@
-import { Composition, frame, nodes as n, when } from "@lumiscia/lumen-shared";
+import { Composition, frame, nodes as n, when } from "@lumiscia/lumen-sdk";
 
 import { finish } from "./components/finish.js";
 import { measurer } from "./components/measure.js";

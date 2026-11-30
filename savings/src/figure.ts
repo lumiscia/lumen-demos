@@ -1,4 +1,4 @@
-import { ease, key, type EasingArg, type Expr, type Vec2 } from "@lumiscia/lumen-shared";
+import { ease, key, type EasingArg, type Expr, type Vec2 } from "@lumiscia/lumen-sdk";
 
 import { boil, Sketch, stroke, track, type Layer, type Pt } from "./ink.js";
 import { ORIGIN, RESET_AT, TOSSES } from "./theme.js";

@@ -1,4 +1,4 @@
-import { nodes as n, wgslShader, type NodeValue } from "@lumiscia/lumen-shared";
+import { nodes as n, wgslShader, type NodeValue } from "@lumiscia/lumen-sdk";
 import { CLOCK } from "../shaders/clock.js";
 import { FLOW } from "../shaders/flow.js";
 import { NODES_WGSL } from "../shaders/nodes.js";

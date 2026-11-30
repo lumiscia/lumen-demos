@@ -1,5 +1,5 @@
-import { clamp, ease, frame, glyph, nodes as n, vec2 } from "@lumiscia/lumen-shared";
-import type { NodeInput, NodeValue, Num } from "@lumiscia/lumen-shared";
+import { clamp, ease, frame, glyph, nodes as n, vec2 } from "@lumiscia/lumen-sdk";
+import type { NodeInput, NodeValue, Num } from "@lumiscia/lumen-sdk";
 
 import { times, type Spot } from "../lib/num.js";
 import type { Face, Hex } from "../theme.js";

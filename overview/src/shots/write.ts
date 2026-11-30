@@ -1,4 +1,4 @@
-import { frame, glyph, nodes as n, type TextSpan } from "@lumiscia/lumen-shared";
+import { frame, glyph, nodes as n, type TextSpan } from "@lumiscia/lumen-sdk";
 
 import { CLIMB, cells } from "../components/cells.js";
 import { PX, PY } from "../components/finished.js";

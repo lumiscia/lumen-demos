@@ -1,4 +1,4 @@
-import { nodes as n, when, type Condition } from "@lumiscia/lumen-shared";
+import { nodes as n, when, type Condition } from "@lumiscia/lumen-sdk";
 import { H, W } from "../theme.js";
 import type { Layer } from "./layers.js";
 

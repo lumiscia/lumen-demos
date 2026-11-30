@@ -1,4 +1,4 @@
-import { nodes as n, wgslShader } from "@lumiscia/lumen-shared";
+import { nodes as n, wgslShader } from "@lumiscia/lumen-sdk";
 import { FALL } from "../island/land.js";
 import { OKLAB_WGSL } from "../lib/colour.js";
 import type { Raster } from "../scenes/diorama.js";

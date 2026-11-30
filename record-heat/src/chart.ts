@@ -11,7 +11,7 @@ import {
   type Key,
   type NodeValue,
   type Vec2,
-} from "@lumiscia/lumen-shared";
+} from "@lumiscia/lumen-sdk";
 
 import { COLDEST, RECORD } from "./facts.js";
 import { drawn, erased, leaving, present, ramp } from "./motion.js";

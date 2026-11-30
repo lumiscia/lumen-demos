@@ -1,4 +1,4 @@
-import { nodes as n, type NodeInput, type Num } from "@lumiscia/lumen-shared";
+import { nodes as n, type NodeInput, type Num } from "@lumiscia/lumen-sdk";
 
 import { minus, point } from "../lib/signals.js";
 import type { Hex } from "../theme.js";

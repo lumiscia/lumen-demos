@@ -1,4 +1,4 @@
-import { cos, nodes as n, pow, sin, vec2 } from "@lumiscia/lumen-shared";
+import { cos, nodes as n, pow, sin, vec2 } from "@lumiscia/lumen-sdk";
 import { disc, path, rect, type Layer } from "../../components/layers.js";
 import { RUN } from "../../lib/marble/run.js";
 import { fixed } from "../../lib/geometry.js";

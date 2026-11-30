@@ -1,4 +1,4 @@
-import type { Expr } from "@lumiscia/lumen-shared";
+import type { Expr } from "@lumiscia/lumen-sdk";
 import type { Lens, Pose, Scene } from "../components/camera.js";
 import type { Raster } from "../components/sky.js";
 import type { Look } from "../components/word.js";

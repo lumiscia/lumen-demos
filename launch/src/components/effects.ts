@@ -1,4 +1,4 @@
-import { nodes as n } from "@lumiscia/lumen-shared";
+import { nodes as n } from "@lumiscia/lumen-sdk";
 import { SHADOW, type Hex } from "../theme.js";
 import { bg, clear, type Layer } from "./layers.js";
 

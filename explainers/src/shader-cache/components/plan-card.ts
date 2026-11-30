@@ -1,4 +1,4 @@
-import type { HexColor } from "@lumiscia/lumen-shared";
+import type { HexColor } from "@lumiscia/lumen-sdk";
 import { rect, text } from "../../components/primitives.js";
 import { fonts, palette } from "../../theme.js";
 import { plan, planGroup } from "../lib/layout.js";

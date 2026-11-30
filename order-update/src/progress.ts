@@ -1,4 +1,4 @@
-import { ease, frame, glyph, nodes as n, sin, tween, vec2 } from "@lumiscia/lumen-shared";
+import { ease, frame, glyph, nodes as n, sin, tween, vec2 } from "@lumiscia/lumen-sdk";
 
 import { boil, curve, ink, ring, sketch, stack, type Layer, type Pt } from "./boil.js";
 import { ORDER } from "./data.js";

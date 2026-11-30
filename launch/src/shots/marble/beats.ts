@@ -1,4 +1,4 @@
-import { frame, max, when, type Expr, type Num } from "@lumiscia/lumen-shared";
+import { frame, max, when, type Expr, type Num } from "@lumiscia/lumen-sdk";
 import { fixed } from "../../lib/geometry.js";
 
 /** Frames since `beat`, from 0. */

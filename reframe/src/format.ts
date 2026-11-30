@@ -9,7 +9,7 @@ import {
   type Expr,
   type NodeSource,
   type NodeValue,
-} from "@lumiscia/lumen-shared";
+} from "@lumiscia/lumen-sdk";
 
 import { CLEAR, CLIP, H, JOIN, JOIN_AT, SPLIT, SPLIT_AT, W, WHITE } from "./theme.js";
 

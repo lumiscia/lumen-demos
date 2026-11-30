@@ -1,4 +1,4 @@
-import { frame } from "@lumiscia/lumen-shared";
+import { frame } from "@lumiscia/lumen-sdk";
 import { FRAMES } from "./theme.js";
 
 /** The loop as an angle: a whole turn, in radians, from frame 0 round to the frame after the last. */

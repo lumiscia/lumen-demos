@@ -1,4 +1,4 @@
-import { nodes as n } from "@lumiscia/lumen-shared";
+import { nodes as n } from "@lumiscia/lumen-sdk";
 
 import { price, type Product } from "./data.js";
 import { COPY_W, COPY_X, GREY, INK, QUIET, SANS, type Layer } from "./theme.js";

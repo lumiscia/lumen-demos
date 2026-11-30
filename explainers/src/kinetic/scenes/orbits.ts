@@ -1,4 +1,4 @@
-import { ease, frame, nodes as n, tween, vec2 } from "@lumiscia/lumen-shared";
+import { ease, frame, nodes as n, tween, vec2 } from "@lumiscia/lumen-sdk";
 import { between } from "../../lib/clock.js";
 import { palette } from "../../theme.js";
 import { beats, stage } from "../timing.js";

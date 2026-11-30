@@ -5,7 +5,7 @@ import {
   when,
   type Condition,
   type Num,
-} from "@lumiscia/lumen-shared";
+} from "@lumiscia/lumen-sdk";
 import { paperFinish } from "./components/paper.js";
 import { bounce } from "./shots/bounce.js";
 import { burst } from "./shots/burst.js";

@@ -1,4 +1,4 @@
-import { clamp, ease, frame, glyph, sec, tween } from "@lumiscia/lumen-shared";
+import { clamp, ease, frame, glyph, sec, tween } from "@lumiscia/lumen-sdk";
 import { between } from "../../lib/clock.js";
 import { plus, point, times } from "../../lib/num.js";
 import { fonts, palette } from "../../theme.js";

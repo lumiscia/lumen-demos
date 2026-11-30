@@ -1,4 +1,4 @@
-import { nodes as n, type Expr } from "@lumiscia/lumen-shared";
+import { nodes as n, type Expr } from "@lumiscia/lumen-sdk";
 import { eased, EVEN } from "../components/motion.js";
 import { disc } from "../components/petal.js";
 import { ribbon } from "../components/ribbon.js";

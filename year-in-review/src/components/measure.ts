@@ -1,5 +1,5 @@
-import { expr, nodes as n } from "@lumiscia/lumen-shared";
-import type { Composition, Expr } from "@lumiscia/lumen-shared";
+import { expr, nodes as n } from "@lumiscia/lumen-sdk";
+import type { Composition, Expr } from "@lumiscia/lumen-sdk";
 
 import { layout, type Setting } from "./type.js";
 

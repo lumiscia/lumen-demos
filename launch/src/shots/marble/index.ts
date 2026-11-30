@@ -6,7 +6,7 @@ import {
   keyframes,
   nodes as n,
   type Vec2,
-} from "@lumiscia/lumen-shared";
+} from "@lumiscia/lumen-sdk";
 import { shadow } from "../../components/effects.js";
 import { bg, path, stack } from "../../components/layers.js";
 import { RUN } from "../../lib/marble/run.js";

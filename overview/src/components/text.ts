@@ -7,7 +7,7 @@ import {
   nodes as n,
   type NodeInput,
   type Num,
-} from "@lumiscia/lumen-shared";
+} from "@lumiscia/lumen-sdk";
 
 import { measure } from "../lib/measure.js";
 import { count, flag, minus, point } from "../lib/signals.js";

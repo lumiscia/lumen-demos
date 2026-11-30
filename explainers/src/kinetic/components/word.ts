@@ -1,5 +1,5 @@
-import { tween } from "@lumiscia/lumen-shared";
-import type { Color, NodeProps } from "@lumiscia/lumen-shared";
+import { tween } from "@lumiscia/lumen-sdk";
+import type { Color, NodeProps } from "@lumiscia/lumen-sdk";
 import { text } from "../../components/primitives.js";
 import { fonts, palette } from "../../theme.js";
 import { flight, type FlightPose } from "../lib/flight.js";

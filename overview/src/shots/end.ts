@@ -1,4 +1,4 @@
-import { ease, frame, mod, nodes as n, tween, vec2 } from "@lumiscia/lumen-shared";
+import { ease, frame, mod, nodes as n, tween, vec2 } from "@lumiscia/lumen-sdk";
 
 import { pick, show, stack, white, type Layer } from "../components/layers.js";
 import { move, SNAP, snaps, whipped } from "../components/motion.js";

@@ -1,4 +1,4 @@
-import { defineComposition, nodes as n } from "@lumiscia/lumen-shared";
+import { defineComposition, nodes as n } from "@lumiscia/lumen-sdk";
 import { backdrop } from "../components/primitives.js";
 import { actors, ghosts, scatter } from "./components/actors.js";
 import { allocationMask, allocationOutlines, allocationTints } from "./components/allocations.js";

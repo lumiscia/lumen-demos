@@ -1,4 +1,4 @@
-import { ease, sec, tween, vec2 } from "@lumiscia/lumen-shared";
+import { ease, sec, tween, vec2 } from "@lumiscia/lumen-sdk";
 import { between } from "../../lib/clock.js";
 import { fonts, palette } from "../../theme.js";
 import { shape, text } from "../components/ink.js";

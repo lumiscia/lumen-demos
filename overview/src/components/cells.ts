@@ -6,7 +6,7 @@ import {
   type Expr,
   type Num,
   type Vec2,
-} from "@lumiscia/lumen-shared";
+} from "@lumiscia/lumen-sdk";
 
 import { H, MONO, W } from "../theme.js";
 import { black, stack, type Layer, type Raster } from "./layers.js";

@@ -4,7 +4,7 @@ import {
   type NodeValue,
   type Num,
   type WgslUniformType,
-} from "@lumiscia/lumen-shared";
+} from "@lumiscia/lumen-sdk";
 import { linearWgsl } from "../lib/colour.js";
 import { CELL } from "../metrics.js";
 import { INK, LIGHT, WHITE } from "../theme.js";

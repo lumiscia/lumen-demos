@@ -1,5 +1,5 @@
-import { nodes as n } from "@lumiscia/lumen-shared";
-import type { HexColor, Num, NodeProps } from "@lumiscia/lumen-shared";
+import { nodes as n } from "@lumiscia/lumen-sdk";
+import type { HexColor, Num, NodeProps } from "@lumiscia/lumen-sdk";
 import { point } from "../../lib/num.js";
 import { fonts, palette } from "../../theme.js";
 

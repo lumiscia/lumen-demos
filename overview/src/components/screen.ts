@@ -1,4 +1,4 @@
-import { frame, key, keyframes } from "@lumiscia/lumen-shared";
+import { frame, key, keyframes } from "@lumiscia/lumen-sdk";
 
 import { flag, stepped } from "../lib/signals.js";
 import { pick, type Layer, type Raster } from "./layers.js";

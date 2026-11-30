@@ -1,4 +1,4 @@
-import { defineComposition, frame, nodes as n } from "@lumiscia/lumen-shared";
+import { defineComposition, frame, nodes as n } from "@lumiscia/lumen-sdk";
 import { shadow } from "../components/effects.js";
 import { bg, stack, type ShapeProps } from "../components/layers.js";
 import { INK, ORANGE, PAPER } from "../theme.js";

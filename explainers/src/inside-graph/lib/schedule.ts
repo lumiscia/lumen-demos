@@ -1,4 +1,4 @@
-import { max, time } from "@lumiscia/lumen-shared";
+import { max, time } from "@lumiscia/lumen-sdk";
 import { beats } from "../timing.js";
 
 /** A frame rendered on the GPU: when its passes start and how long each takes. */

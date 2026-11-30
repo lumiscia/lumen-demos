@@ -1,4 +1,4 @@
-import { vec2 } from "@lumiscia/lumen-shared";
+import { vec2 } from "@lumiscia/lumen-sdk";
 
 import { cells } from "../components/cells.js";
 import { NEAR, PUSH, PX, PY, finished } from "../components/finished.js";

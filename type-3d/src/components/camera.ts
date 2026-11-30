@@ -5,7 +5,7 @@ import {
   type NodeValue,
   type Num,
   type Vec3Value,
-} from "@lumiscia/lumen-shared";
+} from "@lumiscia/lumen-sdk";
 import { curve, sample, type Knot } from "../lib/curve.js";
 import { add, length, type Point } from "../lib/space.js";
 import { FRAMES } from "../theme.js";

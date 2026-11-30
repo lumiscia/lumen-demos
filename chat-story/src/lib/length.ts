@@ -1,4 +1,4 @@
-import type { Expr, Num } from "@lumiscia/lumen-shared";
+import type { Expr, Num } from "@lumiscia/lumen-sdk";
 
 /**
  * A length in pixels plus whole multiples of lengths the engine measures, such as the height of

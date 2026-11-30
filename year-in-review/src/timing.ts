@@ -1,5 +1,5 @@
-import { clamp, cubicBezier, ease, expr, pow } from "@lumiscia/lumen-shared";
-import type { EasingArg, Expr, Num } from "@lumiscia/lumen-shared";
+import { clamp, cubicBezier, ease, expr, pow } from "@lumiscia/lumen-sdk";
+import type { EasingArg, Expr, Num } from "@lumiscia/lumen-sdk";
 
 import { BEAT } from "./theme.js";
 

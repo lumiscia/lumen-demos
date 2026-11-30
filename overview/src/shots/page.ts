@@ -1,4 +1,4 @@
-import { ease, floor, frame, tween, vec2 } from "@lumiscia/lumen-shared";
+import { ease, floor, frame, tween, vec2 } from "@lumiscia/lumen-sdk";
 
 import { cells } from "../components/cells.js";
 import { FRAGMENT, HELD, PIVOT, X, Y, found } from "../components/found.js";

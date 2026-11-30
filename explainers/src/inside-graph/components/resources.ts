@@ -1,4 +1,4 @@
-import type { Num, NodeValue } from "@lumiscia/lumen-shared";
+import type { Num, NodeValue } from "@lumiscia/lumen-sdk";
 import { times } from "../../lib/num.js";
 import { fonts, palette } from "../../theme.js";
 import { at, local, zoom } from "../lib/pose.js";

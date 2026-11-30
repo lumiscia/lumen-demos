@@ -1,4 +1,4 @@
-import { Composition, nodes as n } from "@lumiscia/lumen-shared";
+import { Composition, nodes as n } from "@lumiscia/lumen-sdk";
 
 import { ad } from "./ad.js";
 import { CLIP, FPS, FRAMES, GROUND, H, LABEL, MONO, W, type Box, type Layer } from "./theme.js";

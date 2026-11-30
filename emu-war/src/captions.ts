@@ -1,4 +1,4 @@
-import { ease, frame, nodes as n, tween, vec2, when } from "@lumiscia/lumen-shared";
+import { ease, frame, nodes as n, tween, vec2, when } from "@lumiscia/lumen-sdk";
 
 import type { Layer } from "./ink.js";
 import { wordEnd, WORDS } from "./script.js";

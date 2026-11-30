@@ -1,4 +1,4 @@
-import { ease, nodes as n, tween, vec2, type Expr } from "@lumiscia/lumen-shared";
+import { ease, nodes as n, tween, vec2, type Expr } from "@lumiscia/lumen-sdk";
 
 import { place, rise, shown, stack } from "./motion.js";
 import {

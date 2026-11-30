@@ -1,4 +1,4 @@
-import { defineComposition, nodes as n } from "@lumiscia/lumen-shared";
+import { defineComposition, nodes as n } from "@lumiscia/lumen-sdk";
 import { backdrop } from "../components/primitives.js";
 import { palette } from "../theme.js";
 import { dotGrid } from "./components/backdrop.js";

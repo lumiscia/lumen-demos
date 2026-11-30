@@ -1,4 +1,4 @@
-import { ease, floor, format, mod, nodes as n, tween, vec2, when } from "@lumiscia/lumen-shared";
+import { ease, floor, format, mod, nodes as n, tween, vec2, when } from "@lumiscia/lumen-sdk";
 
 import { RECAP } from "./data.js";
 import { countUp, enter, rise, sizeFor, stack, topForCap, widthOf, type Layer } from "./kit.js";

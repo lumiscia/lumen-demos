@@ -1,4 +1,4 @@
-import { ease, frame, hex, nodes as n, tween, when } from "@lumiscia/lumen-shared";
+import { ease, frame, hex, nodes as n, tween, when } from "@lumiscia/lumen-sdk";
 
 import { black, pick, stack } from "../components/layers.js";
 import { arrow } from "../components/marks.js";

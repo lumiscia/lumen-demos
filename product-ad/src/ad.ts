@@ -1,4 +1,4 @@
-import { ease, frame, max, nodes as n, tween } from "@lumiscia/lumen-shared";
+import { ease, frame, max, nodes as n, tween } from "@lumiscia/lumen-sdk";
 
 import { card, cta } from "./card.js";
 import { shown, stack } from "./motion.js";

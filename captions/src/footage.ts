@@ -1,4 +1,4 @@
-import { ease, frame, nodes as n, tween, type Expr, type NodeValue } from "@lumiscia/lumen-shared";
+import { ease, frame, nodes as n, tween, type Expr, type NodeValue } from "@lumiscia/lumen-sdk";
 
 import { CLIP, H, W } from "./theme.js";
 import { chunkEnd, TRANSCRIPT } from "./transcript.js";

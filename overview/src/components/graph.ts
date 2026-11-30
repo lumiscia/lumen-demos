@@ -8,7 +8,7 @@ import {
   vec2,
   when,
   type Condition,
-} from "@lumiscia/lumen-shared";
+} from "@lumiscia/lumen-sdk";
 
 import { flag } from "../lib/signals.js";
 import { BLACK, DIM, M, MONO, WHITE } from "../theme.js";

@@ -1,5 +1,5 @@
-import { Composition, nodes as n } from "@lumiscia/lumen-shared";
-import type { CompositionDefinition } from "@lumiscia/lumen-shared";
+import { Composition, nodes as n } from "@lumiscia/lumen-sdk";
+import type { CompositionDefinition } from "@lumiscia/lumen-sdk";
 import { direction } from "./direction/index.js";
 import { insideGraph } from "./inside-graph/index.js";
 import { kinetic } from "./kinetic/index.js";

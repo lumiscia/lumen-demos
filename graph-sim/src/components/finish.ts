@@ -1,4 +1,4 @@
-import { nodes as n } from "@lumiscia/lumen-shared";
+import { nodes as n } from "@lumiscia/lumen-sdk";
 import type { Raster } from "./graph.js";
 
 /** A slight barrel lens with the colours split a little toward the corners, then sharpened. */

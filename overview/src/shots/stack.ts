@@ -8,7 +8,7 @@ import {
   nodes as n,
   round,
   vec3,
-} from "@lumiscia/lumen-shared";
+} from "@lumiscia/lumen-sdk";
 
 import { finishedStages, glowing } from "../components/finished.js";
 import { black, masked, show, stack as layers, type Layer } from "../components/layers.js";

@@ -7,7 +7,7 @@ import {
   tween,
   vec2,
   type Expr,
-} from "@lumiscia/lumen-shared";
+} from "@lumiscia/lumen-sdk";
 
 import type { Layer } from "./theme.js";
 

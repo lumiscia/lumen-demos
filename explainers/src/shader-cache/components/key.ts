@@ -1,5 +1,5 @@
-import { vec2 } from "@lumiscia/lumen-shared";
-import type { Expr } from "@lumiscia/lumen-shared";
+import { vec2 } from "@lumiscia/lumen-sdk";
+import type { Expr } from "@lumiscia/lumen-sdk";
 import { rect, text } from "../../components/primitives.js";
 import { plus, times } from "../../lib/num.js";
 import { fonts, palette } from "../../theme.js";

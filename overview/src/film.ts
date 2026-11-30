@@ -1,4 +1,4 @@
-import { Composition, defineComposition, nodes as n } from "@lumiscia/lumen-shared";
+import { Composition, defineComposition, nodes as n } from "@lumiscia/lumen-sdk";
 
 import { black } from "./components/layers.js";
 import { diff } from "./shots/diff.js";

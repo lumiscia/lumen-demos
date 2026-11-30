@@ -5,7 +5,7 @@ import {
   pathAngle,
   pathPoint,
   progress,
-} from "@lumiscia/lumen-shared";
+} from "@lumiscia/lumen-sdk";
 import { confetti } from "../components/confetti.js";
 import { bg, path, stack } from "../components/layers.js";
 import { alpha, GREEN, INK, MINT, ORANGE, PAPER, PEACH, PINK, YELLOW } from "../theme.js";

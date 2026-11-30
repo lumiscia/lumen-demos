@@ -1,4 +1,4 @@
-import type { Num } from "@lumiscia/lumen-shared";
+import type { Num } from "@lumiscia/lumen-sdk";
 import { plus, point, times } from "../../lib/num.js";
 
 /** Where a 960 × 540 artwork-space drawing sits on screen. */

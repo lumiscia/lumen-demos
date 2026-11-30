@@ -1,5 +1,5 @@
-import { nodes as n, wgslShader, type Num } from "@lumiscia/lumen-shared";
-import type { NodeValue } from "@lumiscia/lumen-shared";
+import { nodes as n, wgslShader, type Num } from "@lumiscia/lumen-sdk";
+import type { NodeValue } from "@lumiscia/lumen-sdk";
 import type { Point } from "../lib/space.js";
 import type { Hex, Palette } from "../theme.js";
 import type { Lens } from "./camera.js";

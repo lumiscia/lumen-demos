@@ -1,4 +1,4 @@
-import { nodes as n, wgslShader } from "@lumiscia/lumen-shared";
+import { nodes as n, wgslShader } from "@lumiscia/lumen-sdk";
 import { flower, outlineWgsl, star } from "../forms.js";
 import { linearWgsl } from "../lib/colour.js";
 import { CELL, CLIP, CLIP_H, CLIP_W } from "../metrics.js";

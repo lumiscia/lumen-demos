@@ -11,7 +11,7 @@ import {
   type NodeValue,
   type Num,
   when,
-} from "@lumiscia/lumen-shared";
+} from "@lumiscia/lumen-sdk";
 
 import { INK, LINE, ORIGIN, type Hex } from "./theme.js";
 

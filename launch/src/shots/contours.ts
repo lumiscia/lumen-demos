@@ -1,4 +1,4 @@
-import { defineComposition, fract, frame } from "@lumiscia/lumen-shared";
+import { defineComposition, fract, frame } from "@lumiscia/lumen-sdk";
 import { shadow } from "../components/effects.js";
 import { bg, path, stack } from "../components/layers.js";
 import { blobD } from "../lib/geometry.js";

@@ -1,4 +1,4 @@
-import { Composition, nodes as n } from "@lumiscia/lumen-shared";
+import { Composition, nodes as n } from "@lumiscia/lumen-sdk";
 import { pixelArt } from "./components/pixel.js";
 import { diorama } from "./scenes/diorama.js";
 import { FPS, FRAMES, H, W } from "./theme.js";

@@ -11,7 +11,7 @@ import {
   type Expr,
   type Num,
   type Vec2,
-} from "@lumiscia/lumen-shared";
+} from "@lumiscia/lumen-sdk";
 
 import { FIRST_RELEASE, hand, RELEASE_HAND, TOSS_HAND } from "./figure.js";
 import { boil, noise, Sketch, stack, stroke, track, type Layer, type Pt } from "./ink.js";

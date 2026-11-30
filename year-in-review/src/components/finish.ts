@@ -1,4 +1,4 @@
-import { clamp, frame, nodes as n, wgslShader, when } from "@lumiscia/lumen-shared";
+import { clamp, frame, nodes as n, wgslShader, when } from "@lumiscia/lumen-sdk";
 
 import { H, W } from "../theme.js";
 import type { Lens } from "./lens.js";

@@ -1,5 +1,5 @@
-import { ease, outBack } from "@lumiscia/lumen-shared";
-import type { Expr, HexColor, Num, Vec2 } from "@lumiscia/lumen-shared";
+import { ease, outBack } from "@lumiscia/lumen-sdk";
+import type { Expr, HexColor, Num, Vec2 } from "@lumiscia/lumen-sdk";
 import { rect, text } from "../../components/primitives.js";
 import { ramp } from "../../lib/clock.js";
 import { plus, point, times } from "../../lib/num.js";

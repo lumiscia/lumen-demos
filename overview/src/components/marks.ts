@@ -1,4 +1,4 @@
-import { type Num, type Vec2 } from "@lumiscia/lumen-shared";
+import { type Num, type Vec2 } from "@lumiscia/lumen-sdk";
 
 import { flag } from "../lib/signals.js";
 import { GREEN, ORANGE, WHITE, type Hex } from "../theme.js";

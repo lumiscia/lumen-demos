@@ -7,7 +7,7 @@ import {
   type NodeValue,
   type Num,
   type Vec2,
-} from "@lumiscia/lumen-shared";
+} from "@lumiscia/lumen-sdk";
 
 import { BOIL_EVERY, BOIL_VARIANTS, type Hex } from "./theme.js";
 

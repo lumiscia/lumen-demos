@@ -1,4 +1,4 @@
-import { vec2 } from "@lumiscia/lumen-shared";
+import { vec2 } from "@lumiscia/lumen-sdk";
 import { rect, text } from "../../components/primitives.js";
 import { ramp } from "../../lib/clock.js";
 import { fonts, palette } from "../../theme.js";

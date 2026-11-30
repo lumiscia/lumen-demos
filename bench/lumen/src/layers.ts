@@ -1,5 +1,5 @@
-import { expr, nodes as n, vec2 } from "@lumiscia/lumen-shared";
-import type { NodeValue } from "@lumiscia/lumen-shared";
+import { expr, nodes as n, vec2 } from "@lumiscia/lumen-sdk";
+import type { NodeValue } from "@lumiscia/lumen-sdk";
 import { expression, layers } from "@lumen-demos/bench-workload";
 import type { Layer } from "@lumen-demos/bench-workload";
 

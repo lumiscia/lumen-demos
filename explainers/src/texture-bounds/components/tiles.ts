@@ -1,5 +1,5 @@
-import { inBack, outBack } from "@lumiscia/lumen-shared";
-import type { NodeSource } from "@lumiscia/lumen-shared";
+import { inBack, outBack } from "@lumiscia/lumen-sdk";
+import type { NodeSource } from "@lumiscia/lumen-sdk";
 import { masked, rect } from "../../components/primitives.js";
 import { ramp } from "../../lib/clock.js";
 import { plus, point, times } from "../../lib/num.js";

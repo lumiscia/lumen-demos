@@ -7,7 +7,7 @@ import {
   vec2,
   type Expr,
   type NodeValue,
-} from "@lumiscia/lumen-shared";
+} from "@lumiscia/lumen-sdk";
 
 import { CLEAR, INK, SHADOW, type Hex } from "./theme.js";
 

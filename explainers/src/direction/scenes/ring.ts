@@ -1,4 +1,4 @@
-import { cos, ease, frame, max, sin, tween, vec2 } from "@lumiscia/lumen-shared";
+import { cos, ease, frame, max, sin, tween, vec2 } from "@lumiscia/lumen-sdk";
 import { rect } from "../../components/primitives.js";
 import { between } from "../../lib/clock.js";
 import { palette } from "../../theme.js";

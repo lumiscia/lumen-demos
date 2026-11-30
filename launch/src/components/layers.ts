@@ -1,4 +1,4 @@
-import { nodes as n, type NodeProps, type NodeValue } from "@lumiscia/lumen-shared";
+import { nodes as n, type NodeProps, type NodeValue } from "@lumiscia/lumen-sdk";
 import type { Hex } from "../theme.js";
 
 export type Layer = NodeValue<"raster">;

@@ -1,4 +1,4 @@
-import { frame, pow, vec2, when } from "@lumiscia/lumen-shared";
+import { frame, pow, vec2, when } from "@lumiscia/lumen-sdk";
 
 import { ground, type Blob } from "../components/ground.js";
 import type { Lens } from "../components/lens.js";

@@ -1,4 +1,4 @@
-import { Composition } from "@lumiscia/lumen-shared";
+import { Composition } from "@lumiscia/lumen-sdk";
 import { chart } from "./components/chart.js";
 import { finish } from "./components/finish.js";
 import { FPS, FRAMES, H, W } from "./theme.js";

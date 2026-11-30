@@ -22,7 +22,6 @@ export async function sourceFingerprint(): Promise<string> {
     resolve(workspace, "pnpm-lock.yaml"),
     ...(await files(bench)),
     ...(await files(resolve(workspace, "fonts"))),
-    ...(await files(resolve(workspace, "tooling/src"))),
   ].sort();
   const hash = createHash("sha256");
   for (const path of paths) hash.update(relative(workspace, path)).update(await readFile(path));

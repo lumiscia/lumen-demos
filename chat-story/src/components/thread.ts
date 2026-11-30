@@ -10,7 +10,7 @@ import {
   when,
   type Expr,
   type Num,
-} from "@lumiscia/lumen-shared";
+} from "@lumiscia/lumen-sdk";
 import { resolve, type Length } from "../lib/length.js";
 import { neg, point, sum } from "../lib/num.js";
 import { layout, type Slot } from "../lib/thread.js";

@@ -1,4 +1,4 @@
-import { defineComposition, frame, nodes as n, outCubic, progress } from "@lumiscia/lumen-shared";
+import { defineComposition, frame, nodes as n, outCubic, progress } from "@lumiscia/lumen-sdk";
 import { bg, path, stack } from "../components/layers.js";
 import { circleD } from "../lib/geometry.js";
 import { FOREST, MINT, ORANGE, PAPER, PINK, YELLOW } from "../theme.js";

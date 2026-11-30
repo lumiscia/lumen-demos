@@ -1,5 +1,5 @@
-import { when } from "@lumiscia/lumen-shared";
-import type { Expr } from "@lumiscia/lumen-shared";
+import { when } from "@lumiscia/lumen-sdk";
+import type { Expr } from "@lumiscia/lumen-sdk";
 
 import { lens, type Rig } from "../components/lens.js";
 import type { Point } from "../lib/geometry.js";

@@ -1,4 +1,4 @@
-import { wgslShader } from "@lumiscia/lumen-shared";
+import { wgslShader } from "@lumiscia/lumen-sdk";
 
 const COMMON = /* wgsl */ `
 fn hash(p: vec2<f32>) -> f32 {

@@ -5,7 +5,7 @@ import {
   type EasingArg,
   type Expr,
   type Num,
-} from "@lumiscia/lumen-shared";
+} from "@lumiscia/lumen-sdk";
 
 /** The film's easing, cubic-bezier(.6, 0, .15, 1): a slow start and a long, soft landing. */
 export const SMOOTH = cubicBezier([0.6, 0], [0.15, 1]);

@@ -1,4 +1,4 @@
-import type { Vec2 } from "@lumiscia/lumen-shared";
+import type { Vec2 } from "@lumiscia/lumen-sdk";
 
 export const W = 1920;
 export const H = 1080;

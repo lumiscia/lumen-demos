@@ -1,4 +1,4 @@
-import { ease, nodes as n, tween, vec2 } from "@lumiscia/lumen-shared";
+import { ease, nodes as n, tween, vec2 } from "@lumiscia/lumen-sdk";
 
 import { H, ORANGE, W, WHITE } from "../theme.js";
 import { masked, stack, type Layer, type Raster } from "./layers.js";

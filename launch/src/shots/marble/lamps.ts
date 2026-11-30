@@ -1,4 +1,4 @@
-import { max, nodes as n, pow, progress, spring, vec2 } from "@lumiscia/lumen-shared";
+import { max, nodes as n, pow, progress, spring, vec2 } from "@lumiscia/lumen-sdk";
 import { disc, path, stack, type Layer } from "../../components/layers.js";
 import { circleD, fixed } from "../../lib/geometry.js";
 import { RUN } from "../../lib/marble/run.js";

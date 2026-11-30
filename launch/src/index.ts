@@ -1,5 +1,4 @@
 import { fonts } from "@lumen-demos/fonts";
-import type { Demo } from "@lumen-demos/tooling";
 import { createFilm } from "./film.js";
 
 export default {
@@ -9,4 +8,4 @@ export default {
     "A launch film in cut paper: two bursts of motion studies, a marble run that lights every lamp it passes, a quickening recap and the release title.",
   fonts,
   create: createFilm,
-} satisfies Demo;
+};

@@ -1,4 +1,4 @@
-import { clamp, ease, frame, glyph, glyphCount, tween, vec2 } from "@lumiscia/lumen-shared";
+import { clamp, ease, frame, glyph, glyphCount, tween, vec2 } from "@lumiscia/lumen-sdk";
 import { springFrom } from "../../lib/clock.js";
 import { fonts, palette } from "../../theme.js";
 import { orbit, word, type GlyphMotion } from "../components/word.js";

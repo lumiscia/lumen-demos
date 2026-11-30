@@ -1,5 +1,5 @@
-import { clamp, ease, frame, hex, nodes as n, sin, time, tween } from "@lumiscia/lumen-shared";
-import type { Color, Expr, Num } from "@lumiscia/lumen-shared";
+import { clamp, ease, frame, hex, nodes as n, sin, time, tween } from "@lumiscia/lumen-sdk";
+import type { Color, Expr, Num } from "@lumiscia/lumen-sdk";
 
 import { shade } from "../lib/colour.js";
 import { lineData, pathData, type Point } from "../lib/geometry.js";

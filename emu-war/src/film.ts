@@ -1,4 +1,4 @@
-import { Composition, frame, nodes as n, when } from "@lumiscia/lumen-shared";
+import { Composition, frame, nodes as n, when } from "@lumiscia/lumen-sdk";
 
 import { captions } from "./captions.js";
 import { stack, type Layer } from "./ink.js";

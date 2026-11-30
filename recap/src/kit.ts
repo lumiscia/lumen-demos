@@ -17,7 +17,7 @@ import {
   type Expr,
   type NodeValue,
   type Num,
-} from "@lumiscia/lumen-shared";
+} from "@lumiscia/lumen-sdk";
 
 import type { Face } from "./theme.js";
 

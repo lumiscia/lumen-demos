@@ -1,4 +1,4 @@
-import { frame, key, keyframes, nodes as n, type Expr, type Key } from "@lumiscia/lumen-shared";
+import { frame, key, keyframes, nodes as n, type Expr, type Key } from "@lumiscia/lumen-sdk";
 
 import { form } from "../lib/forms.js";
 import { clock, hits, type Clock } from "../timing.js";

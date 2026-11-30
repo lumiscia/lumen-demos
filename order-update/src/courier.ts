@@ -1,4 +1,4 @@
-import { ease, floor, frame, mod, nodes as n, tween, vec2 } from "@lumiscia/lumen-shared";
+import { ease, floor, frame, mod, nodes as n, tween, vec2 } from "@lumiscia/lumen-sdk";
 
 import { BOIL, ink, sketch, stack, VARIANTS, type Layer } from "./boil.js";
 import { pose } from "./pose.js";

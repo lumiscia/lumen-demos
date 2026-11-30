@@ -1,4 +1,4 @@
-import { cubicBezier, key, keyframes, type Expr, type Key, type Num } from "@lumiscia/lumen-shared";
+import { cubicBezier, key, keyframes, type Expr, type Key, type Num } from "@lumiscia/lumen-sdk";
 
 type NumberKey = Expr<Key<number>>;
 
