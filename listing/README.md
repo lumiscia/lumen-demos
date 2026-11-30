@@ -12,18 +12,20 @@ over the garden, and the asking price and stats join over the living room. The l
 clears in the kitchen, and the agent card (a monogram ring, name, rule and brokerage) comes
 up over the bedroom. It clears before the loop cuts back to the garden.
 
-- `src/data.ts`: the listing row and its formatters.
-- `src/theme.ts`: canvas, colours, fonts and the cue sheet.
-- `src/shots.ts`: the four shots, their moves and the soft wipes.
-- `src/lower-third.ts`: the bottom shade, the address, price and stats.
-- `src/agent-card.ts`: the scrim and the closing agent card.
-- `src/motion.ts`: the shared in/out helpers.
-- `src/film.ts`: the composition.
+- `src/data.ts`: the listing row. `src/lib/format.ts`: the price, stats and monogram.
+- `src/theme.ts`: canvas, colours and faces. `src/timing.ts`: length, wipe and the cue sheet.
+- `src/shots.ts`: the four shots and their moves.
+- `src/film.ts`: the composition for one row.
+- `src/components/`: one shot's footage, the walkthrough and its wipes, the backdrop (bottom
+  shade and the scrim under the card), the lower third and the agent card.
+- `src/lib/`: drawing, motion and type helpers.
+
+Each shot plays inside a `clip`, so its footage is only decoded while it is on screen.
 
 ```sh
 pnpm check
-pnpm render output/frame-110.png --frame 110
-pnpm render output/render.mp4
+pnpm render                # output/render.mp4
+pnpm render --frame 110    # output/frame-110.png
 ```
 
 ## Footage

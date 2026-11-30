@@ -1,23 +1,23 @@
-import { Composition, nodes as n } from "@lumiscia/lumen-sdk";
+import { Composition } from "@lumiscia/lumen-sdk";
 
-import { agentCard, scrim } from "./agent-card.js";
-import { listing } from "./data.js";
-import { lowerThird, shade } from "./lower-third.js";
-import { walkthrough } from "./shots.js";
-import { FPS, FRAMES, H, W } from "./theme.js";
+import { agentCard } from "./components/agent-card.js";
+import { backdrop } from "./components/backdrop.js";
+import { lowerThird } from "./components/lower-third.js";
+import { walkthrough } from "./components/walkthrough.js";
+import type { Listing } from "./data.js";
+import { stack } from "./lib/draw.js";
+import { SHOTS } from "./shots.js";
+import { H, W } from "./theme.js";
+import { FPS, FRAMES } from "./timing.js";
 
-export function createFilm(): Composition {
-  const composition = new Composition({
-    timeline: { fps: FPS, duration_frames: FRAMES },
+/** The listing film for one row: the walkthrough, then the lower third and the agent card over it. */
+export function createFilm(row: Listing): Composition {
+  return new Composition({
+    timeline: { fps: FPS, durationFrames: FRAMES },
     renderSettings: { width: W, height: H },
     metadata: {
       name: "Listing",
-      description: "A real-estate listing video rendered from one listing row.",
+      description: `A just-listed video for ${row.address}, rendered from one listing row.`,
     },
-  });
-  return composition.addOutput(
-    n.raster_multimerge({
-      layers: [walkthrough(), shade(), lowerThird(listing), scrim(), agentCard(listing)],
-    }),
-  );
+  }).addOutput(stack(walkthrough(SHOTS), backdrop(), lowerThird(row), agentCard(row)));
 }
