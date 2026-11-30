@@ -1,9 +1,9 @@
-import { nodes as n, when, type Condition } from "@lumiscia/lumen-sdk";
+import { nodes as n, type Expr } from "@lumiscia/lumen-sdk";
 import { H, W } from "../theme.js";
-import type { Layer } from "./layers.js";
+import type { Raster } from "./draw.js";
 
-/** Still paper fibre over `source`, wherever `on` holds. */
-export function paperFinish(source: Layer, on: Condition): Layer {
+/** Still paper fibre over `source`, at `strength` from 0 (none) to 1. */
+export function paperFinish(source: Raster, strength: Expr<number>): Raster {
   const mottle = n.fractal_noise({ scale: 520, octaves: 3, seed: 77 });
   const grain = n.fractal_noise({
     width: W / 8,
@@ -18,12 +18,12 @@ export function paperFinish(source: Layer, on: Condition): Layer {
     base: source,
     overlay: mottle,
     blend_mode: "soft_light",
-    opacity: when(on, 0.09, 0),
+    opacity: strength.mul(0.09),
   });
   return n.merge({
     base: mottled,
     overlay: fibre,
     blend_mode: "soft_light",
-    opacity: when(on, 0.12, 0),
+    opacity: strength.mul(0.12),
   });
 }

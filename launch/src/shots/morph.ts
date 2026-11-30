@@ -1,23 +1,33 @@
-import { defineComposition, ease, frame, key, keyframes, sin } from "@lumiscia/lumen-sdk";
-import { shadow } from "../components/effects.js";
-import { bg, path, stack } from "../components/layers.js";
-import { fixed, polarD } from "../lib/geometry.js";
+import {
+  defineComposition,
+  ease,
+  frame,
+  key,
+  keyframes,
+  nodes as n,
+  sin,
+} from "@lumiscia/lumen-sdk";
+import { fill, group, outline, render, shadowed } from "../components/draw.js";
+import { bg, stack } from "../components/raster.js";
+import { polar } from "../lib/paths.js";
 import { CX, CY, FOREST, ORANGE, PAPER, PINK, YELLOW } from "../theme.js";
 
-const superellipse = (th: number, n = 5) =>
-  0.95 / (Math.abs(Math.cos(th)) ** n + Math.abs(Math.sin(th)) ** n) ** (1 / n);
+const R = 330;
 
-function star(th: number, points = 8): number {
-  const u = ((th + Math.PI / 2) * points) / (2 * Math.PI);
+const superellipse = (theta: number, power = 5) =>
+  0.95 / (Math.abs(Math.cos(theta)) ** power + Math.abs(Math.sin(theta)) ** power) ** (1 / power);
+
+function star(theta: number, points = 8): number {
+  const u = ((theta + Math.PI / 2) * points) / (2 * Math.PI);
   return 0.62 + 0.5 * Math.abs(2 * (u % 1) - 1);
 }
 
-const CIRCLE = polarD(() => 1, 330);
-const FLOWER = polarD((th) => 0.84 + 0.24 * Math.cos(5 * (th + Math.PI / 2)), 330);
-const SQUIRCLE = polarD(superellipse, 330);
-const STAR = polarD(star, 330);
+const CIRCLE = polar(() => 1, R);
+const FLOWER = polar((theta) => 0.84 + 0.24 * Math.cos(5 * (theta + Math.PI / 2)), R);
+const SQUIRCLE = polar(superellipse, R);
+const STAR = polar(star, R);
 
-/** Each layer's offset outward from the shape, back to front. */
+/** Each layer's distance out from the shape, back to front. */
 const LAYERS = [
   [165, FOREST],
   [110, PAPER],
@@ -38,20 +48,14 @@ export const morph = defineComposition({
       key(39, STAR),
       key(52, CIRCLE),
     );
-    const layers = LAYERS.map(([off, fill], i) =>
-      shadow(
-        path(data, {
-          fill,
-          position: [CX, CY],
-          rotation: frame.mul(0.9).add(i * 4),
-          offset: sin(frame.mul(0.21).add(fixed(i * 0.9, 1)))
-            .mul(0.22)
-            .add(1)
-            .mul(off),
-          motion_blur: 180,
-        }),
-      ),
-    );
-    return stack(bg(YELLOW), ...layers);
+    const layers = LAYERS.map(([distance, color], i) => {
+      const shape = outline(data, { position: [CX, CY], rotation: frame.mul(0.9).add(i * 4) });
+      const breathing = sin(frame.mul(0.21).add(i * 0.9))
+        .mul(0.22)
+        .add(1)
+        .mul(distance);
+      return shadowed(fill(n.offset_2d({ geometry: shape, offset: breathing }), color));
+    });
+    return stack(bg(YELLOW), n.motion_blur({ samples: 8, source: render(group(...layers)) }));
   },
 });

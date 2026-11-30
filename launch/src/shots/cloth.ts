@@ -6,46 +6,46 @@ import {
   progress,
   type Expr,
 } from "@lumiscia/lumen-sdk";
-import { bg, rect, stack, type Layer } from "../components/layers.js";
-import { fixed } from "../lib/geometry.js";
+import { fill, rect, render, type Raster } from "../components/draw.js";
+import { bg, stack } from "../components/raster.js";
 import { FOREST, GREEN, INK, MINT, ORANGE, PAPER, PINK, RED, W, YELLOW } from "../theme.js";
 
 const CYCLE = [INK, RED, PINK, ORANGE, YELLOW, GREEN, FOREST, PINK, INK, ORANGE, MINT, RED];
+const [STRIPES, PITCH, THICKNESS] = [26, 68, 36];
+/** Displacement passes: many small pulls keep the stripes' edges smooth. */
 const PASSES = 6;
 
-/** Two fractal noises packed into red and green, for displacement_map. */
-function rgMap(scale: number, evolution: Expr<number>, seed = 3, octaves = 2): Layer {
-  const noise = { scale, octaves, seed, evolution };
-  const a = n.fractal_noise(noise);
-  const b = n.fractal_noise({ ...noise, offset_x: 3100, offset_y: 1700 });
-  return n.merge({
-    base: n.merge({ base: a, overlay: bg("#ff0000"), blend_mode: "multiply" }),
-    overlay: n.merge({ base: b, overlay: bg("#00ff00"), blend_mode: "multiply" }),
-    blend_mode: "add",
+/** Two unrelated noises in red and green, to pull pixels sideways and down. */
+function pullMap(evolution: Expr<number>): Raster {
+  const noise = { scale: 620, octaves: 2, seed: 3, evolution };
+  return n.channels({
+    source: n.fractal_noise(noise),
+    other: n.fractal_noise({ ...noise, offset_x: 3100, offset_y: 1700 }),
+    red: "source_luma",
+    green: "other_luma",
+    blue: "zero",
   });
 }
 
-/** Stripes pulled like cloth by displacement maps, in small steps so the edges stay smooth. */
+/** Stripes pulled like cloth by displacement maps. */
 export const cloth = defineComposition({
   name: "cloth",
   build: () => {
-    const stripes = Array.from({ length: 26 }, (_, i) =>
-      rect(-300, -300 + i * 68, W + 600, 36, CYCLE[i % CYCLE.length]!),
+    const stripes = Array.from({ length: STRIPES }, (_, i) =>
+      fill(rect(-300, -300 + i * PITCH, W + 600, THICKNESS), CYCLE[i % CYCLE.length]!),
     );
-    const amount = inOutCubic(progress(0, 44))
-      .mul(fixed(250 / PASSES, 1))
-      .add(fixed(60 / PASSES, 1));
-    let source = stack(bg(PAPER), ...stripes);
+    const pull = inOutCubic(progress(0, 44)).mul(250).add(60).div(PASSES);
+    let cloth = stack(bg(PAPER), render(...stripes));
     for (let i = 0; i < PASSES; i++) {
-      source = n.displacement_map({
-        amount_x: amount.mul(0.35),
-        amount_y: amount,
+      cloth = n.displacement_map({
+        amount_x: pull.mul(0.35),
+        amount_y: pull,
         channel_x: "red",
         channel_y: "green",
-        source,
-        map: rgMap(620, frame.mul(0.006).add(i * 0.02)),
+        source: cloth,
+        map: pullMap(frame.mul(0.006).add(i * 0.02)),
       });
     }
-    return stack(bg(PAPER), source);
+    return stack(bg(PAPER), cloth);
   },
 });

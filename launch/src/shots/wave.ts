@@ -8,37 +8,38 @@ import {
   pow,
   vec2,
 } from "@lumiscia/lumen-sdk";
-import { bg, stack } from "../components/layers.js";
-import { fixed } from "../lib/geometry.js";
+import { fill, render } from "../components/draw.js";
+import { bg, stack } from "../components/raster.js";
 import { CX, CY, INK, ORANGE, PINK, RED, YELLOW } from "../theme.js";
 
+/** Bar colours from the middle out. */
 const RAMP = [YELLOW, ORANGE, RED, PINK];
-const [BARS, PITCH, BW] = [44, 42, 24];
+const [BARS, PITCH, BAR_W] = [44, 42, 24];
+const MAX_H = 940;
 
 /** A waveform driven by seeded noise. */
 export const wave = defineComposition({
   name: "wave",
   build: () => {
-    const x0 = CX - ((BARS - 1) * PITCH) / 2;
+    const half = (BARS - 1) / 2;
     const bars = Array.from({ length: BARS }, (_, i) => {
-      const centre = Math.abs(i - (BARS - 1) / 2) / ((BARS - 1) / 2);
-      const env = 0.25 + 0.75 * Math.sin((Math.PI * i) / (BARS - 1)) ** 1.5;
-      const level = abs(noise(5, frame.mul(0.055).add(fixed(i * 0.13, 2))));
+      const fromMiddle = Math.abs(i - half) / half;
+      const envelope = 0.25 + 0.75 * Math.sin((Math.PI * i) / (BARS - 1)) ** 1.5;
+      const level = abs(noise(5, frame.mul(0.055).add(i * 0.13)));
       const height = min(
-        940,
+        MAX_H,
         pow(level, 1.2)
-          .mul(fixed(1700 * env))
+          .mul(1700 * envelope)
           .add(30),
       );
-      return n.shape({
-        geometry_kind: "rectangle",
-        position: vec2(fixed(x0 + i * PITCH - BW / 2, 1), height.div(-2).add(CY)),
-        width: BW,
+      const bar = n.shape_2d({
+        position: vec2(CX + (i - half) * PITCH - BAR_W / 2, height.div(-2).add(CY)),
+        width: BAR_W,
         height,
-        border_radius: BW / 2,
-        fill_paint: RAMP[Math.min(3, Math.trunc(centre * 4))]!,
+        border_radius: BAR_W / 2,
       });
+      return fill(bar, RAMP[Math.min(RAMP.length - 1, Math.trunc(fromMiddle * RAMP.length))]!);
     });
-    return stack(bg(INK), ...bars);
+    return stack(bg(INK), render(...bars));
   },
 });
