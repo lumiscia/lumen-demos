@@ -138,6 +138,19 @@ importers:
 
   bench/workload: {}
 
+  captions:
+    dependencies:
+      '@lumen-demos/fonts':
+        specifier: workspace:*
+        version: link:../fonts
+      '@lumiscia/lumen-shared':
+        specifier: 'catalog:'
+        version: 0.6.0-beta.3
+    devDependencies:
+      '@lumen-demos/tooling':
+        specifier: workspace:*
+        version: link:../tooling
+
   chat-story:
     dependencies:
       '@lumen-demos/fonts':
@@ -152,6 +165,19 @@ importers:
         version: link:../tooling
 
   diorama:
+    dependencies:
+      '@lumen-demos/fonts':
+        specifier: workspace:*
+        version: link:../fonts
+      '@lumiscia/lumen-shared':
+        specifier: 'catalog:'
+        version: 0.6.0-beta.3
+    devDependencies:
+      '@lumen-demos/tooling':
+        specifier: workspace:*
+        version: link:../tooling
+
+  emu-war:
     dependencies:
       '@lumen-demos/fonts':
         specifier: workspace:*
@@ -205,6 +231,32 @@ importers:
         specifier: workspace:*
         version: link:../tooling
 
+  listing:
+    dependencies:
+      '@lumen-demos/fonts':
+        specifier: workspace:*
+        version: link:../fonts
+      '@lumiscia/lumen-shared':
+        specifier: 'catalog:'
+        version: 0.6.0-beta.3
+    devDependencies:
+      '@lumen-demos/tooling':
+        specifier: workspace:*
+        version: link:../tooling
+
+  order-update:
+    dependencies:
+      '@lumen-demos/fonts':
+        specifier: workspace:*
+        version: link:../fonts
+      '@lumiscia/lumen-shared':
+        specifier: 'catalog:'
+        version: 0.6.0-beta.3
+    devDependencies:
+      '@lumen-demos/tooling':
+        specifier: workspace:*
+        version: link:../tooling
+
   overview:
     dependencies:
       '@lumen-demos/fonts':
@@ -225,6 +277,71 @@ importers:
         version: 2.0.9
 
   overview-loop:
+    dependencies:
+      '@lumen-demos/fonts':
+        specifier: workspace:*
+        version: link:../fonts
+      '@lumiscia/lumen-shared':
+        specifier: 'catalog:'
+        version: 0.6.0-beta.3
+    devDependencies:
+      '@lumen-demos/tooling':
+        specifier: workspace:*
+        version: link:../tooling
+
+  product-ad:
+    dependencies:
+      '@lumen-demos/fonts':
+        specifier: workspace:*
+        version: link:../fonts
+      '@lumiscia/lumen-shared':
+        specifier: 'catalog:'
+        version: 0.6.0-beta.3
+    devDependencies:
+      '@lumen-demos/tooling':
+        specifier: workspace:*
+        version: link:../tooling
+
+  recap:
+    dependencies:
+      '@lumen-demos/fonts':
+        specifier: workspace:*
+        version: link:../fonts
+      '@lumiscia/lumen-shared':
+        specifier: 'catalog:'
+        version: 0.6.0-beta.3
+    devDependencies:
+      '@lumen-demos/tooling':
+        specifier: workspace:*
+        version: link:../tooling
+
+  record-heat:
+    dependencies:
+      '@lumen-demos/fonts':
+        specifier: workspace:*
+        version: link:../fonts
+      '@lumiscia/lumen-shared':
+        specifier: 'catalog:'
+        version: 0.6.0-beta.3
+    devDependencies:
+      '@lumen-demos/tooling':
+        specifier: workspace:*
+        version: link:../tooling
+
+  reframe:
+    dependencies:
+      '@lumen-demos/fonts':
+        specifier: workspace:*
+        version: link:../fonts
+      '@lumiscia/lumen-shared':
+        specifier: 'catalog:'
+        version: 0.6.0-beta.3
+    devDependencies:
+      '@lumen-demos/tooling':
+        specifier: workspace:*
+        version: link:../tooling
+
+  savings:
     dependencies:
       '@lumen-demos/fonts':
         specifier: workspace:*
