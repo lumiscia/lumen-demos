@@ -25,12 +25,15 @@ export const workloadLayers = (): NodeValue<"raster">[] =>
         line_height: layer.size * 1.2,
         color: layer.color,
       });
-    return n.shape({
-      ...motion,
+    const geometry = n.shape_2d({
+      position: motion.position,
+      scale: motion.scale,
+      rotation: motion.rotation,
       geometry_kind: layer.kind,
       width: layer.width,
       height: layer.height,
       border_radius: layer.kind === "rectangle" ? (layer.radius ?? 0) : 0,
-      fill_paint: layer.color,
     });
+    const fill = n.fill_2d({ geometry, paint: layer.color, opacity: motion.opacity });
+    return n.render_2d({ drawing: fill });
   });
