@@ -1,6 +1,7 @@
 import { ease, frame, hex, nodes as n, sin, cos, tween, vec2, when } from "@lumiscia/lumen-sdk";
 
 import { render, type Raster } from "../lib/draw.js";
+import { spread } from "../layout.js";
 import { H, INK, ULTRAMARINE, W, WHITE } from "../theme.js";
 import { BUILD, SHELF } from "../timing.js";
 
@@ -15,12 +16,6 @@ function ground(): Raster {
 }
 
 const MOTES = 42;
-
-/** A repeatable spread of numbers in [0, 1). */
-const spread = (i: number, salt: number): number => {
-  const x = Math.sin(i * 127.1 + salt * 311.7) * 43758.5453;
-  return x - Math.floor(x);
-};
 
 /** Dust hanging in the shed's air, each mote drifting on its own slow loop. */
 function dust(): Raster {

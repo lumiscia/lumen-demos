@@ -1,16 +1,18 @@
 import {
   ease,
+  frame,
   hex,
   nodes as n,
+  sin,
   tween,
   vec2,
   type HexColor,
   type TextSpan,
 } from "@lumiscia/lumen-sdk";
 
-import { stack, type Raster } from "../lib/draw.js";
+import { pathData, render, stack, type Raster } from "../lib/draw.js";
 import { INPUT } from "../puzzle.js";
-import { DIM, MONO, MUTED, SANS, WHITE, faces } from "../theme.js";
+import { DIM, H, MONO, MUTED, SANS, WHITE, faces } from "../theme.js";
 import { INTRO } from "../timing.js";
 
 const LEFT = 160;
@@ -80,11 +82,41 @@ function line(
   });
 }
 
+/**
+ * Light falling through the shed's window across the pile: two flat shafts whose brightness
+ * breathes, gone once the intro clears.
+ */
+function shafts(): Raster {
+  const lit = tween(0, 1, INTRO.in, 30, ease.inOutSine).mul(tween(1, 0, INTRO.out, 24));
+  const shaft = (top: number, width: number, opacity: number, phase: number) =>
+    n.fill_2d({
+      geometry: n.path_2d({
+        data: pathData([
+          [top, -20],
+          [top + width, -20],
+          [top + width + 520 + width * 0.6, H + 20],
+          [top + 520, H + 20],
+        ]),
+      }),
+      paint: WHITE,
+      opacity: sin(frame.mul(0.045).add(phase))
+        .mul(opacity * 0.3)
+        .add(opacity)
+        .mul(lit),
+    });
+  return render(
+    shaft(1040, 190, 0.034, 0),
+    shaft(1290, 110, 0.028, 2.1),
+    shaft(1460, 60, 0.024, 4),
+  );
+}
+
 /** The day's title, its name and the problem in three lines, before the input starts. */
 export function intro(): Raster {
   const lines = LINES.map((spans, i) => line(spans, 470 + i * 76, INTRO.lines + i * INTRO.gap));
   const last = INTRO.lines + LINES.length * INTRO.gap;
   return stack(
+    shafts(),
     title(),
     line("dusty shed", 360, INTRO.in + 6),
     ...lines,

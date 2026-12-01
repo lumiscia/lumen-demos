@@ -4,6 +4,7 @@ import {
   frame,
   min,
   nodes as n,
+  sin,
   tween,
   vec2,
   when,
@@ -12,10 +13,30 @@ import {
 } from "@lumiscia/lumen-sdk";
 
 import { render, stack, type Drawing, type Raster } from "../lib/draw.js";
-import { CRATE, SHELF, STACKS, countedX, rankedX, shelfX } from "../layout.js";
+import {
+  CRATE,
+  PILE,
+  SHELF,
+  STACKS,
+  countedX,
+  pilePose,
+  rankedX,
+  shelfX,
+  spread,
+} from "../layout.js";
 import { INPUT, RANKED, TALLY, WINNERS, before } from "../puzzle.js";
 import { MONO, OUTLINE, WHITE, faces } from "../theme.js";
-import { HOP, LOCK, RERANK, hops, lands, shelved } from "../timing.js";
+import {
+  HOP,
+  LOCK,
+  PILE as PILE_TIMING,
+  RERANK,
+  SHELF as SHELF_TIMING,
+  hops,
+  lands,
+  piled,
+  shelved,
+} from "../timing.js";
 
 const S = CRATE.size;
 const HALF = S / 2;
@@ -92,58 +113,82 @@ function settle(id: number, level: number): Expr<number> {
   return won(id) ? arc(28, at, 16) : tween(0, 760, at, 28, ease.inCubic);
 }
 
-/** Crate `i`: it pops onto the shelf, hops onto its stack and squashes as it lands. */
+/** A squash that springs back to 1 from `at`, and 1 before it. */
+const squash = (from: number, at: number): Expr<number> =>
+  when(frame.gte(at), tween(from, 1, at, 12, ease.outBack), 1);
+
+/**
+ * Crate `i`: it falls into the pile during the intro, flies onto the shelf as the intro clears,
+ * hops onto its stack and squashes each time it lands.
+ */
 function placed(id: number, i: number): Drawing {
+  const pose = pilePose(i);
   const level = before(id, i);
+  const fall = piled(i);
+  const heaped = fall + PILE_TIMING.drop;
+  const fly = shelved(i);
   const hop = hops(i);
   const land = lands(i);
-  const x = tween(shelfX(i), 0, hop, HOP.flight, ease.inOutSine).add(
-    tween(0, 1, hop, HOP.flight, ease.inOutSine).mul(stackX(id)),
-  );
-  const y = tween(SHELF.y - 50, SHELF.y, shelved(i), 12, ease.outCubic)
+  const shelving = tween(0, 1, fly, SHELF_TIMING.flight, ease.inOutCubic);
+  const hopping = tween(0, 1, hop, HOP.flight, ease.inOutSine);
+  const x = shelving
+    .mul(shelfX(i) - pose.x)
+    .add(pose.x)
+    .mul(hopping.mul(-1).add(1))
+    .add(hopping.mul(stackX(id)));
+  const y = tween(-140, pose.y, fall, PILE_TIMING.drop, ease.inQuad)
+    .add(shelving.mul(SHELF.y - pose.y))
+    .add(arc(90, fly, SHELF_TIMING.flight))
     .add(tween(0, STACKS.base - level * S - SHELF.y, hop, HOP.flight, ease.inQuad))
     .add(arc(120, hop, HOP.flight))
     .add(settle(id, level));
-  const size = tween(0, 1, shelved(i), 12, ease.outBack).mul(
-    tween(SHELF.scale, 1, hop, HOP.flight, ease.inOutSine),
+  const size = tween(PILE.scale, SHELF.scale, fly, SHELF_TIMING.flight, ease.inOutCubic).add(
+    tween(0, 1 - SHELF.scale, hop, HOP.flight, ease.inOutSine),
   );
   const landed = frame.gte(land);
+  const sway = sin(frame.mul(0.05).add(spread(i, 9) * 6.28)).mul(tween(1.5, 0, fly, 12));
   return n.merge_2d({
     drawings: crate(id),
     position: vec2(x, y),
+    rotation: tween(pose.rotation, 0, fly, SHELF_TIMING.flight, ease.inOutCubic).add(sway),
     scale: vec2(
-      size.mul(when(landed, tween(1.14, 1, land, 12, ease.outBack), 1)),
-      size.mul(when(landed, tween(0.8, 1, land, 12, ease.outBack), 1)),
+      size.mul(when(landed, squash(1.14, land), squash(1.14, heaped))),
+      size.mul(when(landed, squash(0.8, land), squash(0.8, heaped))),
     ),
   });
 }
 
-/** Four puffs of dust kicked out from under crate `i` as it lands. */
-function puffs(id: number, i: number): Drawing[] {
-  const land = lands(i);
-  const y = STACKS.base - before(id, i) * S;
-  const shown = when(frame.gte(land), tween(0.75, 0, land, 18, ease.outCubic), 0);
+/** Four puffs of dust kicked out from under a crate `half` wide landing at (`x`, `y`) on `at`. */
+function puffs(x: number, y: number, at: number, half: number): Drawing[] {
+  const shown = when(frame.gte(at), tween(0.75, 0, at, 18, ease.outCubic), 0);
   return [-1, -0.6, 0.6, 1].map((side) => {
-    const size = tween(8, 22 - Math.abs(side) * 6, land, 18, ease.outCubic);
+    const size = tween(8, 22 - Math.abs(side) * 6, at, 18, ease.outCubic);
     return n.fill_2d({
       geometry: n.shape_2d({
         geometry_kind: "ellipse",
         width: size,
         height: size,
         position: vec2(
-          tween(
-            countedX(id) + side * (HALF + 4),
-            countedX(id) + side * (HALF + 40),
-            land,
-            18,
-            ease.outCubic,
-          ).sub(size.mul(0.5)),
-          tween(y - 4, y - 18 + Math.abs(side) * 6, land, 18, ease.outCubic).sub(size.mul(0.5)),
+          tween(x + side * (half + 4), x + side * (half + 40), at, 18, ease.outCubic).sub(
+            size.mul(0.5),
+          ),
+          tween(y - 4, y - 18 + Math.abs(side) * 6, at, 18, ease.outCubic).sub(size.mul(0.5)),
         ),
       }),
       paint: WHITE,
       opacity: shown,
     });
+  });
+}
+
+/** Dust from every landing: into the pile during the intro, then onto the stacks. */
+function landings(): Drawing[] {
+  return INPUT.flatMap((id, i) => {
+    const pose = pilePose(i);
+    return [
+      ...puffs(pose.x, pose.y, piled(i) + PILE_TIMING.drop, HALF * PILE.scale),
+      ...puffs(countedX(id), STACKS.base - before(id, i) * S, lands(i), HALF),
+    ];
   });
 }
 
@@ -161,7 +206,9 @@ function planks(): Drawing[] {
         border_radius: 3,
       }),
       paint: PLANK,
-      opacity: tween(0, 1, shelved(0), 10).sub(tween(0, 1, lands(INPUT.length - 1), 12)),
+      opacity: tween(0, 1, shelved(INPUT.length - 1) + SHELF_TIMING.flight - 8, 10).sub(
+        tween(0, 1, lands(INPUT.length - 1), 12),
+      ),
     }),
     n.fill_2d({
       geometry: n.shape_2d({
@@ -208,11 +255,7 @@ function count(id: number): Raster {
 /** The input on its shelf, read one crate at a time into a stack per ID. */
 export function crates(): Raster {
   return stack(
-    render(
-      ...planks(),
-      ...INPUT.flatMap((id, i) => puffs(id, i)),
-      ...INPUT.map((id, i) => placed(id, i)),
-    ),
+    render(...planks(), ...landings(), ...INPUT.map((id, i) => placed(id, i))),
     ...TALLY.map((entry) => count(entry.id)),
   );
 }

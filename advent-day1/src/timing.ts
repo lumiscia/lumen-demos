@@ -8,12 +8,23 @@ export const FPS = 30;
  */
 export const INTRO = { in: 2, lines: 20, gap: 16, out: 140, settle: 24 } as const;
 
-/** The ground turns from ink to ultramarine as the crates drop onto the shelf. */
-export const SHELF = { first: INTRO.out + 8, step: 2, drop: 14 } as const;
-export const shelved = (i: number): number => SHELF.first + i * SHELF.step;
+/** During the intro the crates fall one at a time into a pile, landing `drop` frames after they fall. */
+export const PILE = { first: INTRO.lines, step: 3, drop: 14 } as const;
+export const piled = (i: number): number => PILE.first + i * PILE.step;
+
+/**
+ * As the intro clears they fly from the pile onto the shelf, top of the pile first, and the
+ * ground turns ultramarine.
+ */
+export const SHELF = { first: INTRO.out + 4, step: 2, flight: 24 } as const;
+export const shelved = (i: number): number => SHELF.first + (INPUT.length - 1 - i) * SHELF.step;
 
 /** Each crate hops from the shelf onto its stack, `step` frames after the one before. */
-export const HOP = { first: shelved(INPUT.length - 1) + 22, step: 5, flight: 14 } as const;
+export const HOP = {
+  first: shelved(0) + SHELF.flight + 10,
+  step: 5,
+  flight: 14,
+} as const;
 export const hops = (i: number): number => HOP.first + i * HOP.step;
 export const lands = (i: number): number => hops(i) + HOP.flight;
 

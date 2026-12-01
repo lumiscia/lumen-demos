@@ -4,6 +4,33 @@ import { W } from "./theme.js";
 /** A crate's front face is `size` square; its top and side run back by `depth`. */
 export const CRATE = { size: 84, depth: [16, -12] as const, label: 34 } as const;
 
+/**
+ * The pile the crates fall into during the intro: rows of 6, 5, 4, 3, 2 and 1 from the floor up,
+ * filled in input order, each crate a little off true.
+ */
+export const PILE = { centre: 1450, base: 960, pitch: 94, rise: 76, scale: 0.9 } as const;
+
+/** A repeatable spread of numbers in [0, 1). */
+export const spread = (i: number, salt: number): number => {
+  const x = Math.sin(i * 127.1 + salt * 311.7) * 43758.5453;
+  return x - Math.floor(x);
+};
+
+export function pilePose(i: number): { x: number; y: number; rotation: number } {
+  let row = 0;
+  let first = 0;
+  while (first + (6 - row) <= i) {
+    first += 6 - row;
+    row += 1;
+  }
+  const across = 6 - row;
+  return {
+    x: PILE.centre + (i - first - (across - 1) / 2) * PILE.pitch + (spread(i, 7) - 0.5) * 14,
+    y: PILE.base - row * PILE.rise,
+    rotation: (spread(i, 8) - 0.5) * 14,
+  };
+}
+
 /** The shelf the input is laid out on, its crates drawn at `scale`. */
 export const SHELF = { y: 300, pitch: 82, scale: 0.62 } as const;
 export const shelfX = (i: number): number => W / 2 + (i - (INPUT.length - 1) / 2) * SHELF.pitch;
