@@ -57,32 +57,33 @@ pnpm render --frame 176     # output/frame-176.png
 
 ## What's in this repository
 
-| Directory         | Role                                                                |
-| ----------------- | ------------------------------------------------------------------- |
-| `overview/`       | “A video is a file”, what Lumen is, cut to music                    |
-| `launch/`         | The launch film, in cut paper                                       |
-| `explainers/`     | The explainer reel                                                  |
-| `type-3d/`        | “Type in depth”, a 3D type edit                                     |
-| `year-in-review/` | A year-in-review recap card built from one row of data              |
-| `overview-loop/`  | Landing loop: a node pipeline that makes frames                     |
-| `chat-story/`     | Landing loop: a chat about making a tiny video                      |
-| `bar-chart/`      | Landing loop: bars re-ranking on every beat                         |
-| `graph-sim/`      | Landing loop: Fourier circles drawing a flower                      |
-| `diorama/`        | Landing loop: a pixel-art floating island                           |
-| `reframe/`        | One generated clip reframed into reels, feed and YouTube cuts       |
-| `captions/`       | A talking-head clip with word-by-word captions and punch-ins        |
-| `emu-war/`        | A stick-figure history short over still footage, with word captions |
-| `order-update/`   | A hand-drawn delivery update, rendered from one order record        |
-| `savings/`        | A hand-drawn explainer: $5 a day grows over ten years               |
-| `record-heat/`    | A news chart of NASA's global temperature record                    |
-| `recap/`          | A running app's year-end recap, from one row of data                |
-| `product-ad/`     | Three ad variants from one template and one product clip            |
-| `listing/`        | A just-listed real estate video over four room shots                |
-| `turntable/`      | A product turntable: a glTF chair, its name and price, from one row |
-| `fonts/`          | Bundled typefaces, passed to `lumen` with `--font-dir`              |
-| `bench/`          | The same workload timed in Lumen, Remotion and HyperFrames          |
+| Directory              | Role                                                                    |
+| ---------------------- | ----------------------------------------------------------------------- |
+| `overview/`            | “A video is a file”, what Lumen is, cut to music                        |
+| `launch/`              | The launch film, in cut paper                                           |
+| `explainers/`          | The explainer reel                                                      |
+| `type-3d/`             | “Type in depth”, a 3D type edit                                         |
+| `year-in-review/`      | A year-in-review recap card built from one row of data                  |
+| `overview-loop/`       | Landing loop: a node pipeline that makes frames                         |
+| `chat-story/`          | Landing loop: a chat about making a tiny video                          |
+| `bar-chart/`           | Landing loop: bars re-ranking on every beat                             |
+| `graph-sim/`           | Landing loop: Fourier circles drawing a flower                          |
+| `diorama/`             | Landing loop: a pixel-art floating island                               |
+| `reframe/`             | One generated clip reframed into reels, feed and YouTube cuts           |
+| `captions/`            | A talking-head clip with word-by-word captions and punch-ins            |
+| `emu-war/`             | A stick-figure history short over still footage, with word captions     |
+| `order-update/`        | A hand-drawn delivery update, rendered from one order record            |
+| `savings/`             | A hand-drawn explainer: $5 a day grows over ten years                   |
+| `record-heat/`         | A news chart of NASA's global temperature record                        |
+| `recap/`               | A running app's year-end recap, from one row of data                    |
+| `product-ad/`          | Three ad variants from one template and one product clip                |
+| `listing/`             | A just-listed real estate video over four room shots                    |
+| `turntable/`           | A product turntable: a glTF chair, its name and price, from one row     |
+| `advent-of-code-2026/` | Advent of Code 2026 puzzles on their public examples, a package per day |
+| `fonts/`               | Bundled typefaces, passed to `lumen` with `--font-dir`                  |
+| `bench/`               | The same workload timed in Lumen, Remotion and HyperFrames              |
 
-Every other top-level directory with a `package.json` is a composition. Its `src/main.ts` renders it, and everything it uses lives in its own `src/`.
+Every other top-level directory with a `package.json` is a composition, as is each day under `advent-of-code-2026/`. Its `src/main.ts` renders it, and everything it uses lives in its own `src/`.
 
 ## Benchmark
 
