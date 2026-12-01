@@ -10,7 +10,7 @@ import {
 
 import { stack, type Raster } from "../lib/draw.js";
 import { INPUT } from "../puzzle.js";
-import { DIM, MONO, MUTED, SANS, TEXT } from "../theme.js";
+import { DIM, MONO, MUTED, SANS, WHITE, faces } from "../theme.js";
 import { INTRO } from "../timing.js";
 
 const LEFT = 160;
@@ -19,17 +19,17 @@ const LEFT = 160;
 const LINES: readonly (readonly TextSpan[])[] = [
   [
     { text: "the input is a list of " },
-    { text: "container ids", color: TEXT },
+    { text: "container ids", color: faces(57).front },
     { text: ", one per line." },
   ],
   [
     { text: "find the " },
-    { text: "three", color: TEXT },
+    { text: "three", color: faces(76).front },
     { text: " that appear " },
-    { text: "most often", color: TEXT },
+    { text: "most often", color: faces(43).front },
     { text: "," },
   ],
-  [{ text: "then " }, { text: "multiply", color: TEXT }, { text: " them together." }],
+  [{ text: "then " }, { text: "multiply", color: faces(55).front }, { text: " them together." }],
 ];
 
 const leaving = tween(1, 0, INTRO.out, 12, ease.inCubic);
@@ -47,7 +47,7 @@ function title(): Raster {
     font_family: SANS,
     font_weight: 500,
     font_size: settle(70, 32),
-    color: tween(hex(TEXT), hex(MUTED), INTRO.out, INTRO.settle),
+    color: tween(hex(WHITE), hex("#FFFFFFB3"), INTRO.out, INTRO.settle),
     position: vec2(
       settle(LEFT, 96),
       settle(260, 84).add(tween(16, 0, INTRO.in, 14, ease.outCubic)),

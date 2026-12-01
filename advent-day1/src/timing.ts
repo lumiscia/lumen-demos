@@ -1,4 +1,4 @@
-import { INPUT } from "./puzzle.js";
+import { INPUT, RANKED } from "./puzzle.js";
 
 export const FPS = 30;
 
@@ -6,24 +6,27 @@ export const FPS = 30;
  * The intro: the day's title comes up, the problem's lines follow `gap` frames apart from
  * `lines`, and at `out` the title shrinks into the corner as the lines clear.
  */
-export const INTRO = { in: 2, lines: 20, gap: 16, out: 150, settle: 24 } as const;
+export const INTRO = { in: 2, lines: 20, gap: 16, out: 140, settle: 24 } as const;
 
-/** The frame the bars' baseline and labels come in. */
-export const PUZZLE = INTRO.out + 12;
+/** The ground turns from ink to ultramarine as the crates drop onto the shelf. */
+export const SHELF = { first: INTRO.out + 8, step: 2, drop: 14 } as const;
+export const shelved = (i: number): number => SHELF.first + i * SHELF.step;
 
-/** Frames between IDs leaving the tape, and the frames each takes to drop into its bar. */
-export const STREAM = { first: PUZZLE + 16, step: 7, flight: 12 } as const;
+/** Each crate hops from the shelf onto its stack, `step` frames after the one before. */
+export const HOP = { first: shelved(INPUT.length - 1) + 22, step: 5, flight: 14 } as const;
+export const hops = (i: number): number => HOP.first + i * HOP.step;
+export const lands = (i: number): number => hops(i) + HOP.flight;
 
-/** The frame ID `i` leaves the tape, and the frame it lands in its bar. */
-export const leaves = (i: number): number => STREAM.first + i * STREAM.step;
-export const lands = (i: number): number => leaves(i) + STREAM.flight;
+/** The stacks slide into order, tallest first, `stagger` frames apart by rank. */
+export const RERANK = { at: lands(INPUT.length - 1) + 12, frames: 26, stagger: 3 } as const;
+/** The three tallest bounce, and the rest fall away to make room. */
+export const LOCK = RERANK.at + RERANK.frames + RERANK.stagger * (RANKED.length - 1) + 4;
 
-const LAST_LANDING = lands(INPUT.length - 1);
+/** The box grows one side at a time, each side's ID flying up into the equation as it does. */
+export const BUILD = {
+  ground: LOCK + 16,
+  sides: [LOCK + 30, LOCK + 58, LOCK + 92] as const,
+  frames: [20, 26, 32] as const,
+} as const;
 
-/** The three most frequent bars turn red and the rest fall back. */
-export const LOCK = LAST_LANDING + 14;
-/** The tape clears, the three IDs fly up and multiply out. */
-export const EQUATION = LOCK + 26;
-export const ANSWER_IN = EQUATION + 34;
-
-export const FRAMES = ANSWER_IN + 75;
+export const FRAMES = BUILD.sides[2] + BUILD.frames[2] + 75;

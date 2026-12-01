@@ -3,17 +3,37 @@ import type { HexColor } from "@lumiscia/lumen-sdk";
 export const W = 1920;
 export const H = 1080;
 
-/** Graphite greys with one red, kept for the three IDs that win. */
-export const GROUND: HexColor = "#0E1110";
-export const TEXT: HexColor = "#EEF1EF";
-export const MUTED: HexColor = "#7C8580";
-export const DIM: HexColor = "#4A524E";
-export const FAINT: HexColor = "#252B28";
-export const BAR: HexColor = "#3B433F";
-/** A bar or chip the moment an ID lands on it. */
-export const FLASH: HexColor = "#FFFFFF";
-/** The three most frequent IDs once they lock in. */
-export const ACCENT: HexColor = "#E5484D";
+/** The ground: ink for the problem and the answer, ultramarine while the crates are counted. */
+export const INK: HexColor = "#111318";
+export const ULTRAMARINE: HexColor = "#2D46CF";
+
+export const WHITE: HexColor = "#F4F6FA";
+export const MUTED: HexColor = "#8A8F99";
+export const DIM: HexColor = "#4B505A";
+/** Crate outlines and labels. */
+export const OUTLINE: HexColor = "#141526";
+
+/** A crate's three visible faces, lit from the upper left. */
+export interface Faces {
+  readonly top: HexColor;
+  readonly front: HexColor;
+  readonly side: HexColor;
+}
+
+/** Each container ID's crate colour; the three that win keep theirs to the end. */
+export const CRATES: Readonly<Record<number, Faces>> = {
+  43: { top: "#FF8A8F", front: "#F2545B", side: "#B8323C" },
+  45: { top: "#DDF59A", front: "#B8E35A", side: "#7FA834" },
+  55: { top: "#B8E3FF", front: "#7CC6FE", side: "#4C93CF" },
+  57: { top: "#FFE58A", front: "#FFD23F", side: "#C99C12" },
+  76: { top: "#A6F5D8", front: "#4FE3B0", side: "#23A57B" },
+  78: { top: "#FFFFFF", front: "#E6EBF4", side: "#AAB5CA" },
+};
+
+export const faces = (id: number): Faces => CRATES[id] ?? CRATES[78]!;
+
+/** The box the three IDs measure out: its three faces as light falls on them. */
+export const BOX_FACES = { top: "#EEF2F8", right: "#BAC5DA", left: "#8693AE" } as const;
 
 export const SANS = "Inter";
 export const MONO = "Geist Mono";

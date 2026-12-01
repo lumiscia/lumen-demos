@@ -79,7 +79,7 @@ pnpm render --frame 176     # output/frame-176.png
 | `product-ad/`     | Three ad variants from one template and one product clip            |
 | `listing/`        | A just-listed real estate video over four room shots                |
 | `turntable/`      | A product turntable: a glTF chair, its name and price, from one row |
-| `advent-day1/`    | Advent of Code 2026 day 1 on the example input, tallied as bars     |
+| `advent-day1/`    | Advent of Code 2026 day 1 on the example input, as stacked crates   |
 | `fonts/`          | Bundled typefaces, passed to `lumen` with `--font-dir`              |
 | `bench/`          | The same workload timed in Lumen, Remotion and HyperFrames          |
 
