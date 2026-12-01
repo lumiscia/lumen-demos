@@ -35,9 +35,20 @@ import {
   slotX,
   stackY,
 } from "../layout.js";
-import { IDS, INPUT, RANKED, WINNERS, before } from "../puzzle.js";
+import { IDS, INPUT, RANKED, WINNERS, before, countOf } from "../puzzle.js";
 import { NUMBER_STYLE, OUTLINE, WHITE, faces } from "../theme.js";
-import { FALL, HOP, LOCK, RERANK, SHELVE, falls, hops, lands, shelves } from "../timing.js";
+import {
+  FALL,
+  HOP,
+  LAST_LANDING,
+  LOCK,
+  RERANK,
+  SHELVE,
+  falls,
+  hops,
+  lands,
+  shelves,
+} from "../timing.js";
 
 const S = CRATE.size;
 const HALF = S / 2;
@@ -129,6 +140,9 @@ const arc = (height: number, at: number, frames: number): Expr<number> =>
 
 const won = (id: number): boolean => WINNERS.includes(id);
 
+/** How many crates already stand on crate `i`'s stack when it lands: those of its ID to its right. */
+const below = (id: number, i: number): number => countOf(id) - before(id, i) - 1;
+
 /** Where a stack stands: in ID order while counted, then sliding into rank. */
 const stackX = (id: number): Expr<number> =>
   tween(
@@ -155,7 +169,7 @@ const squash = (from: number, at: number): Expr<number> =>
  */
 function placed(id: number, i: number): Drawing {
   const pose = pilePose(i);
-  const level = before(id, i);
+  const level = below(id, i);
   const heaped = falls(i) + FALL.drop;
   const fly = shelves(i);
   const hop = hops(i);
@@ -209,7 +223,7 @@ const landings = (): Drawing[] =>
     const pose = pilePose(i);
     return [
       puffs(pose.x, pose.y, falls(i) + FALL.drop, HALF * PILE.scale),
-      puffs(countedX(id), stackY(before(id, i)), lands(i), HALF),
+      puffs(countedX(id), stackY(below(id, i)), lands(i), HALF),
     ];
   });
 
@@ -229,7 +243,7 @@ const plank = (left: number, right: number, y: number, opacity: Expr<number>): D
 /** The shelf under the input while it is read, and the floor under the stacks until the lock. */
 function planks(): Drawing[] {
   const first = shelves(INPUT.length - 1) + SHELVE.flight - 8;
-  const last = lands(INPUT.length - 1);
+  const last = LAST_LANDING;
   return [
     during(
       first,
@@ -278,8 +292,12 @@ function count(id: number): Raster {
 
 /** The input on its shelf, read one crate at a time into a stack per ID. */
 export function crates(): Raster {
-  return stack(
-    render(...planks(), ...landings(), ...INPUT.map((id, i) => placed(id, i))),
-    ...IDS.map(count),
-  );
+  const all = INPUT.map((id, i) => placed(id, i));
+  // The pile fills in input order and the stacks from the end of it, so each draws its lowest
+  // crates first; the order flips while every crate sits apart on the shelf.
+  const ordered = n.switch_2d({
+    selected_layer: when(frame.lt(HOP.first), 0, 1),
+    drawings: [n.merge_2d({ drawings: all }), n.merge_2d({ drawings: [...all].reverse() })],
+  });
+  return stack(render(...planks(), ...landings(), ordered), ...IDS.map(count));
 }

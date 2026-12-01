@@ -19,13 +19,15 @@ export const falls = (i: number): number => FALL.first + i * FALL.step;
 export const SHELVE = { first: INTRO.out + 4, step: 2, flight: 24 } as const;
 export const shelves = (i: number): number => SHELVE.first + (INPUT.length - 1 - i) * SHELVE.step;
 
-/** Each crate hops from the shelf onto its stack, `step` frames after the one before. */
+/** The crates hop from the shelf onto their stacks right to left, `step` frames apart. */
 export const HOP = { first: shelves(0) + SHELVE.flight + 10, step: 5, flight: 14 } as const;
-export const hops = (i: number): number => HOP.first + i * HOP.step;
+export const hops = (i: number): number => HOP.first + (INPUT.length - 1 - i) * HOP.step;
 export const lands = (i: number): number => hops(i) + HOP.flight;
+/** The leftmost crate lands last. */
+export const LAST_LANDING = lands(0);
 
 /** The stacks slide into order, tallest first, `stagger` frames apart by rank. */
-export const RERANK = { at: lands(INPUT.length - 1) + 12, frames: 26, stagger: 3 } as const;
+export const RERANK = { at: LAST_LANDING + 12, frames: 26, stagger: 3 } as const;
 /** The three tallest bounce, and the rest fall away to make room. */
 export const LOCK = RERANK.at + RERANK.frames + RERANK.stagger * (RANKED.length - 1) + 4;
 
