@@ -20,7 +20,7 @@ the whole time.
 - `src/puzzle.ts`, `src/theme.ts`, `src/layout.ts`, `src/timing.ts`: the input, its tally and
   answer; palette and crate colours; where the shelf, stacks, box and equation sit; the cue sheet.
 - `src/scenes/`: the ground and dust, the intro, the crates, the box and the equation.
-- `src/lib/draw.ts`: layering and path helpers.
+- `src/lib/draw.ts`: layering, gating, path and spread helpers.
 
 ```sh
 pnpm check

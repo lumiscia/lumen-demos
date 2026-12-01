@@ -14,14 +14,14 @@ export const DIM: HexColor = "#4B505A";
 export const OUTLINE: HexColor = "#141526";
 
 /** A crate's three visible faces, lit from the upper left. */
-export interface Faces {
+interface Faces {
   readonly top: HexColor;
   readonly front: HexColor;
   readonly side: HexColor;
 }
 
 /** Each container ID's crate colour; the three that win keep theirs to the end. */
-export const CRATES: Readonly<Record<number, Faces>> = {
+const CRATES: Readonly<Record<number, Faces>> = {
   43: { top: "#FF8A8F", front: "#F2545B", side: "#B8323C" },
   45: { top: "#DDF59A", front: "#B8E35A", side: "#7FA834" },
   55: { top: "#B8E3FF", front: "#7CC6FE", side: "#4C93CF" },
@@ -30,10 +30,22 @@ export const CRATES: Readonly<Record<number, Faces>> = {
   78: { top: "#FFFFFF", front: "#E6EBF4", side: "#AAB5CA" },
 };
 
-export const faces = (id: number): Faces => CRATES[id] ?? CRATES[78]!;
+export function faces(id: number): Faces {
+  const tones = CRATES[id];
+  if (!tones) throw new Error(`No crate colour for ID ${id}.`);
+  return tones;
+}
 
 /** The box the three IDs measure out: its three faces as light falls on them. */
 export const BOX_FACES = { top: "#EEF2F8", right: "#BAC5DA", left: "#8693AE" } as const;
 
 export const SANS = "Inter";
 export const MONO = "Geist Mono";
+
+/** Numbers set in the monospaced face, centred on their position. */
+export const NUMBER_STYLE = {
+  font_family: MONO,
+  font_weight: 600,
+  alignment_horizontal: "center",
+  alignment_vertical: "middle",
+} as const;

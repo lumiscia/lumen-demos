@@ -8,7 +8,7 @@ const { values } = parseArgs({ options: { frame: { type: "string" } } });
 const frame = values.frame === undefined ? undefined : Number(values.frame);
 
 await render(createFilm(), {
-  fontDir: "../fonts",
+  fontDir: "../../fonts",
   // Flat colour and fine type band and blur at the default bitrate.
   ...(frame === undefined
     ? { output: "output/render.mp4", quality: "high" }

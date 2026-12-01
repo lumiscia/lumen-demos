@@ -1,7 +1,6 @@
 import {
   ease,
   frame,
-  hex,
   nodes as n,
   sin,
   tween,
@@ -10,7 +9,8 @@ import {
   type TextSpan,
 } from "@lumiscia/lumen-sdk";
 
-import { pathData, render, stack, type Raster } from "../lib/draw.js";
+import { during, pathData, render, stack, type Drawing, type Raster } from "../lib/draw.js";
+import { PILE } from "../layout.js";
 import { INPUT } from "../puzzle.js";
 import { DIM, H, MONO, MUTED, SANS, WHITE, faces } from "../theme.js";
 import { INTRO } from "../timing.js";
@@ -49,12 +49,12 @@ function title(): Raster {
     font_family: SANS,
     font_weight: 500,
     font_size: settle(70, 32),
-    color: tween(hex(WHITE), hex("#FFFFFFB3"), INTRO.out, INTRO.settle),
+    color: WHITE,
     position: vec2(
       settle(LEFT, 96),
       settle(260, 84).add(tween(16, 0, INTRO.in, 14, ease.outCubic)),
     ),
-    opacity: tween(0, 1, INTRO.in, 10),
+    opacity: tween(0, 1, INTRO.in, 10).mul(tween(1, 0.7, INTRO.out, INTRO.settle)),
   });
 }
 
@@ -83,13 +83,14 @@ function line(
 }
 
 /**
- * Light falling through the shed's window across the pile: two flat shafts whose brightness
- * breathes, gone once the intro clears.
+ * Light falling through the shed's window across the pile: three flat shafts, set from where the
+ * pile stands, whose brightness breathes until the intro clears.
  */
 function shafts(): Raster {
   const lit = tween(0, 1, INTRO.in, 30, ease.inOutSine).mul(tween(1, 0, INTRO.out, 24));
-  const shaft = (top: number, width: number, opacity: number, phase: number) =>
-    n.fill_2d({
+  const shaft = (offset: number, width: number, opacity: number, phase: number): Drawing => {
+    const top = PILE.centre + offset;
+    return n.fill_2d({
       geometry: n.path_2d({
         data: pathData([
           [top, -20],
@@ -104,10 +105,15 @@ function shafts(): Raster {
         .add(opacity)
         .mul(lit),
     });
+  };
   return render(
-    shaft(1040, 190, 0.034, 0),
-    shaft(1290, 110, 0.028, 2.1),
-    shaft(1460, 60, 0.024, 4),
+    during(
+      0,
+      INTRO.out + 24,
+      shaft(-410, 190, 0.034, 0),
+      shaft(-160, 110, 0.028, 2.1),
+      shaft(10, 60, 0.024, 4),
+    ),
   );
 }
 

@@ -1,16 +1,15 @@
-import { ease, frame, hex, nodes as n, sin, cos, tween, vec2, when } from "@lumiscia/lumen-sdk";
+import { ease, frame, hex, nodes as n, cos, sin, tween, vec2, when } from "@lumiscia/lumen-sdk";
 
-import { render, type Raster } from "../lib/draw.js";
-import { spread } from "../layout.js";
+import { render, spread, type Raster } from "../lib/draw.js";
 import { H, INK, ULTRAMARINE, W, WHITE } from "../theme.js";
-import { BUILD, SHELF } from "../timing.js";
+import { INK_AGAIN, SHELVE } from "../timing.js";
 
 /** Ink for the problem, ultramarine while the crates are counted, and ink again for the box. */
 function ground(): Raster {
   const paint = when(
-    frame.lt(BUILD.ground),
-    tween(hex(INK), hex(ULTRAMARINE), SHELF.first - 6, 24, ease.inOutSine),
-    tween(hex(ULTRAMARINE), hex(INK), BUILD.ground, 24, ease.inOutSine),
+    frame.lt(INK_AGAIN),
+    tween(hex(INK), hex(ULTRAMARINE), SHELVE.first - 6, 24, ease.inOutSine),
+    tween(hex(ULTRAMARINE), hex(INK), INK_AGAIN, 24, ease.inOutSine),
   );
   return n.background({ paint });
 }

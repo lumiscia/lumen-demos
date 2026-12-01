@@ -1,4 +1,4 @@
-import { INPUT, RANKED } from "./puzzle.js";
+import { INPUT, RANKED, type Place } from "./puzzle.js";
 
 export const FPS = 30;
 
@@ -9,22 +9,18 @@ export const FPS = 30;
 export const INTRO = { in: 2, lines: 20, gap: 16, out: 140, settle: 24 } as const;
 
 /** During the intro the crates fall one at a time into a pile, landing `drop` frames after they fall. */
-export const PILE = { first: INTRO.lines, step: 3, drop: 14 } as const;
-export const piled = (i: number): number => PILE.first + i * PILE.step;
+export const FALL = { first: INTRO.lines, step: 3, drop: 14 } as const;
+export const falls = (i: number): number => FALL.first + i * FALL.step;
 
 /**
  * As the intro clears they fly from the pile onto the shelf, top of the pile first, and the
  * ground turns ultramarine.
  */
-export const SHELF = { first: INTRO.out + 4, step: 2, flight: 24 } as const;
-export const shelved = (i: number): number => SHELF.first + (INPUT.length - 1 - i) * SHELF.step;
+export const SHELVE = { first: INTRO.out + 4, step: 2, flight: 24 } as const;
+export const shelves = (i: number): number => SHELVE.first + (INPUT.length - 1 - i) * SHELVE.step;
 
 /** Each crate hops from the shelf onto its stack, `step` frames after the one before. */
-export const HOP = {
-  first: shelved(0) + SHELF.flight + 10,
-  step: 5,
-  flight: 14,
-} as const;
+export const HOP = { first: shelves(0) + SHELVE.flight + 10, step: 5, flight: 14 } as const;
 export const hops = (i: number): number => HOP.first + i * HOP.step;
 export const lands = (i: number): number => hops(i) + HOP.flight;
 
@@ -33,11 +29,18 @@ export const RERANK = { at: lands(INPUT.length - 1) + 12, frames: 26, stagger: 3
 /** The three tallest bounce, and the rest fall away to make room. */
 export const LOCK = RERANK.at + RERANK.frames + RERANK.stagger * (RANKED.length - 1) + 4;
 
-/** The box grows one side at a time, each side's ID flying up into the equation as it does. */
-export const BUILD = {
-  ground: LOCK + 16,
-  sides: [LOCK + 30, LOCK + 58, LOCK + 92] as const,
-  frames: [20, 26, 32] as const,
-} as const;
+/** The ground turns back to ink for the box. */
+export const INK_AGAIN = LOCK + 16;
 
-export const FRAMES = BUILD.sides[2] + BUILD.frames[2] + 75;
+/** The frames each side of the box takes to grow, and the pause before the next begins. */
+const GROW = [20, 26, 32] as const;
+const PAUSE = 8;
+
+/** When winner `k`'s side of the box starts growing, and for how long. */
+const side = (k: Place) => ({
+  at: LOCK + 30 + GROW.slice(0, k).reduce((total, frames) => total + frames + PAUSE, 0),
+  frames: GROW[k],
+});
+export const SIDES = [side(0), side(1), side(2)] as const;
+
+export const FRAMES = SIDES[2].at + SIDES[2].frames + 75;
