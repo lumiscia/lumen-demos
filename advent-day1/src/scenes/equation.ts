@@ -13,7 +13,7 @@ import {
 import { stack, type Raster } from "../lib/draw.js";
 import { BARS, EQUATION, barX } from "../layout.js";
 import { ANSWER, WINNERS } from "../puzzle.js";
-import { GOLD, MONO, MUTED, TEXT, W } from "../theme.js";
+import { ACCENT, MONO, MUTED, TEXT, W } from "../theme.js";
 import { ANSWER_IN, EQUATION as AT } from "../timing.js";
 
 const FLY = 22;
@@ -49,7 +49,7 @@ function factor(k: number): Raster {
   return n.text({
     ...textStyle,
     content: token.text,
-    color: GOLD,
+    color: ACCENT,
     position: vec2(
       tween(barX(id), centre(token), at, FLY, ease.inOutCubic),
       tween(BARS.base + BARS.label, EQUATION.y, at, FLY, ease.inOutCubic),

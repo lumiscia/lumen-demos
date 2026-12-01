@@ -14,7 +14,7 @@ import {
 import { render, stack, type Raster } from "../lib/draw.js";
 import { BARS, barX } from "../layout.js";
 import { INPUT, TALLY, WINNERS } from "../puzzle.js";
-import { BAR, FAINT, FLASH, GOLD, MONO, MUTED, TEXT, W } from "../theme.js";
+import { ACCENT, BAR, DIM, FAINT, FLASH, MONO, MUTED, TEXT, W } from "../theme.js";
 import { LOCK, PUZZLE, STREAM, lands } from "../timing.js";
 
 /** The frames each copy of `id` lands in its bar. */
@@ -46,7 +46,7 @@ function bar(id: number): Raster {
     border_radius: BARS.radius,
   });
   const body = render(
-    n.fill_2d({ geometry: shape, paint: locking(BAR, won ? GOLD : FAINT) }),
+    n.fill_2d({ geometry: shape, paint: locking(BAR, won ? ACCENT : FAINT) }),
     n.fill_2d({ geometry: shape, paint: FLASH, opacity: flash }),
   );
   const label = n.text({
@@ -54,7 +54,7 @@ function bar(id: number): Raster {
     font_family: MONO,
     font_weight: 500,
     font_size: BARS.labelSize,
-    color: locking(TEXT, won ? GOLD : MUTED),
+    color: locking(TEXT, won ? ACCENT : MUTED),
     alignment_horizontal: "center",
     alignment_vertical: "middle",
     position: [x, BARS.base + BARS.label],
@@ -65,7 +65,7 @@ function bar(id: number): Raster {
     font_family: MONO,
     font_weight: 500,
     font_size: 36,
-    color: locking(MUTED, won ? GOLD : FAINT),
+    color: locking(MUTED, won ? ACCENT : DIM),
     alignment_horizontal: "center",
     alignment_vertical: "middle",
     position: vec2(x, height.mul(-1).add(BARS.base - 34)),

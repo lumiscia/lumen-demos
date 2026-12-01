@@ -3,24 +3,11 @@ import { ease, frame, hex, nodes as n, tween, vec2, when } from "@lumiscia/lumen
 import { stack, type Raster } from "../lib/draw.js";
 import { BARS, TAPE, barX, chipX } from "../layout.js";
 import { INPUT } from "../puzzle.js";
-import { FAINT, FLASH, GROUND, MONO, MUTED, SANS } from "../theme.js";
-import { LOCK, PUZZLE, STREAM, leaves } from "../timing.js";
+import { FAINT, FLASH, GROUND, MONO, MUTED } from "../theme.js";
+import { LOCK, STREAM, leaves } from "../timing.js";
 
 /** The tape clears upward just before the multiplication takes its place. */
 const clearing = tween(1, 0, LOCK + 8, 14, ease.inCubic);
-
-/** The heading in the top left corner, settling in as the puzzle starts. */
-function heading(): Raster {
-  return n.text({
-    content: "advent of code 2026, day 1",
-    font_family: SANS,
-    font_weight: 400,
-    font_size: 32,
-    color: MUTED,
-    position: vec2(96, tween(96, 84, PUZZLE, 20, ease.outCubic)),
-    opacity: tween(0, 1, PUZZLE, 12),
-  });
-}
 
 /** ID `i` dropping onto the tape as it is read, flashing, then settling back. */
 function chip(id: number, i: number): Raster {
@@ -70,5 +57,5 @@ export function stream(): Raster {
   const tokens = INPUT.map((id, i) =>
     token(id, i, INPUT.slice(0, i).filter((other) => other === id).length),
   );
-  return stack(heading(), ...INPUT.map(chip), ...tokens);
+  return stack(...INPUT.map(chip), ...tokens);
 }
