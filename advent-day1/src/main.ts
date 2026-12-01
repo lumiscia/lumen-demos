@@ -10,5 +10,7 @@ const frame = values.frame === undefined ? undefined : Number(values.frame);
 await render(createFilm(), {
   output: frame === undefined ? "output/render.mp4" : `output/frame-${frame}.png`,
   fontDir: "../fonts",
+  // Flat colour and fine type band and blur at the default bitrate.
+  quality: "high",
   ...(frame === undefined ? {} : { frame }),
 });

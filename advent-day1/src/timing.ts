@@ -2,14 +2,11 @@ import { INPUT } from "./puzzle.js";
 
 export const FPS = 30;
 
-/** The title card holds for a second, then fades as the intro comes up. */
-export const TITLE = { hold: 26, fade: 8 } as const;
-
 /**
  * The intro: the day's title comes up, the problem's lines follow `gap` frames apart from
  * `lines`, and at `out` the title shrinks into the corner as the lines clear.
  */
-export const INTRO = { in: 30, lines: 46, gap: 16, out: 170, settle: 24 } as const;
+export const INTRO = { in: 2, lines: 20, gap: 16, out: 150, settle: 24 } as const;
 
 /** The frame the bars' baseline and labels come in. */
 export const PUZZLE = INTRO.out + 12;
