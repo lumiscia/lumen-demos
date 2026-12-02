@@ -1,13 +1,27 @@
-import { cos, ease, instance, nodes as n, sin, tween, vec3, frame } from "@lumiscia/lumen-sdk";
+import {
+  cos,
+  ease,
+  instance,
+  nodes as n,
+  sin,
+  tween,
+  vec3,
+  frame,
+  type HexColor,
+} from "@lumiscia/lumen-sdk";
 
-import { during, flat, group, pulse, type Scene } from "../lib/nodes.js";
+import { during, flat, group, pulse, type Material, type Scene } from "../lib/nodes.js";
 import { FLOOR, trackAt } from "../layout.js";
-import { MONO, RAINBOW } from "../theme.js";
+import { MONO, RAINBOW, WHITE } from "../theme.js";
 import { CUES, ENCORE, JUMPS, type Cue, type Jump } from "../timing.js";
 import { colourAt } from "../puzzle.js";
 
 /** Beads left along a hop: this many for each waypoint it covers. */
 const BEADS = 7;
+
+/** A surface that shows its exact colour and casts no shadow. */
+const unshaded = (color: HexColor): Material =>
+  n.material_3d({ color, unlit: true, cast_shadows: false });
 
 /** The arc of a hop, left behind as a string of beads that goes again with the last jump. */
 function arc(cue: Cue, order: number): Scene {
@@ -38,12 +52,8 @@ function arc(cue: Cue, order: number): Scene {
       scale: vec3(size, size, size),
       scene: n.shape_3d({
         shape: "sphere",
-        size: [0.11, 0.11, 0.11],
-        material: n.material_3d({
-          color: RAINBOW[cue.hop.letter].face,
-          unlit: true,
-          cast_shadows: false,
-        }),
+        size: [0.15, 0.15, 0.15],
+        material: unshaded(RAINBOW[cue.hop.letter].face),
       }),
     }),
   );
@@ -67,15 +77,12 @@ function label(cue: Cue, order: number): Scene {
       font_family: MONO,
       font_weight: 700,
       font_size: 0.58,
-      depth: 0.06,
+      depth: 0.16,
       position: [x, y + 0.6, z],
       rotation: [-12, 10, 0],
       scale: vec3(shown, shown, shown),
-      material: n.material_3d({
-        color: RAINBOW[cue.hop.letter].face,
-        unlit: true,
-        cast_shadows: false,
-      }),
+      material: unshaded(WHITE),
+      side_material: unshaded(RAINBOW[cue.hop.letter].side),
     }),
   );
 }

@@ -1,16 +1,15 @@
 import { nodes as n } from "@lumiscia/lumen-sdk";
 
-import { group, matt, type Scene } from "../lib/nodes.js";
+import { group, leafy, matt, type Scene } from "../lib/nodes.js";
 import { LAP, PITCH, spread, trackAt } from "../layout.js";
-import { CROPS, FIELD, FURROW, SKY, SOIL, TRACK, TREE } from "../theme.js";
+import { FIELD, FURROW, SOIL, TRACK, TREES, WHITE } from "../theme.js";
+import { LAPS, plants } from "./plants.js";
 
-/** The laps of the fields laid end to end: the loop's own, and those the camera sees past it. */
-const LAPS = [-1, 0, 1, 2];
 /** How far the fields run either side of the first waypoint. */
 const REACH = LAP * 6;
 
 /** Furrows run along X on these lines behind the track, nearest first, with a lane between two fields. */
-const ROWS = [-2.7, -3.8, -4.9, -6, -7.1, -8.2, -10.8, -11.9, -13, -14.1, -15.2, -16.3];
+const ROWS = [-2.75, -3.7, -4.85, -5.75, -6.95, -8.05, -10.5, -11.75, -12.7, -13.95];
 
 const ground = (): Scene =>
   n.shape_3d({ shape: "plane", size: [REACH, 1, 140], material: matt(FIELD) });
@@ -21,7 +20,11 @@ const verge = (): Scene =>
 
 const furrows = (): Scene =>
   n.instance_3d({
-    copies: ROWS.map((z) => ({ position: [0, 0, z] })),
+    copies: ROWS.map((z, i) => ({
+      position: [0, spread(i, 25) * -0.05, z],
+      scale: [1, 0.8 + spread(i, 26) * 0.5, 0.85 + spread(i, 27) * 0.4],
+      tint: spread(i, 28) < 0.5 ? "#FFFFFF" : "#D8E8C8",
+    })),
     scene: n.shape_3d({
       shape: "cylinder",
       size: [0.34, REACH, 0.78],
@@ -29,53 +32,6 @@ const furrows = (): Scene =>
       material: matt(FURROW),
     }),
   });
-
-/** A crop planted along some of the rows, every plant a little different from the next. */
-function crop(kind: 0 | 1): Scene {
-  const perLap = 36;
-  const copies = ROWS.flatMap((z, row) =>
-    row % 2 !== kind
-      ? []
-      : LAPS.flatMap((lap) =>
-          Array.from({ length: perLap }, (_, i) => {
-            const seed = row * 50 + i;
-            const size = 0.8 + spread(seed, 1) * 0.5;
-            return {
-              position: [
-                (lap + (i + spread(seed, 2) * 0.3) / perLap) * LAP,
-                0.16,
-                z + (spread(seed, 3) - 0.5) * 0.1,
-              ] as const,
-              rotation: [0, spread(seed, 4) * 360, 0] as const,
-              scale: [size, size, size] as const,
-            };
-          }),
-        ),
-  );
-  const leaf = (lean: number, turn: number) =>
-    n.merge_3d({
-      rotation: [0, turn, 0],
-      objects: [
-        n.shape_3d({
-          shape: "cone",
-          size: [0.14, 0.5, 0.14],
-          position: [Math.sin((lean * Math.PI) / 180) * 0.2, 0.2, 0],
-          rotation: [0, 0, -lean],
-          material: matt(CROPS[kind]),
-        }),
-      ],
-    });
-  const plant =
-    kind === 0
-      ? group(leaf(32, 0), leaf(32, 120), leaf(32, 240), leaf(0, 0))
-      : n.shape_3d({
-          shape: "sphere",
-          size: [0.46, 0.38, 0.46],
-          position: [0, 0.14, 0],
-          material: matt(CROPS[kind]),
-        });
-  return n.instance_3d({ copies, scene: plant });
-}
 
 /** The track the waypoints stand on, laid slab by slab along its bends. */
 function track(): Scene {
@@ -95,35 +51,63 @@ function track(): Scene {
   });
 }
 
-/** A hedgerow of round trees along the far edge of the fields. */
-function trees(): Scene {
-  const perLap = 19;
-  const copies = LAPS.concat([-2, 3]).flatMap((lap) =>
-    Array.from({ length: perLap }, (_, i) => {
-      const size = 1.2 + spread(i, 11) * 1.1;
-      return {
-        position: [
-          (lap + (i + spread(i, 12) * 0.7) / perLap) * LAP,
-          0,
-          -24 - spread(i, 13) * 9,
-        ] as const,
-        scale: [size, size * (1 + spread(i, 14) * 0.5), size] as const,
-      };
+/** A tree as blobs of leaves on a trunk: round, tall or spreading by `shape`. */
+function tree(shape: number): Scene {
+  const tall = shape === 1;
+  const blobs = Array.from({ length: tall ? 3 : 5 }, (_, i) => {
+    const seed = shape * 9 + i;
+    const size = tall ? 1.25 - i * 0.26 : 0.8 + spread(seed, 21) * 0.6;
+    const turn = spread(seed, 22) * 2 * Math.PI;
+    const out = tall ? 0.06 : 0.3 + spread(seed, 23) * (shape === 2 ? 0.5 : 0.25);
+    return n.shape_3d({
+      shape: "sphere",
+      size: [size, size * (tall ? 1.4 : 0.85), size],
+      position: [
+        Math.cos(turn) * out,
+        tall ? 0.8 + i * 0.6 : 0.85 + spread(seed, 24) * 0.55,
+        Math.sin(turn) * out,
+      ],
+      material: leafy(i % 2 === 0 ? WHITE : "#D4E0D4"),
+    });
+  });
+  return group(
+    ...blobs,
+    n.shape_3d({
+      shape: "cylinder",
+      size: [0.18, 0.9, 0.18],
+      position: [0, 0.35, 0],
+      material: matt("#6B5560"),
     }),
   );
-  return n.instance_3d({
-    copies,
-    scene: n.shape_3d({
-      shape: "sphere",
-      size: [1.3, 1.5, 1.3],
-      position: [0, 0.55, 0],
-      material: matt(TREE),
-    }),
-  });
+}
+
+/** A wood of mixed trees along the far edge of the fields, thick in places and thin in others. */
+function trees(): Scene {
+  const wood = Array.from({ length: 46 }, (_, i) => ({
+    x: (spread(i, 12) * 0.75 + spread(Math.floor(i / 6), 15) * 0.5) * LAP,
+    z: -23 - spread(i, 13) ** 0.8 * 13,
+    size: 1 + spread(i, 11) ** 2 * 0.9,
+    shape: Math.floor(spread(i, 16) * 3),
+    i,
+  }));
+  return group(
+    ...[0, 1, 2].map((shape) =>
+      n.instance_3d({
+        copies: LAPS.concat([-2, 3]).flatMap((lap) =>
+          wood
+            .filter((t) => t.shape === shape)
+            .map(({ x, z, size, i }) => ({
+              position: [x + lap * LAP, 0, z] as const,
+              rotation: [(spread(i, 17) - 0.5) * 8, spread(i, 18) * 360, 0] as const,
+              scale: [size, size * (0.85 + spread(i, 14) * 0.4), size] as const,
+              tint: TREES[Math.floor(spread(i, 19) * TREES.length)] ?? TREES[0],
+            })),
+        ),
+        scene: tree(shape),
+      }),
+    ),
+  );
 }
 
 export const land = (): Scene =>
-  group(ground(), furrows(), crop(0), crop(1), track(), trees(), verge());
-
-/** The fields fading into the sky. */
-export const FOG = { fog_color: SKY, fog_density: 0.007 } as const;
+  group(ground(), furrows(), plants(ROWS), track(), trees(), verge());

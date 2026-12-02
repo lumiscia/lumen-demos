@@ -21,7 +21,11 @@ export const during = (from: number, to: number, ...objects: Scene[]): Scene =>
   n.merge_3d({ visible: `=frame >= ${from} && frame < ${to}` as const, objects });
 
 /** A matt surface. */
-export const matt = (color: HexColor): Material => n.material_3d({ color, roughness: 0.8 });
+export const matt = (color: HexColor): Material => n.material_3d({ color, roughness: 1 });
+
+/** A matt surface that gives off some of its own colour, so its shaded side keeps it. */
+export const leafy = (color: HexColor): Material =>
+  n.material_3d({ color, roughness: 1, emissive: 0.22 });
 
 /** A surface that shows its exact colour, though shadows still fall on it a little. */
 export const flat = (color: HexColor): Material =>

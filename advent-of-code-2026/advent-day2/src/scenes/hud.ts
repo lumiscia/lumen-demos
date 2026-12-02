@@ -22,7 +22,7 @@ const heading = (): Raster[] => [
     font_family: SANS,
     font_size: 28,
     color: WHITE,
-    opacity: 0.72,
+    opacity: 0.92,
     position: [LEFT, 130],
   }),
   n.text({
@@ -30,7 +30,7 @@ const heading = (): Raster[] => [
     font_family: SANS,
     font_size: 28,
     color: WHITE,
-    opacity: 0.72,
+    opacity: 0.92,
     position: [LEFT, 172],
   }),
 ];
@@ -63,7 +63,7 @@ function counter(): Raster[] {
       font_family: SANS,
       font_size: 28,
       color: WHITE,
-      opacity: 0.72,
+      opacity: 0.92,
       alignment_horizontal: "right",
       position: [W - LEFT, 84],
     }),
@@ -100,7 +100,7 @@ function program(): Raster[] {
         color: tone,
         alignment_horizontal: "center",
         alignment_vertical: "baseline",
-        opacity: lit.mul(0.55).add(0.45),
+        opacity: lit.mul(0.4).add(0.6),
         position: vec2(slotX(i), lift.mul(-6).add(LETTERS.y)),
       }),
       n.text({

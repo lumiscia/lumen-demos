@@ -2,7 +2,7 @@
 
 Day 2, "Fulminating Farmland", worked on the puzzle's public example program, `obbvb`: 1920×1080 at
 60 fps, 828 frames (13.8 s) and silent. A 3D robot stands on index 0 of a rainbow strip of
-waypoints that winds through a field. For each letter, its lamp takes the letter's colour, a ring
+waypoints that winds through a field of mixed crops, sown in irregular patches. For each letter, its lamp takes the letter's colour, a ring
 closes on the next waypoint of that colour strictly ahead, and it hops there. The distance ticks up
 by one for each waypoint it passes, and the hop leaves a beaded arc behind. The camera follows,
 drawing back for the long hops. At 16 the robot cheers over a brief "rendered with lumiscia", then
@@ -15,7 +15,7 @@ waypoints, so the last frame runs into the first.
 - `src/film.ts`: the composition, the 3D stage under the text.
 - `src/puzzle.ts`, `src/theme.ts`, `src/layout.ts`, `src/timing.ts`: the program and its hops; the
   palette; where the track runs; the cue sheet.
-- `src/scenes/`: the stage and its camera, the land, the strip, the robot, the trail its hops leave
+- `src/scenes/`: the stage and its camera, the land and its plants, the strip, the robot, the trail its hops leave
   and the text.
 - `src/lib/nodes.ts`: layering, gating and material helpers.
 

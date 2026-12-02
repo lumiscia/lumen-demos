@@ -9,27 +9,40 @@ export const WHITE: HexColor = "#F4F6FA";
 export const STEEL: HexColor = "#A9B6D2";
 export const INK: HexColor = "#111318";
 
-/** The sky, which the fields also fade into with distance. */
-export const SKY: HexColor = "#2D46CF";
-/** The fields: the ground, furrows, the two crops on them, and the far trees. */
-export const FIELD: HexColor = "#13593A";
-export const FURROW: HexColor = "#1C7346";
-export const CROPS: readonly [HexColor, HexColor] = ["#45B868", "#1FA088"];
-export const TREE: HexColor = "#176B52";
+export const SKY: HexColor = "#2B5CFF";
+/** The fields' ground and furrows. */
+export const FIELD: HexColor = "#12823A";
+export const FURROW: HexColor = "#22A544";
+/** The greens each crop grows in; a plant takes one at random. */
+export const GREENS = {
+  sprout: ["#4BE04F", "#8CF03C", "#22B84A", "#63D62E"],
+  cabbage: ["#1FD6A0", "#2BE38A", "#12B088", "#57E6A8"],
+  flower: ["#2FBF45", "#57CF3A", "#1E9E4A"],
+  corn: ["#A6E22E", "#7FD128", "#C8EA3A", "#5CBF30"],
+  grass: ["#7BE03A", "#36C24A", "#B2E83C", "#1FA85A"],
+} as const satisfies Record<string, readonly [HexColor, ...HexColor[]]>;
+/** The flowers' heads. */
+export const BLOOMS: readonly [HexColor, ...HexColor[]] = ["#FFD91A", "#B06BFF", "#FFFFFF"];
+export const TREES: readonly [HexColor, ...HexColor[]] = [
+  "#0B8A4C",
+  "#0F9A50",
+  "#0A7A58",
+  "#1FA64A",
+];
 /** The track the waypoints stand on, and the soil in front of it. */
-export const TRACK: HexColor = "#1B2440";
-export const SOIL: HexColor = "#16323B";
+export const TRACK: HexColor = "#36178C";
+export const SOIL: HexColor = "#220A55";
 
 /** Each waypoint's colour, and the darker one its side is. */
 export const RAINBOW: Readonly<
   Record<Colour, { readonly face: HexColor; readonly side: HexColor }>
 > = {
-  r: { face: "#F2545B", side: "#A92F3F" },
-  o: { face: "#FF9040", side: "#B85A22" },
-  y: { face: "#FFDF4D", side: "#BD9A1C" },
-  g: { face: "#63E66D", side: "#2C9E4B" },
-  b: { face: "#4AA3FF", side: "#2462BE" },
-  v: { face: "#B07BFF", side: "#6C43BD" },
+  r: { face: "#FF3D50", side: "#B5152F" },
+  o: { face: "#FF8A1F", side: "#C2520A" },
+  y: { face: "#FFDA1F", side: "#CF9C00" },
+  g: { face: "#46E35A", side: "#149A3C" },
+  b: { face: "#3395FF", side: "#0F56C8" },
+  v: { face: "#A862FF", side: "#6420C9" },
 };
 
 export const SANS = "Inter";
