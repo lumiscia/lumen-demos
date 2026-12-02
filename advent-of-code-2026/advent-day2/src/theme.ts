@@ -9,7 +9,19 @@ export const WHITE: HexColor = "#F4F6FA";
 export const STEEL: HexColor = "#A9B6D2";
 export const INK: HexColor = "#111318";
 
-export const SKY: HexColor = "#2B5CFF";
+/**
+ * The sky overhead, lower down and at the horizon, and its clouds in light and in shade. The
+ * vignette darkens towards `dusk`.
+ */
+export const SKY = {
+  zenith: "#0A4FC4",
+  azure: "#2A8DF2",
+  horizon: "#8FD3FA",
+  lit: "#FFFFFF",
+  shade: "#86AFE0",
+  dusk: "#56699A",
+} as const satisfies Record<string, HexColor>;
+export const HILLS: readonly [HexColor, HexColor] = ["#16A34A", "#12976A"];
 /** The fields' ground and furrows. */
 export const FIELD: HexColor = "#12823A";
 export const FURROW: HexColor = "#22A544";

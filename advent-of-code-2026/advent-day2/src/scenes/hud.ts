@@ -81,7 +81,7 @@ function counter(): Raster[] {
 }
 
 const SLOT = 132;
-const LETTERS = { y: H - 128, size: 76 } as const;
+const LETTERS = { y: H - 92, size: 68 } as const;
 const slotX = (i: number): number => W / 2 + (i - (CUES.length - 1) / 2) * SLOT;
 
 /** The program's letters along the foot of the frame, each lighting up as it is run. */
@@ -114,7 +114,7 @@ function program(): Raster[] {
         opacity: tween(0, 1, cue.land, 8).mul(back),
         position: vec2(
           slotX(i),
-          tween(LETTERS.y + 80, LETTERS.y + 62, cue.land, 16, ease.outCubic),
+          tween(LETTERS.y + 68, LETTERS.y + 52, cue.land, 16, ease.outCubic),
         ),
       }),
     ];
@@ -131,7 +131,7 @@ const credit = (): Raster =>
     alignment_horizontal: "right",
     opacity: tween(0, 0.85, DONE + 34, 16).mul(tween(1, 0, ENCORE.at + 10, 20)),
     alignment_vertical: "baseline",
-    position: [W - LEFT, LETTERS.y + 62],
+    position: [W - LEFT, LETTERS.y + 52],
   });
 
 export const hud = (): Raster => stack(...heading(), ...counter(), ...program(), credit());

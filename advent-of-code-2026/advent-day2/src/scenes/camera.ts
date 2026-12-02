@@ -35,9 +35,9 @@ function view(f: number): View {
   const back = 11.2 + 0.95 * smoothed(reach, f, 26);
   const swing = Math.sin((2 * Math.PI * f) / FRAMES);
   const azimuth = (8 + 6 * swing) * RAD;
-  const elevation = (16 - 2 * swing) * RAD;
+  const elevation = (10.5 - 1.5 * swing) * RAD;
   const [x, z] = trackAt(along);
-  const target: Point = [x + 0.8, 1.35, z * 0.5];
+  const target: Point = [x + 0.8, 1.8, z * 0.5];
   return {
     target,
     eye: [
@@ -57,8 +57,8 @@ export function camera(): Scene {
     position: follow("eye"),
     look_at: true,
     target: follow("target"),
-    fov: 30,
+    fov: 32,
     near: 0.5,
-    far: 120,
+    far: 220,
   });
 }

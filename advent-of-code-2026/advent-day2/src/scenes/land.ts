@@ -1,18 +1,18 @@
-import { nodes as n } from "@lumiscia/lumen-sdk";
+import { nodes as n, type HexColor } from "@lumiscia/lumen-sdk";
 
 import { group, leafy, matt, type Scene } from "../lib/nodes.js";
 import { LAP, PITCH, spread, trackAt } from "../layout.js";
-import { FIELD, FURROW, SOIL, TRACK, TREES, WHITE } from "../theme.js";
+import { FIELD, FURROW, HILLS, SOIL, TRACK, TREES, WHITE } from "../theme.js";
 import { LAPS, plants } from "./plants.js";
 
 /** How far the fields run either side of the first waypoint. */
-const REACH = LAP * 6;
+const REACH = LAP * 12;
 
 /** Furrows run along X on these lines behind the track, nearest first, with a lane between two fields. */
 const ROWS = [-2.75, -3.7, -4.85, -5.75, -6.95, -8.05, -10.5, -11.75, -12.7, -13.95];
 
 const ground = (): Scene =>
-  n.shape_3d({ shape: "plane", size: [REACH, 1, 140], material: matt(FIELD) });
+  n.shape_3d({ shape: "plane", size: [REACH, 1, 300], material: matt(FIELD) });
 
 /** Bare soil in front of the track, kept clear for the program's letters. */
 const verge = (): Scene =>
@@ -86,7 +86,7 @@ function trees(): Scene {
   const wood = Array.from({ length: 46 }, (_, i) => ({
     x: (spread(i, 12) * 0.75 + spread(Math.floor(i / 6), 15) * 0.5) * LAP,
     z: -23 - spread(i, 13) ** 0.8 * 13,
-    size: 1 + spread(i, 11) ** 2 * 0.9,
+    size: 0.85 + spread(i, 11) ** 2 * 0.75,
     shape: Math.floor(spread(i, 16) * 3),
     i,
   }));
@@ -109,5 +109,20 @@ function trees(): Scene {
   );
 }
 
+/** Low hills past the wood, in two ranges. */
+function hills(): Scene {
+  const range = (z: number, height: number, count: number, salt: number, color: HexColor) =>
+    n.instance_3d({
+      copies: [-4, -3, -2, -1, 0, 1, 2, 3, 4, 5].flatMap((lap) =>
+        Array.from({ length: count }, (_, i) => ({
+          position: [(lap + (i + spread(i, salt) * 0.7) / count) * LAP, -1, z] as const,
+          scale: [1 + spread(i, salt + 1), 0.6 + spread(i, salt + 2) * 0.7, 1] as const,
+        })),
+      ),
+      scene: n.shape_3d({ shape: "sphere", size: [17, height, 12], material: leafy(color) }),
+    });
+  return group(range(-52, 6, 3, 81, HILLS[0]), range(-78, 10.5, 2, 91, HILLS[1]));
+}
+
 export const land = (): Scene =>
-  group(ground(), furrows(), plants(ROWS), track(), trees(), verge());
+  group(ground(), furrows(), plants(ROWS), track(), trees(), hills(), verge());

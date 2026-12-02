@@ -1,7 +1,9 @@
-import { nodes as n } from "@lumiscia/lumen-sdk";
+import { frame, nodes as n } from "@lumiscia/lumen-sdk";
 
-import { group, stack, type Raster, type Scene } from "../lib/nodes.js";
+import { group, type Raster, type Scene } from "../lib/nodes.js";
+import { DEPTH_FAR, atmosphereShader } from "../shaders/atmosphere.js";
 import { SKY } from "../theme.js";
+import { FRAMES } from "../timing.js";
 import { camera } from "./camera.js";
 import { land } from "./land.js";
 import { robot } from "./robot.js";
@@ -21,13 +23,21 @@ const lights = (): Scene[] => [
   n.light_3d({ rotation: [-18, 70, 0], intensity: 1.0, color: "#F0E8FF" }),
 ];
 
-/** The farm, the strip and the robot in 3D, under a plain sky. */
-export const stage = (): Raster =>
-  stack(
-    n.background({ paint: SKY }),
-    n.render_3d({
-      supersample: 2,
-      environment: 0.35,
-      scene: group(camera(), ...lights(), land(), strip(), trail(), robot()),
+/** The farm, the strip and the robot in 3D under the sky, its edges darkened for the text. */
+export function stage(): Raster {
+  const view = camera();
+  const render = n.render_3d({
+    supersample: 2,
+    environment: 0.35,
+    depth_far: DEPTH_FAR,
+    scene: group(view, ...lights(), land(), strip(), trail(), robot()),
+  });
+  return {
+    ...atmosphereShader.node({
+      ...SKY,
+      phase: frame.mul((2 * Math.PI) / FRAMES),
+      vignette: 1,
     }),
-  );
+    inputs: { source: [render.out.color, render.out.depth], camera: view },
+  };
+}
