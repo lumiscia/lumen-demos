@@ -1,11 +1,13 @@
 import { nodes as n, type HexColor } from "@lumiscia/lumen-sdk";
 
 import { group, leafy, type Scene } from "../lib/nodes.js";
+import { pick, spread } from "../lib/random.js";
 import { blob, post } from "../lib/solids.js";
-import { LAP, PITCH, inSight, spread, trackAt, type Point } from "../layout.js";
+import { LAP, PITCH, everyLap, trackAt, type Point } from "../layout.js";
 import { BLOOMS, GREENS, WHITE } from "../theme.js";
 
 type Species = keyof typeof GREENS;
+const SPECIES = ["sprout", "cabbage", "flower", "corn", "grass"] as const satisfies Species[];
 
 interface Plant {
   readonly species: Species;
@@ -16,19 +18,14 @@ interface Plant {
   readonly seed: number;
 }
 
-/** The laps of the fields laid end to end: the loop's own, and those the camera sees past it. */
-export const LAPS = [-1, 0, 1, 2];
 /** Each species grows in this many shapes. */
 const SHAPES = 3;
-
-const pick = <T>(items: readonly [T, ...T[]], at: number): T =>
-  items[Math.floor(at * items.length)] ?? items[0];
 
 /** Where patches of each species are centred on a lap; a plant takes the nearest one's. */
 const PATCHES = Array.from({ length: 17 }, (_, i) => ({
   x: spread(i, 31) * LAP,
   z: -2.5 - spread(i, 32) * 15,
-  species: pick(["sprout", "cabbage", "flower", "corn", "grass"] as const, ((i * 7) % 17) / 17),
+  species: pick(SPECIES, ((i * 7) % 17) / 17),
 }));
 
 /** The species of the patch at a point, whose edges are ragged. */
@@ -85,7 +82,7 @@ function sown(rows: readonly number[]): Plant[] {
 
 /** Tufts and wild flowers in loose clumps along the far edge of the track. */
 function wild(): Plant[] {
-  return Array.from({ length: 24 }, (_, c) => c).flatMap((c) => {
+  return Array.from({ length: 24 }, (_, c) => {
     const at = spread(c, 51) * LAP;
     return Array.from({ length: 2 + Math.floor(spread(c, 53) * 4) }, (_, i) => {
       const seed = 9000 + c * 13 + i;
@@ -94,41 +91,42 @@ function wild(): Plant[] {
       const z = trackAt(x / PITCH)[1] - out;
       return plant(spread(seed, 56) < 0.6 ? "grass" : "flower", x, z, seed, 0.62);
     });
-  });
+  }).flat();
 }
 
-/** A pointed leaf `length` long standing on the origin, flat to +Z. Few corners keep a field quick. */
-function leaf(length: number, width: number, color: HexColor): Scene {
+/** A pointed leaf standing on the origin, flat to +Z. Few corners keep a field quick to draw. */
+function leafPath(length: number, width: number): string {
   const [l, w] = [length * 100, width * 50];
-  return n.extrude_3d({
-    geometry: n.path_2d({
-      data: `M 0 0 L ${-w * 0.75} ${-l * 0.32} L ${-w * 0.6} ${-l * 0.68} L ${w * 0.3} ${-l} L ${w * 0.85} ${-l * 0.62} L ${w * 0.8} ${-l * 0.28} Z`,
-    }),
-    depth: 0.025,
-    material: leafy(color),
-  });
+  return `M 0 0 L ${-w * 0.75} ${-l * 0.32} L ${-w * 0.6} ${-l * 0.68} L ${w * 0.3} ${-l} L ${w * 0.85} ${-l * 0.62} L ${w * 0.8} ${-l * 0.28} Z`;
+}
+
+interface Whorl {
+  readonly length: number;
+  readonly width: number;
+  /** Degrees the leaves lean out. */
+  readonly lean: number;
+  /** How high up the stem they grow. */
+  readonly up?: number;
 }
 
 /** `count` leaves round a stem, no two at quite the same turn, lean or length. */
-function whorl(
-  count: number,
-  shape: number,
-  { length, width, lean, up = 0 }: { length: number; width: number; lean: number; up?: number },
-): Scene {
+function whorl(count: number, shape: number, { length, width, lean, up = 0 }: Whorl): Scene {
+  const geometry = n.path_2d({ data: leafPath(length, width) });
   return group(
     ...Array.from({ length: count }, (_, i) => {
       const seed = shape * 40 + i;
       const size = 0.75 + spread(seed, 61) * 0.5;
-      return n.merge_3d({
+      return n.extrude_3d({
+        geometry,
+        depth: 0.025,
         position: [0, up, 0],
-        rotation: [0, ((i + spread(seed, 62) * 0.6) * 360) / count, 0],
-        scale: [size, size, size],
-        objects: [
-          n.merge_3d({
-            rotation: [lean * (0.6 + spread(seed, 63) * 0.7), 0, 0],
-            objects: [leaf(length, width, i % 2 === 0 ? WHITE : "#CFDCC8")],
-          }),
+        rotation: [
+          lean * (0.6 + spread(seed, 63) * 0.7),
+          ((i + spread(seed, 62) * 0.6) * 360) / count,
+          0,
         ],
+        scale: [size, size, size],
+        material: leafy(i % 2 === 0 ? WHITE : "#CFDCC8"),
       });
     }),
   );
@@ -148,12 +146,12 @@ const FOLIAGE: Readonly<Record<Species, (shape: number) => Scene>> = {
     ),
   flower: (shape) =>
     group(
-      post(0.045, 0.5 + shape * 0.06, [0, 0, 0], leafy(WHITE)),
+      post(0.045, 0.5 + shape * 0.06, leafy(WHITE)),
       whorl(2 + (shape % 2), shape + 20, { length: 0.36, width: 0.14, lean: 34 }),
     ),
   corn: (shape) =>
     group(
-      post(0.07, 1.25, [0, 0, 0], leafy(WHITE)),
+      post(0.07, 1.25, leafy(WHITE)),
       whorl(3, shape + 30, { length: 0.72, width: 0.16, lean: 62, up: 0.2 }),
       whorl(3, shape + 34, { length: 0.66, width: 0.15, lean: 46, up: 0.62 }),
       whorl(2, shape + 37, { length: 0.46, width: 0.12, lean: 20, up: 1.05 }),
@@ -173,39 +171,38 @@ const head = (shape: number): Scene =>
     material: leafy(WHITE),
   });
 
+/** A flower's colour: drifts of one colour, with the odd stray. */
+function bloom({ seed, position: [x, , z] }: Plant): HexColor {
+  const drift = spread(Math.floor(x / 3.2) + Math.floor(z / 2) * 17, 73);
+  return pick(BLOOMS, spread(seed, 71) < 0.15 ? spread(seed, 72) : drift);
+}
+
 /** Everything growing along `rows` and beside the track, repeated every lap. */
 export function plants(rows: readonly number[]): Scene {
   const lap = [...sown(rows), ...wild()];
-  const copies = (growing: readonly Plant[], tint: (p: Plant) => HexColor) =>
-    LAPS.flatMap((k) =>
-      growing
-        .filter((p) => inSight(p.position[0] + k * LAP, p.position[2]))
-        .map((p) => ({
-          position: [p.position[0] + k * LAP, p.position[1], p.position[2]] as const,
-          rotation: p.rotation,
-          scale: p.scale,
-          tint: tint(p),
-        })),
+  const grown = (
+    species: Species,
+    scene: (shape: number) => Scene,
+    tint: (plant: Plant) => HexColor,
+  ): Scene[] =>
+    Array.from({ length: SHAPES }, (_, shape) =>
+      n.instance_3d({
+        copies: lap
+          .filter((p) => p.species === species && p.seed % SHAPES === shape)
+          .flatMap((p) => {
+            const [x, y, z] = p.position;
+            return everyLap(x, z).map((at) => ({
+              position: [at, y, z] as const,
+              rotation: p.rotation,
+              scale: p.scale,
+              tint: tint(p),
+            }));
+          }),
+        scene: scene(shape),
+      }),
     );
   return group(
-    ...Object.entries(FOLIAGE).flatMap(([species, foliage]) =>
-      Array.from({ length: SHAPES }, (_, shape) => {
-        const growing = lap.filter((p) => p.species === species && p.seed % SHAPES === shape);
-        const stems = n.instance_3d({
-          copies: copies(growing, (p) => p.tint),
-          scene: foliage(shape),
-        });
-        if (species !== "flower") return stems;
-        // Flowers come in drifts of one colour, with the odd stray.
-        const bloom = (p: Plant) =>
-          pick(
-            BLOOMS,
-            spread(p.seed, 71) < 0.15
-              ? spread(p.seed, 72)
-              : spread(Math.floor(p.position[0] / 3.2) + Math.floor(p.position[2] / 2) * 17, 73),
-          );
-        return group(stems, n.instance_3d({ copies: copies(growing, bloom), scene: head(shape) }));
-      }),
-    ),
+    ...SPECIES.flatMap((species) => grown(species, FOLIAGE[species], (p) => p.tint)),
+    ...grown("flower", head, bloom),
   );
 }

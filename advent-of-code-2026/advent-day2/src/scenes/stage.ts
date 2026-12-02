@@ -33,11 +33,7 @@ export function stage(): Raster {
     scene: group(view, ...lights(), land(), strip(), trail(), robot()),
   });
   return {
-    ...atmosphereShader.node({
-      ...SKY,
-      phase: frame.mul((2 * Math.PI) / FRAMES),
-      vignette: 1,
-    }),
+    ...atmosphereShader.node({ ...SKY, phase: frame.mul((2 * Math.PI) / FRAMES) }),
     inputs: { source: [render.out.color, render.out.depth], camera: view },
   };
 }

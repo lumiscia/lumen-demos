@@ -11,10 +11,10 @@ const SWAY = 0.85;
 /** How far the loop travels: everything in the fields repeats this often along X. */
 export const LAP = RESTART * PITCH;
 
-/** A waypoint's drum. */
-export const DRUM = { radius: 0.56, height: 0.3, base: 0.14 } as const;
-/** The height the robot stands at. */
-export const FLOOR = DRUM.base + DRUM.height;
+/** The height the robot stands at, on top of a waypoint. */
+export const FLOOR = 0.44;
+/** How far a landing presses a waypoint down. */
+export const PRESS = 0.13;
 
 /** The middle of the track at waypoint `i`, whole or between two. */
 export const trackAt = (i: number): readonly [number, number] => [
@@ -24,27 +24,20 @@ export const trackAt = (i: number): readonly [number, number] => [
 
 /** Where along the strip, in waypoints, the robot is on frame `f` of this loop or those beside it. */
 export function progressAt(f: number): number {
-  if (f < 0) return progressAt(f + FRAMES) - RESTART;
-  if (f >= FRAMES) return progressAt(f - FRAMES) + RESTART;
-  let at = 0;
-  for (const jump of JUMPS) {
-    const u = Math.min(1, Math.max(0, (f - jump.at) / jump.frames));
-    at += (jump.to - jump.from) * u;
-  }
-  return at;
+  const lap = Math.floor(f / FRAMES);
+  return JUMPS.reduce((at, jump) => {
+    const u = Math.min(1, Math.max(0, (f - lap * FRAMES - jump.at) / jump.frames));
+    return at + (jump.to - jump.from) * u;
+  }, lap * RESTART);
 }
 
 /**
- * Whether the camera can see something standing at `x` on line `z` on any frame of the loop, with
- * room for its width and its shadow.
+ * The places along X where something that stands at `x` on line `z` of every lap is in the
+ * camera's sight at some point in the loop, with room for its width and its shadow.
  */
-export function inSight(x: number, z: number): boolean {
+export function everyLap(x: number, z: number): number[] {
   const away = Math.max(0, -z);
-  return x > -10 - 0.9 * away && x < LAP + 10 + 0.68 * away;
-}
-
-/** A repeatable spread of numbers in [0, 1). */
-export function spread(i: number, salt: number): number {
-  const x = Math.sin(i * 127.1 + salt * 311.7) * 43758.5453;
-  return x - Math.floor(x);
+  return [-2, -1, 0, 1, 2, 3]
+    .map((lap) => x + lap * LAP)
+    .filter((at) => at > -10 - 0.9 * away && at < LAP + 10 + 0.68 * away);
 }

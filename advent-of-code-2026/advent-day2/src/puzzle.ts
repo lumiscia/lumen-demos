@@ -44,8 +44,5 @@ export const TOTAL = HOPS.reduce((total, hop) => total + hop.distance, 0);
 
 if (TOTAL !== 16) throw new Error(`Expected the example's total to be 16, got ${TOTAL}.`);
 
-/** The waypoint the program ends on. */
-export const END = TOTAL;
-
-/** The next waypoint of the starting colour past the end, where the loop starts over. */
-export const RESTART = next(colourAt(0), END);
+/** The next waypoint of the starting colour past the program's end, where the loop starts over. */
+export const RESTART = next(colourAt(0), TOTAL);

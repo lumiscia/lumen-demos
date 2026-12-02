@@ -1,7 +1,9 @@
 import {
   ease,
+  expr,
   nodes as n,
   tween,
+  type Color,
   type Expr,
   type HexColor,
   type NodeValue,
@@ -20,6 +22,13 @@ export const group = (...objects: Scene[]): Scene => n.merge_3d({ objects });
 export const during = (from: number, to: number, ...objects: Scene[]): Scene =>
   n.merge_3d({ visible: `=frame >= ${from} && frame < ${to}` as const, objects });
 
+export const sum = (parts: readonly Expr<number>[]): Expr<number> =>
+  parts.reduce((total, part) => total.add(part), expr<number>("0"));
+
+/** How high a jump that rises to `height` is, `u` of the way through from 0 to 1. */
+export const arcHeight = (u: Expr<number>, height: number): Expr<number> =>
+  u.mul(u.mul(-1).add(1)).mul(4 * height);
+
 /** A matt surface. */
 export const matt = (color: HexColor): Material => n.material_3d({ color, roughness: 1 });
 
@@ -27,7 +36,7 @@ export const matt = (color: HexColor): Material => n.material_3d({ color, roughn
 export const leafy = (color: HexColor): Material =>
   n.material_3d({ color, roughness: 1, emissive: 0.22 });
 
-/** A surface no shadow shows on and that casts none, for the parts of the scene shadows never reach. */
+/** A matt surface for the parts of the scene shadows never reach. */
 export const plain = (color: HexColor, emissive = 0): Material =>
   n.material_3d({
     color,
@@ -36,6 +45,10 @@ export const plain = (color: HexColor, emissive = 0): Material =>
     cast_shadows: false,
     receive_shadows: false,
   });
+
+/** A surface that shows its exact colour and casts no shadow. */
+export const unshaded = (color: HexColor | Expr<Color>): Material =>
+  n.material_3d({ color, unlit: true, cast_shadows: false });
 
 /** A surface that shows its exact colour, though shadows still fall on it a little. */
 export const flat = (color: HexColor): Material =>

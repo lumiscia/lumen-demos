@@ -1,68 +1,56 @@
-import { ease, nodes as n, tween, vec3, type Expr } from "@lumiscia/lumen-sdk";
+import { ease, nodes as n, tween, vec3 } from "@lumiscia/lumen-sdk";
 
-import { during, flat, group, matt, pulse, type Scene } from "../lib/nodes.js";
-import { DRUM, trackAt } from "../layout.js";
-import { END, RESTART, STRIP, colourAt, type Colour } from "../puzzle.js";
+import { during, flat, group, matt, pulse, sum, type Scene } from "../lib/nodes.js";
+import { cylinder } from "../lib/solids.js";
+import { FLOOR, PRESS, trackAt } from "../layout.js";
+import { TOTAL, colourAt, type Colour } from "../puzzle.js";
 import { INK, MONO, RAINBOW, WHITE } from "../theme.js";
-import { CUES, ENCORE, HOME, JUMPS } from "../timing.js";
+import { CUES, ENCORE, JUMPS } from "../timing.js";
 
 /** The waypoints the camera sees in a loop. */
 const FIRST = -8;
 const LAST = 27;
 
-/** A waypoint of each colour: a drum with its letter on top. */
-const drums = new Map<Colour, Scene>(
-  STRIP.map((colour) => [
-    colour,
-    group(
-      n.shape_3d({
-        shape: "cylinder",
-        size: [DRUM.radius * 2, DRUM.height, DRUM.radius * 2],
-        position: [0, DRUM.base + DRUM.height / 2, 0],
-        material: matt(RAINBOW[colour].side),
-      }),
-      n.shape_3d({
-        shape: "cylinder",
-        size: [DRUM.radius * 1.86, 0.05, DRUM.radius * 1.86],
-        position: [0, DRUM.base + DRUM.height, 0],
-        material: flat(RAINBOW[colour].face),
-      }),
-      n.text_3d({
-        content: colour,
-        font_family: MONO,
-        font_weight: 700,
-        font_size: 0.62,
-        depth: 0.03,
-        position: [0, DRUM.base + DRUM.height + 0.035, 0.0],
-        rotation: [-90, 0, 0],
-        material: flat(INK),
-      }),
-    ),
-  ]),
-);
+/** The bottom of a waypoint's drum, and how wide it is. */
+const BASE = 0.14;
+const WIDTH = 1.12;
 
-/** How far waypoint `i` is pressed down, as the robot leaves it, passes over it or lands on it. */
-function pressed(i: number): Expr<number> | undefined {
-  const presses = JUMPS.flatMap((jump) => {
-    if (i < jump.from || i > jump.to) return [];
-    const at = jump.at + (jump.frames * (i - jump.from)) / (jump.to - jump.from);
-    const landing = i === jump.to;
-    return [pulse(at - (landing ? 0 : 5), 5, 24).mul(landing ? 0.13 : 0.07)];
-  });
-  return presses.reduce<Expr<number> | undefined>(
-    (total, press) => total?.add(press) ?? press,
-    undefined,
+/** A drum of `colour` with its letter on top. */
+const drum = (colour: Colour): Scene =>
+  group(
+    cylinder([WIDTH, FLOOR - BASE, WIDTH], [0, (BASE + FLOOR) / 2, 0], matt(RAINBOW[colour].side)),
+    cylinder([WIDTH * 0.93, 0.05, WIDTH * 0.93], [0, FLOOR, 0], flat(RAINBOW[colour].face)),
+    n.text_3d({
+      content: colour,
+      font_family: MONO,
+      font_weight: 700,
+      font_size: 0.62,
+      depth: 0.03,
+      position: [0, FLOOR + 0.035, 0],
+      rotation: [-90, 0, 0],
+      material: flat(INK),
+    }),
   );
-}
 
+const DRUMS: Readonly<Record<Colour, Scene>> = {
+  r: drum("r"),
+  o: drum("o"),
+  y: drum("y"),
+  g: drum("g"),
+  b: drum("b"),
+  v: drum("v"),
+};
+
+/** A waypoint, pressed down as the robot leaves it, passes over it or lands on it. */
 function waypoint(i: number): Scene {
-  const drum = drums.get(colourAt(i));
-  if (!drum) throw new Error(`No drum for waypoint ${i}.`);
+  const presses = JUMPS.filter((jump) => i >= jump.from && i <= jump.to).map((jump) => {
+    const at = jump.at + (jump.frames * (i - jump.from)) / (jump.to - jump.from);
+    return i === jump.to ? pulse(at, 5, 24).mul(PRESS) : pulse(at - 5, 5, 24).mul(0.07);
+  });
   const [x, z] = trackAt(i);
-  const press = pressed(i);
   return n.merge_3d({
-    position: press ? vec3(x, press.mul(-1), z) : [x, 0, z],
-    objects: [drum],
+    position: presses.length > 0 ? vec3(x, sum(presses).mul(-1), z) : [x, 0, z],
+    objects: [DRUMS[colourAt(i)]],
   });
 }
 
@@ -95,20 +83,16 @@ function targets(): Scene[] {
     return during(
       cue.read,
       cue.land + 20,
-      n.merge_3d({
+      n.shape_3d({
+        shape: "torus",
+        size: [1.5, 0.09, 1.5],
         position: [x, 0.16, z],
         scale: vec3(size, 1, size),
-        objects: [
-          n.shape_3d({
-            shape: "torus",
-            size: [1.5, 0.09, 1.5],
-            material: n.material_3d({
-              color: RAINBOW[cue.hop.letter].face,
-              unlit: true,
-              opacity: tween(0, 1, cue.read, 10).mul(tween(1, 0, cue.land, 20)),
-            }),
-          }),
-        ],
+        material: n.material_3d({
+          color: RAINBOW[cue.letter].face,
+          unlit: true,
+          opacity: tween(0, 1, cue.read, 10).mul(tween(1, 0, cue.land, 20)),
+        }),
       }),
     );
   });
@@ -118,8 +102,6 @@ function targets(): Scene[] {
 export const strip = (): Scene =>
   group(
     ...Array.from({ length: LAST - FIRST + 1 }, (_, i) => waypoint(FIRST + i)),
-    during(0, HOME, ...Array.from({ length: END + 1 }, (_, i) => index(i))),
+    during(0, ENCORE.land, ...Array.from({ length: TOTAL + 1 }, (_, i) => index(i))),
     ...targets(),
   );
-
-if (RESTART >= LAST) throw new Error("The strip ends before the loop does.");

@@ -19,7 +19,6 @@ export const atmosphereShader = wgslShader({
     shade: "vec3<f32>",
     dusk: "vec3<f32>",
     phase: "f32",
-    vignette: "f32",
   },
   shader: /* wgsl */ `
 fn ray(p: vec2<f32>) -> vec3<f32> {
@@ -61,7 +60,7 @@ fn cloud(q: vec2<f32>, octaves: i32) -> f32 {
   let rise = (q.y - base) / tall;
   let puff = fbm(q * vec2<f32>(15.0, 24.0) + stir, octaves);
   let shape = 1.0 - abs(rise * 1.5 - 0.35);
-  return (puff - 0.47) * 2.4 + shape * 0.62 - 0.36 - 2.0 * max(0.0, -rise * 1.2);
+  return (puff - 0.47) * 2.4 + shape * 0.62 - 0.36 - 2.4 * max(0.0, -rise);
 }
 fn sky(d: vec3<f32>) -> vec3<f32> {
   let height = asin(clamp(d.y, -1.0, 1.0));
@@ -88,13 +87,12 @@ fn cs_main(@builtin(global_invocation_id) id: vec3<u32>) {
   let scene = textureSampleLevel(input0, input_sampler, uv, 0.0);
   let away = textureSampleLevel(input1, input_sampler, uv, 0.0).r * ${DEPTH_FAR}.0;
   let far = 1.0 - exp(-max(0.0, away - 24.0) * 0.005);
-  let land = mix(scene.rgb, uniforms.horizon * scene.a, far);
-  var colour = land;
+  var colour = mix(scene.rgb, uniforms.horizon * scene.a, far);
   if (scene.a < 1.0) {
     colour += sky(ray(p)) * (1.0 - scene.a);
   }
   let edge = length((uv - vec2<f32>(0.5, 0.52)) * vec2<f32>(1.6, 1.85));
-  colour *= mix(vec3<f32>(1.0), uniforms.dusk, uniforms.vignette * smoothstep(0.42, 1.1, edge));
+  colour *= mix(vec3<f32>(1.0), uniforms.dusk, smoothstep(0.42, 1.1, edge));
   // A grain finer than one step of the output keeps the sky from banding.
   colour += (hash(p) - 0.5) / 400.0 * sqrt(max(colour, vec3<f32>(0.0)));
   textureStore(output, vec2<i32>(id.xy), vec4<f32>(colour, 1.0));

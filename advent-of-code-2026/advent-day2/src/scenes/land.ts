@@ -1,12 +1,13 @@
 import { nodes as n, type HexColor } from "@lumiscia/lumen-sdk";
 
 import { group, leafy, matt, plain, type Scene } from "../lib/nodes.js";
+import { pick, spread } from "../lib/random.js";
 import { blob, post } from "../lib/solids.js";
-import { LAP, PITCH, inSight, spread, trackAt } from "../layout.js";
+import { LAP, PITCH, everyLap, trackAt } from "../layout.js";
 import { FIELD, FURROW, HILLS, SOIL, TRACK, TREES, WHITE } from "../theme.js";
-import { LAPS, plants } from "./plants.js";
+import { plants } from "./plants.js";
 
-/** How far the fields run either side of the first waypoint. */
+/** How long the fields are. */
 const REACH = LAP * 12;
 
 /** Furrows run along X on these lines behind the track, nearest first, with a lane between two fields. */
@@ -71,31 +72,27 @@ function tree(shape: number): Scene {
       18,
     );
   });
-  return group(...blobs, post(0.18, 0.9, [0, -0.1, 0], matt("#6B5560")));
+  return group(...blobs, post(0.18, 0.8, matt("#6B5560")));
 }
 
 /** A wood of mixed trees along the far edge of the fields, thick in places and thin in others. */
 function trees(): Scene {
-  const wood = Array.from({ length: 46 }, (_, i) => ({
-    x: (spread(i, 12) * 0.75 + spread(Math.floor(i / 6), 15) * 0.5) * LAP,
-    z: -23 - spread(i, 13) ** 0.8 * 13,
-    size: 0.85 + spread(i, 11) ** 2 * 0.75,
-    shape: Math.floor(spread(i, 16) * 3),
-    i,
-  }));
+  const wood = Array.from({ length: 46 }, (_, i) => {
+    const x = (spread(i, 12) * 0.75 + spread(Math.floor(i / 6), 15) * 0.5) * LAP;
+    const z = -23 - spread(i, 13) ** 0.8 * 13;
+    const size = 0.85 + spread(i, 11) ** 2 * 0.75;
+    const copies = everyLap(x, z).map((at) => ({
+      position: [at, 0, z] as const,
+      rotation: [(spread(i, 17) - 0.5) * 8, spread(i, 18) * 360, 0] as const,
+      scale: [size, size * (0.85 + spread(i, 14) * 0.4), size] as const,
+      tint: pick(TREES, spread(i, 19)),
+    }));
+    return { shape: Math.floor(spread(i, 16) * 3), copies };
+  });
   return group(
     ...[0, 1, 2].map((shape) =>
       n.instance_3d({
-        copies: LAPS.concat([-2, 3]).flatMap((lap) =>
-          wood
-            .filter((t) => t.shape === shape && inSight(t.x + lap * LAP, t.z))
-            .map(({ x, z, size, i }) => ({
-              position: [x + lap * LAP, 0, z] as const,
-              rotation: [(spread(i, 17) - 0.5) * 8, spread(i, 18) * 360, 0] as const,
-              scale: [size, size * (0.85 + spread(i, 14) * 0.4), size] as const,
-              tint: TREES[Math.floor(spread(i, 19) * TREES.length)] ?? TREES[0],
-            })),
-        ),
+        copies: wood.flatMap((t) => (t.shape === shape ? t.copies : [])),
         scene: tree(shape),
       }),
     ),
