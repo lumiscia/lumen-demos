@@ -17,7 +17,7 @@ const lights = (): Scene[] => [
     intensity: 3.6,
     color: "#FFFDF6",
     cast_shadows: true,
-    shadow_distance: 34,
+    shadow_distance: 30,
     shadow_softness: 0.08,
   }),
   n.light_3d({ rotation: [-18, 70, 0], intensity: 1.0, color: "#F0E8FF" }),

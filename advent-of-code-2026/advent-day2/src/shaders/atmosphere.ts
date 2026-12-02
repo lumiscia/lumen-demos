@@ -89,7 +89,10 @@ fn cs_main(@builtin(global_invocation_id) id: vec3<u32>) {
   let away = textureSampleLevel(input1, input_sampler, uv, 0.0).r * ${DEPTH_FAR}.0;
   let far = 1.0 - exp(-max(0.0, away - 24.0) * 0.005);
   let land = mix(scene.rgb, uniforms.horizon * scene.a, far);
-  var colour = land + sky(ray(p)) * (1.0 - scene.a);
+  var colour = land;
+  if (scene.a < 1.0) {
+    colour += sky(ray(p)) * (1.0 - scene.a);
+  }
   let edge = length((uv - vec2<f32>(0.5, 0.52)) * vec2<f32>(1.6, 1.85));
   colour *= mix(vec3<f32>(1.0), uniforms.dusk, uniforms.vignette * smoothstep(0.42, 1.1, edge));
   // A grain finer than one step of the output keeps the sky from banding.

@@ -1,7 +1,8 @@
 import { nodes as n, type HexColor } from "@lumiscia/lumen-sdk";
 
-import { group, leafy, matt, type Scene } from "../lib/nodes.js";
-import { LAP, PITCH, spread, trackAt } from "../layout.js";
+import { group, leafy, matt, plain, type Scene } from "../lib/nodes.js";
+import { blob, post } from "../lib/solids.js";
+import { LAP, PITCH, inSight, spread, trackAt } from "../layout.js";
 import { FIELD, FURROW, HILLS, SOIL, TRACK, TREES, WHITE } from "../theme.js";
 import { LAPS, plants } from "./plants.js";
 
@@ -16,7 +17,7 @@ const ground = (): Scene =>
 
 /** Bare soil in front of the track, kept clear for the program's letters. */
 const verge = (): Scene =>
-  n.shape_3d({ size: [REACH, 0.04, 30], position: [0, 0, 16.9], material: matt(SOIL) });
+  n.shape_3d({ size: [REACH, 0.04, 30], position: [0, 0, 16.9], material: plain(SOIL) });
 
 const furrows = (): Scene =>
   n.instance_3d({
@@ -59,26 +60,18 @@ function tree(shape: number): Scene {
     const size = tall ? 1.25 - i * 0.26 : 0.8 + spread(seed, 21) * 0.6;
     const turn = spread(seed, 22) * 2 * Math.PI;
     const out = tall ? 0.06 : 0.3 + spread(seed, 23) * (shape === 2 ? 0.5 : 0.25);
-    return n.shape_3d({
-      shape: "sphere",
-      size: [size, size * (tall ? 1.4 : 0.85), size],
-      position: [
+    return blob(
+      [size, size * (tall ? 1.4 : 0.85), size],
+      [
         Math.cos(turn) * out,
         tall ? 0.8 + i * 0.6 : 0.85 + spread(seed, 24) * 0.55,
         Math.sin(turn) * out,
       ],
-      material: leafy(i % 2 === 0 ? WHITE : "#D4E0D4"),
-    });
+      leafy(i % 2 === 0 ? WHITE : "#D4E0D4"),
+      18,
+    );
   });
-  return group(
-    ...blobs,
-    n.shape_3d({
-      shape: "cylinder",
-      size: [0.18, 0.9, 0.18],
-      position: [0, 0.35, 0],
-      material: matt("#6B5560"),
-    }),
-  );
+  return group(...blobs, post(0.18, 0.9, [0, -0.1, 0], matt("#6B5560")));
 }
 
 /** A wood of mixed trees along the far edge of the fields, thick in places and thin in others. */
@@ -95,7 +88,7 @@ function trees(): Scene {
       n.instance_3d({
         copies: LAPS.concat([-2, 3]).flatMap((lap) =>
           wood
-            .filter((t) => t.shape === shape)
+            .filter((t) => t.shape === shape && inSight(t.x + lap * LAP, t.z))
             .map(({ x, z, size, i }) => ({
               position: [x + lap * LAP, 0, z] as const,
               rotation: [(spread(i, 17) - 0.5) * 8, spread(i, 18) * 360, 0] as const,
@@ -119,7 +112,7 @@ function hills(): Scene {
           scale: [1 + spread(i, salt + 1), 0.6 + spread(i, salt + 2) * 0.7, 1] as const,
         })),
       ),
-      scene: n.shape_3d({ shape: "sphere", size: [17, height, 12], material: leafy(color) }),
+      scene: blob([17, height, 12], [0, 0, 0], plain(color, 0.22), 40),
     });
   return group(range(-52, 6, 3, 81, HILLS[0]), range(-78, 10.5, 2, 91, HILLS[1]));
 }

@@ -27,6 +27,16 @@ export const matt = (color: HexColor): Material => n.material_3d({ color, roughn
 export const leafy = (color: HexColor): Material =>
   n.material_3d({ color, roughness: 1, emissive: 0.22 });
 
+/** A surface no shadow shows on and that casts none, for the parts of the scene shadows never reach. */
+export const plain = (color: HexColor, emissive = 0): Material =>
+  n.material_3d({
+    color,
+    roughness: 1,
+    emissive,
+    cast_shadows: false,
+    receive_shadows: false,
+  });
+
 /** A surface that shows its exact colour, though shadows still fall on it a little. */
 export const flat = (color: HexColor): Material =>
   n.material_3d({ color, unlit: true, unlit_shadows: 0.4 });

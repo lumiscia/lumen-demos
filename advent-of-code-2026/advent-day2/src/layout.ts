@@ -34,6 +34,15 @@ export function progressAt(f: number): number {
   return at;
 }
 
+/**
+ * Whether the camera can see something standing at `x` on line `z` on any frame of the loop, with
+ * room for its width and its shadow.
+ */
+export function inSight(x: number, z: number): boolean {
+  const away = Math.max(0, -z);
+  return x > -10 - 0.9 * away && x < LAP + 10 + 0.68 * away;
+}
+
 /** A repeatable spread of numbers in [0, 1). */
 export function spread(i: number, salt: number): number {
   const x = Math.sin(i * 127.1 + salt * 311.7) * 43758.5453;

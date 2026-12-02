@@ -1,7 +1,8 @@
 import { nodes as n, type HexColor } from "@lumiscia/lumen-sdk";
 
 import { group, leafy, type Scene } from "../lib/nodes.js";
-import { LAP, spread, trackAt, PITCH, type Point } from "../layout.js";
+import { blob, post } from "../lib/solids.js";
+import { LAP, PITCH, inSight, spread, trackAt, type Point } from "../layout.js";
 import { BLOOMS, GREENS, WHITE } from "../theme.js";
 
 type Species = keyof typeof GREENS;
@@ -96,12 +97,12 @@ function wild(): Plant[] {
   });
 }
 
-/** A pointed leaf `length` long standing on the origin, flat to +Z. */
+/** A pointed leaf `length` long standing on the origin, flat to +Z. Few corners keep a field quick. */
 function leaf(length: number, width: number, color: HexColor): Scene {
   const [l, w] = [length * 100, width * 50];
   return n.extrude_3d({
     geometry: n.path_2d({
-      data: `M 0 0 C ${-w * 1.3} ${-l * 0.3} ${-w} ${-l * 0.75} ${w * 0.3} ${-l} C ${w * 1.1} ${-l * 0.7} ${w * 1.2} ${-l * 0.3} 0 0 Z`,
+      data: `M 0 0 L ${-w * 0.75} ${-l * 0.32} L ${-w * 0.6} ${-l * 0.68} L ${w * 0.3} ${-l} L ${w * 0.85} ${-l * 0.62} L ${w * 0.8} ${-l * 0.28} Z`,
     }),
     depth: 0.025,
     material: leafy(color),
@@ -142,32 +143,17 @@ const FOLIAGE: Readonly<Record<Species, (shape: number) => Scene>> = {
     ),
   cabbage: (shape) =>
     group(
-      n.shape_3d({
-        shape: "sphere",
-        size: [0.36, 0.33, 0.36],
-        position: [0, 0.16, 0],
-        material: leafy(WHITE),
-      }),
+      blob([0.36, 0.33, 0.36], [0, 0.16, 0], leafy(WHITE), 10),
       whorl(5 + shape, shape + 10, { length: 0.4, width: 0.4, lean: 44 }),
     ),
   flower: (shape) =>
     group(
-      n.shape_3d({
-        shape: "cylinder",
-        size: [0.045, 0.5 + shape * 0.06, 0.045],
-        position: [0, 0.25 + shape * 0.03, 0],
-        material: leafy(WHITE),
-      }),
+      post(0.045, 0.5 + shape * 0.06, [0, 0, 0], leafy(WHITE)),
       whorl(2 + (shape % 2), shape + 20, { length: 0.36, width: 0.14, lean: 34 }),
     ),
   corn: (shape) =>
     group(
-      n.shape_3d({
-        shape: "cylinder",
-        size: [0.07, 1.25, 0.07],
-        position: [0, 0.62, 0],
-        material: leafy(WHITE),
-      }),
+      post(0.07, 1.25, [0, 0, 0], leafy(WHITE)),
       whorl(3, shape + 30, { length: 0.72, width: 0.16, lean: 62, up: 0.2 }),
       whorl(3, shape + 34, { length: 0.66, width: 0.15, lean: 46, up: 0.62 }),
       whorl(2, shape + 37, { length: 0.46, width: 0.12, lean: 20, up: 1.05 }),
@@ -175,34 +161,31 @@ const FOLIAGE: Readonly<Record<Species, (shape: number) => Scene>> = {
   grass: (shape) => whorl(6 + shape, shape + 50, { length: 0.5, width: 0.09, lean: 30 }),
 };
 
-/** A flower's head, over its stem. */
+/** A flower's head over its stem: a bud drawn up to a point. */
 const head = (shape: number): Scene =>
-  group(
-    n.shape_3d({
-      shape: "sphere",
-      size: [0.23, 0.2, 0.23],
-      position: [0, 0.52 + shape * 0.06, 0],
-      material: leafy(WHITE),
+  n.lathe_3d({
+    geometry: n.path_2d({
+      data: "M 0 0 C 46 0 78 -22 78 -52 C 78 -88 30 -108 0 -150 Z",
     }),
-    n.shape_3d({
-      shape: "cone",
-      size: [0.2, 0.14, 0.2],
-      position: [0, 0.64 + shape * 0.06, 0],
-      material: leafy("#E8E8E8"),
-    }),
-  );
+    segments: 10,
+    position: [0, 0.42 + shape * 0.06, 0],
+    scale: [0.15, 0.2, 0.15],
+    material: leafy(WHITE),
+  });
 
 /** Everything growing along `rows` and beside the track, repeated every lap. */
 export function plants(rows: readonly number[]): Scene {
   const lap = [...sown(rows), ...wild()];
   const copies = (growing: readonly Plant[], tint: (p: Plant) => HexColor) =>
     LAPS.flatMap((k) =>
-      growing.map((p) => ({
-        position: [p.position[0] + k * LAP, p.position[1], p.position[2]] as const,
-        rotation: p.rotation,
-        scale: p.scale,
-        tint: tint(p),
-      })),
+      growing
+        .filter((p) => inSight(p.position[0] + k * LAP, p.position[2]))
+        .map((p) => ({
+          position: [p.position[0] + k * LAP, p.position[1], p.position[2]] as const,
+          rotation: p.rotation,
+          scale: p.scale,
+          tint: tint(p),
+        })),
     );
   return group(
     ...Object.entries(FOLIAGE).flatMap(([species, foliage]) =>

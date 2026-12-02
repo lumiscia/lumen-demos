@@ -18,7 +18,8 @@ waypoints, so the last frame runs into the first.
 - `src/scenes/`: the stage and its camera, the land and its plants, the strip, the robot, the trail its hops leave
   and the text.
 - `src/shaders/`: the sky, haze and vignette.
-- `src/lib/nodes.ts`: layering, gating and material helpers.
+- `src/lib/nodes.ts`, `src/lib/solids.ts`: layering, gating and material helpers; coarse round
+  shapes for things drawn by the hundred.
 
 ```sh
 pnpm check

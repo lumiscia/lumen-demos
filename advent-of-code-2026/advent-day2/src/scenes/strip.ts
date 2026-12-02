@@ -6,8 +6,9 @@ import { END, RESTART, STRIP, colourAt, type Colour } from "../puzzle.js";
 import { INK, MONO, RAINBOW, WHITE } from "../theme.js";
 import { CUES, ENCORE, HOME, JUMPS } from "../timing.js";
 
-const FIRST = -20;
-const LAST = 42;
+/** The waypoints the camera sees in a loop. */
+const FIRST = -8;
+const LAST = 27;
 
 /** A waypoint of each colour: a drum with its letter on top. */
 const drums = new Map<Colour, Scene>(
