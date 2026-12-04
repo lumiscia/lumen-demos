@@ -1,0 +1,15 @@
+{
+  "name": "@lumen-demos/advent-of-code-2026-day-03",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "main": "src/main.ts",
+  "scripts": {
+    "check": "tsc --noEmit",
+    "render": "tsx src/main.ts"
+  },
+  "dependencies": {
+    "@lumiscia/lumen-cli": "catalog:",
+    "@lumiscia/lumen-sdk": "catalog:"
+  }
+}
