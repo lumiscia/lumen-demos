@@ -1,10 +1,10 @@
 import { mkdtemp, readdir, readFile, rename, rm } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { encoding } from "@lumen-demos/bench-workload/adapter";
+import { encoding, tunedWorkers } from "@lumen-demos/bench-workload/adapter";
 import type { Adapter, Command } from "@lumen-demos/bench-workload/adapter";
 import { capture, execute } from "@lumen-demos/bench-workload/process";
-import { video } from "@lumen-demos/bench-workload";
+import { sections } from "@lumen-demos/bench-workload";
 import { buildProject } from "./project.js";
 
 const project = fileURLToPath(new URL("..", import.meta.url));
@@ -23,43 +23,49 @@ const hyperframes = (args: readonly string[]): Command => ({
   },
 });
 
-/** HyperFrames seeks a paused GSAP timeline in headless Chrome and encodes with system FFmpeg. */
+/** HyperFrames seeks each section's paused GSAP timeline in headless Chrome and encodes with system FFmpeg. */
 export const adapter: Adapter = {
   tool: "hyperframes",
-  async prepare(directory) {
+  async prepare(directory, selected) {
     await execute(hyperframes(["browser", "ensure"]));
-    await buildProject(directory);
-    await execute(hyperframes(["lint", directory]));
+    await buildProject(directory, selected);
+    for (const section of selected)
+      await execute(hyperframes(["lint", resolve(directory, section)]));
   },
-  render: (directory, output) =>
+  render: (directory, section, output, { tier, lane, concurrency }) =>
     hyperframes([
       "render",
-      directory,
+      resolve(directory, section),
       "--output",
       output,
-      "--format",
-      encoding.container,
       "--fps",
-      String(video.fps),
-      // `standard` is libx264 `medium` in this release; --crf replaces its rate factor.
-      "--quality",
-      "standard",
-      "--crf",
-      String(encoding.crf),
-      "--workers",
-      "1",
+      String(sections[section].fps),
+      ...(lane === "frames"
+        ? ["--format", "png-sequence"]
+        : [
+            "--format",
+            encoding.container,
+            // `standard` is libx264 `medium` in this release; --crf replaces its rate factor.
+            "--quality",
+            "standard",
+            "--crf",
+            String(encoding.crf),
+          ]),
       "--sdr",
       "--page-motion-blur",
       "off",
+      ...(tier === "tuned"
+        ? ["--workers", String(tunedWorkers(concurrency)), "--browser-gpu"]
+        : []),
     ]),
-  async still(directory, frame, output) {
+  async still(directory, section, frame, output) {
     const shots = await mkdtemp(resolve(dirname(output), ".snapshot-"));
-    const seconds = frame / video.fps;
+    const seconds = frame / sections[section].fps;
     try {
       await execute(
         hyperframes([
           "snapshot",
-          directory,
+          resolve(directory, section),
           "--at",
           String(seconds),
           "--no-end",
@@ -76,12 +82,20 @@ export const adapter: Adapter = {
     }
   },
   async describe() {
-    const manifest = resolve(project, "node_modules/hyperframes/package.json");
+    const version = async (name: string) =>
+      (
+        JSON.parse(
+          await readFile(resolve(project, "node_modules", name, "package.json"), "utf8"),
+        ) as { version: string }
+      ).version;
+    const browser = await capture(hyperframes(["browser", "path"]));
     return {
       packages: {
-        hyperframes: (JSON.parse(await readFile(manifest, "utf8")) as { version: string }).version,
+        hyperframes: await version("hyperframes"),
+        gsap: await version("gsap"),
+        three: await version("three"),
       },
-      browser: await capture(hyperframes(["browser", "path"])),
+      browser: { path: browser, version: await capture({ binary: browser, args: ["--version"] }) },
       ffmpeg: (
         await capture({ binary: process.env.BENCH_FFMPEG ?? "ffmpeg", args: ["-version"] })
       ).split("\n")[0],

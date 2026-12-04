@@ -1,12 +1,13 @@
 import { expr, nodes as n, vec2 } from "@lumiscia/lumen-sdk";
 import type { NodeValue } from "@lumiscia/lumen-sdk";
-import { expression, layers } from "@lumen-demos/bench-workload";
-import type { Layer } from "@lumen-demos/bench-workload";
+import { expression, layers, spec } from "@lumen-demos/bench-workload/sections/motion";
+import type { Layer } from "@lumen-demos/bench-workload/sections/motion";
+import { composition } from "../composition.js";
 
 /** The workload's motion AST, compiled to a native expression. */
 const scalar = (value: Layer["x"]) => expr<number>(expression(value));
 
-export const workloadLayers = (): NodeValue<"raster">[] =>
+const workloadLayers = (): NodeValue<"raster">[] =>
   layers.map((layer) => {
     const motion = {
       position: vec2(scalar(layer.x), scalar(layer.y)),
@@ -37,3 +38,7 @@ export const workloadLayers = (): NodeValue<"raster">[] =>
     const fill = n.fill_2d({ geometry, paint: layer.color, opacity: motion.opacity });
     return n.render_2d({ drawing: fill });
   });
+
+/** Every layer is drawn natively, with its motion compiled to expressions. */
+export const create = () =>
+  composition(spec).addOutput(n.raster_multimerge({ layers: workloadLayers() }));
