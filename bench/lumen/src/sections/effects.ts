@@ -224,7 +224,7 @@ const disc = (
 
 function blended(base: Raster): Raster {
   const { square, disc: blue, multiply, screen } = blend;
-  const flat = n.raster_multimerge({
+  const flat = n.multimerge({
     layers: [
       base,
       render(
@@ -255,9 +255,9 @@ function blended(base: Raster): Raster {
 
 /** Native gradients, shadows, blur, masks and blend modes, layered lowest first. */
 export function create() {
-  const ground = n.raster_multimerge({
+  const ground = n.multimerge({
     layers: [backdrop(spec, colors.paper), gradientField(), radialGlow(), shadowedCards()],
   });
-  const withBlur = n.raster_multimerge({ layers: [wipePanel(ground), blurredGroup()] });
+  const withBlur = n.multimerge({ layers: [wipePanel(ground), blurredGroup()] });
   return composition(spec).addOutput(blended(maskedType(withBlur)));
 }

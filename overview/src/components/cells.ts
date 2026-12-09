@@ -30,7 +30,7 @@ function grid(source: string, size: number, offset: number): Layer {
     [600, "#00ff00"],
     [900, "#0000ff"],
   ] as const;
-  return n.raster_multimerge({
+  return n.multimerge({
     blend_mode: "add",
     layers: weights.map(([weight, color]) =>
       n.text({

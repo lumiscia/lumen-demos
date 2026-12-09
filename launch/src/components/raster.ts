@@ -8,7 +8,7 @@ export function bg(color: HexColor): Raster {
 
 /** Rasters one over another, the first lowest. */
 export function stack(...layers: Raster[]): Raster {
-  return n.raster_multimerge({ layers });
+  return n.multimerge({ layers });
 }
 
 /** `source` over a soft warm shadow of everything it covers. */

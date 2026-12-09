@@ -4,7 +4,7 @@ import { backdrop, composition } from "../composition.js";
 
 export const create = () =>
   composition(spec).addOutput(
-    n.raster_multimerge({
+    n.multimerge({
       layers: [
         backdrop(spec, startup.background),
         n.text({

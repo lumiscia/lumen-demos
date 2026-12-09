@@ -7,11 +7,11 @@ settings:
 catalogs:
   default:
     '@lumiscia/lumen-cli':
-      specifier: 0.7.0-beta.0
-      version: 0.7.0-beta.0
+      specifier: 0.7.0-beta.2
+      version: 0.7.0-beta.2
     '@lumiscia/lumen-sdk':
-      specifier: 0.7.0-beta.0
-      version: 0.7.0-beta.0
+      specifier: 0.7.0-beta.2
+      version: 0.7.0-beta.2
     '@types/node':
       specifier: ^22.20.5
       version: 22.20.5
@@ -46,10 +46,10 @@ importers:
     dependencies:
       '@lumiscia/lumen-cli':
         specifier: 'catalog:'
-        version: 0.7.0-beta.0
+        version: 0.7.0-beta.2
       '@lumiscia/lumen-sdk':
         specifier: 'catalog:'
-        version: 0.7.0-beta.0
+        version: 0.7.0-beta.2
 
   bench:
     dependencies:
@@ -116,10 +116,10 @@ importers:
         version: link:../../fonts
       '@lumiscia/lumen-cli':
         specifier: 'catalog:'
-        version: 0.7.0-beta.0
+        version: 0.7.0-beta.2
       '@lumiscia/lumen-sdk':
         specifier: 'catalog:'
-        version: 0.7.0-beta.0
+        version: 0.7.0-beta.2
 
   bench/remotion:
     dependencies:
@@ -174,46 +174,46 @@ importers:
     dependencies:
       '@lumiscia/lumen-cli':
         specifier: 'catalog:'
-        version: 0.7.0-beta.0
+        version: 0.7.0-beta.2
       '@lumiscia/lumen-sdk':
         specifier: 'catalog:'
-        version: 0.7.0-beta.0
+        version: 0.7.0-beta.2
 
   chat-story:
     dependencies:
       '@lumiscia/lumen-cli':
         specifier: 'catalog:'
-        version: 0.7.0-beta.0
+        version: 0.7.0-beta.2
       '@lumiscia/lumen-sdk':
         specifier: 'catalog:'
-        version: 0.7.0-beta.0
+        version: 0.7.0-beta.2
 
   diorama:
     dependencies:
       '@lumiscia/lumen-cli':
         specifier: 'catalog:'
-        version: 0.7.0-beta.0
+        version: 0.7.0-beta.2
       '@lumiscia/lumen-sdk':
         specifier: 'catalog:'
-        version: 0.7.0-beta.0
+        version: 0.7.0-beta.2
 
   emu-war:
     dependencies:
       '@lumiscia/lumen-cli':
         specifier: 'catalog:'
-        version: 0.7.0-beta.0
+        version: 0.7.0-beta.2
       '@lumiscia/lumen-sdk':
         specifier: 'catalog:'
-        version: 0.7.0-beta.0
+        version: 0.7.0-beta.2
 
   explainers:
     dependencies:
       '@lumiscia/lumen-cli':
         specifier: 'catalog:'
-        version: 0.7.0-beta.0
+        version: 0.7.0-beta.2
       '@lumiscia/lumen-sdk':
         specifier: 'catalog:'
-        version: 0.7.0-beta.0
+        version: 0.7.0-beta.2
 
   fonts: {}
 
@@ -221,37 +221,37 @@ importers:
     dependencies:
       '@lumiscia/lumen-cli':
         specifier: 'catalog:'
-        version: 0.7.0-beta.0
+        version: 0.7.0-beta.2
       '@lumiscia/lumen-sdk':
         specifier: 'catalog:'
-        version: 0.7.0-beta.0
+        version: 0.7.0-beta.2
 
   launch:
     dependencies:
       '@lumiscia/lumen-cli':
         specifier: 'catalog:'
-        version: 0.7.0-beta.0
+        version: 0.7.0-beta.2
       '@lumiscia/lumen-sdk':
         specifier: 'catalog:'
-        version: 0.7.0-beta.0
+        version: 0.7.0-beta.2
 
   listing:
     dependencies:
       '@lumiscia/lumen-cli':
         specifier: 'catalog:'
-        version: 0.7.0-beta.0
+        version: 0.7.0-beta.2
       '@lumiscia/lumen-sdk':
         specifier: 'catalog:'
-        version: 0.7.0-beta.0
+        version: 0.7.0-beta.2
 
   order-update:
     dependencies:
       '@lumiscia/lumen-cli':
         specifier: 'catalog:'
-        version: 0.7.0-beta.0
+        version: 0.7.0-beta.2
       '@lumiscia/lumen-sdk':
         specifier: 'catalog:'
-        version: 0.7.0-beta.0
+        version: 0.7.0-beta.2
 
   overview:
     dependencies:
@@ -260,10 +260,10 @@ importers:
         version: link:../fonts
       '@lumiscia/lumen-cli':
         specifier: 'catalog:'
-        version: 0.7.0-beta.0
+        version: 0.7.0-beta.2
       '@lumiscia/lumen-sdk':
         specifier: 'catalog:'
-        version: 0.7.0-beta.0
+        version: 0.7.0-beta.2
       fontkit:
         specifier: ^2.0.4
         version: 2.0.4
@@ -276,82 +276,82 @@ importers:
     dependencies:
       '@lumiscia/lumen-cli':
         specifier: 'catalog:'
-        version: 0.7.0-beta.0
+        version: 0.7.0-beta.2
       '@lumiscia/lumen-sdk':
         specifier: 'catalog:'
-        version: 0.7.0-beta.0
+        version: 0.7.0-beta.2
 
   product-ad:
     dependencies:
       '@lumiscia/lumen-cli':
         specifier: 'catalog:'
-        version: 0.7.0-beta.0
+        version: 0.7.0-beta.2
       '@lumiscia/lumen-sdk':
         specifier: 'catalog:'
-        version: 0.7.0-beta.0
+        version: 0.7.0-beta.2
 
   recap:
     dependencies:
       '@lumiscia/lumen-cli':
         specifier: 'catalog:'
-        version: 0.7.0-beta.0
+        version: 0.7.0-beta.2
       '@lumiscia/lumen-sdk':
         specifier: 'catalog:'
-        version: 0.7.0-beta.0
+        version: 0.7.0-beta.2
 
   record-heat:
     dependencies:
       '@lumiscia/lumen-cli':
         specifier: 'catalog:'
-        version: 0.7.0-beta.0
+        version: 0.7.0-beta.2
       '@lumiscia/lumen-sdk':
         specifier: 'catalog:'
-        version: 0.7.0-beta.0
+        version: 0.7.0-beta.2
 
   reframe:
     dependencies:
       '@lumiscia/lumen-cli':
         specifier: 'catalog:'
-        version: 0.7.0-beta.0
+        version: 0.7.0-beta.2
       '@lumiscia/lumen-sdk':
         specifier: 'catalog:'
-        version: 0.7.0-beta.0
+        version: 0.7.0-beta.2
 
   savings:
     dependencies:
       '@lumiscia/lumen-cli':
         specifier: 'catalog:'
-        version: 0.7.0-beta.0
+        version: 0.7.0-beta.2
       '@lumiscia/lumen-sdk':
         specifier: 'catalog:'
-        version: 0.7.0-beta.0
+        version: 0.7.0-beta.2
 
   turntable:
     dependencies:
       '@lumiscia/lumen-cli':
         specifier: 'catalog:'
-        version: 0.7.0-beta.0
+        version: 0.7.0-beta.2
       '@lumiscia/lumen-sdk':
         specifier: 'catalog:'
-        version: 0.7.0-beta.0
+        version: 0.7.0-beta.2
 
   type-3d:
     dependencies:
       '@lumiscia/lumen-cli':
         specifier: 'catalog:'
-        version: 0.7.0-beta.0
+        version: 0.7.0-beta.2
       '@lumiscia/lumen-sdk':
         specifier: 'catalog:'
-        version: 0.7.0-beta.0
+        version: 0.7.0-beta.2
 
   year-in-review:
     dependencies:
       '@lumiscia/lumen-cli':
         specifier: 'catalog:'
-        version: 0.7.0-beta.0
+        version: 0.7.0-beta.2
       '@lumiscia/lumen-sdk':
         specifier: 'catalog:'
-        version: 0.7.0-beta.0
+        version: 0.7.0-beta.2
 
 packages:
 
@@ -946,37 +946,37 @@ packages:
   '@jridgewell/trace-mapping@0.3.31':
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
 
-  '@lumiscia/lumen-cli-darwin-arm64@0.7.0-beta.0':
-    resolution: {integrity: sha512-YKvdtqHze9CIRN82vJLzndAnQ1XDVCvvIya0auIUSc6pd3BvOWajMnOYP7rNMEOpsaJoQ1FIsgC639gtTrxIog==}
+  '@lumiscia/lumen-cli-darwin-arm64@0.7.0-beta.2':
+    resolution: {integrity: sha512-QMrE5K59H7U88BR1vPN1kbuAWPPtriBqmwxhSDNI5fdM7cOeJ07VlR2UINnv3Yhxclnn9CYFSrg8rP4hJSow6g==}
     cpu: [arm64]
     os: [darwin]
 
-  '@lumiscia/lumen-cli-linux-arm64@0.7.0-beta.0':
-    resolution: {integrity: sha512-4V45cRlk3YMecMRkiXtNnNFyUnHtNF9sIGCIfMpj98Fn+U8ga7iWkaPilIRLwPU5Fw6KjtDuOjAXxuJwkfTcSg==}
+  '@lumiscia/lumen-cli-linux-arm64@0.7.0-beta.2':
+    resolution: {integrity: sha512-tmXT5o6yHeZp9qvsdETuB+3z0FDvr9u665ASFQ0RQ7QM6AV2suitnVJjueCEJ7KOAZmqBNveskeOjAHfnq+oTw==}
     cpu: [arm64]
     os: [linux]
     libc: [glibc]
 
-  '@lumiscia/lumen-cli-linux-x64@0.7.0-beta.0':
-    resolution: {integrity: sha512-Fu4nYgiPpKXuckOw1T/J52VrXWg+cOD2vzWK6l2URygGzncryr2sIElR4VxzUfvq5TikD3g1PonztM9PAlpZaA==}
+  '@lumiscia/lumen-cli-linux-x64@0.7.0-beta.2':
+    resolution: {integrity: sha512-XylAxRLwYRYq8BoG8F2TKafjMPfJYRbI3BWCMH1lHntkB6/nOXcduKanG51Z+Xli2hLBjnDLPC14/pzykKM9jw==}
     cpu: [x64]
     os: [linux]
     libc: [glibc]
 
-  '@lumiscia/lumen-cli@0.7.0-beta.0':
-    resolution: {integrity: sha512-4BeRQv6e/jhDfjhso+2imcAyaj8GdUDtR/UpnfGkcMSw8UGo3OOWMBZXpKdbmcASIsvP8S9WBPtNoRbRx2VKHg==}
+  '@lumiscia/lumen-cli@0.7.0-beta.2':
+    resolution: {integrity: sha512-4a1RAzYdn1Xq0n0wqRbtzLG3NXafHznm8eH3KC2OkIF+rrRqtabLc59auBxN+IA1z9Op6B9+jIPNzeeNNn8GIQ==}
     engines: {node: '>=18'}
     hasBin: true
 
-  '@lumiscia/lumen-sdk@0.7.0-beta.0':
-    resolution: {integrity: sha512-87iuJpgbPt/eLbmtgri/5iauN+j/QJA2nr+hX3YsEgAIjnUJnl3J0EhFi12uJMJO6Yijq1mJtPWQfery0wPw3g==}
+  '@lumiscia/lumen-sdk@0.7.0-beta.2':
+    resolution: {integrity: sha512-Rd7NEWdXylfTMBVtgLOjU9hTQwr7/0O4NFbaKVBB8a9He/8s1M30oRp7fpAO/9SUiMAZQ4Vk/YAZWGfBzqyasw==}
     engines: {node: '>=22'}
 
-  '@lumiscia/lumen-shared@0.7.0-beta.0':
-    resolution: {integrity: sha512-9VRKh5n8oH17/Rzvdc8ofn+1NnJMODOB75doiSOrnN4EwyjR6dFFZvJVXk1I+MBeBAfHBNcXV6kaBkGfV0thZg==}
+  '@lumiscia/lumen-shared@0.7.0-beta.2':
+    resolution: {integrity: sha512-olBioGSg1zmZEGvD8NoNvUOM3rEFxq3JcnankAr/0cZWcw3Qhh7g1qFTNXAnwrNl21aUdUQUH8FB8d/K7qHdKQ==}
 
-  '@lumiscia/lumen-types@0.7.0-beta.0':
-    resolution: {integrity: sha512-eGtJj/CO5y9XitOCrktqjoxPoPal4/EahtbSuOdAvpWbdXe88snLLDwsn8z08rVg/+BkAkDqcyBMuf6N/LPYDQ==}
+  '@lumiscia/lumen-types@0.7.0-beta.2':
+    resolution: {integrity: sha512-ht4JlHdQv8d8hil0QRWsjycps4P0t8nYTk+wBmLIg0jfKGs6MNlaE3n3lzNmXS9Vp0QEtIoQDHFxXihcQaDBog==}
 
   '@mediabunny/aac-encoder@1.62.0':
     resolution: {integrity: sha512-BtGaX3GVGgfQzbqeuqeKAOvHF2lhV70FO3T2orAr4Lr6YklRBOaggfRsKEp93cd6Y7DQab9GFYAuURa1DksCYw==}
@@ -3107,33 +3107,33 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.2
       '@jridgewell/sourcemap-codec': 1.6.0
 
-  '@lumiscia/lumen-cli-darwin-arm64@0.7.0-beta.0':
+  '@lumiscia/lumen-cli-darwin-arm64@0.7.0-beta.2':
     optional: true
 
-  '@lumiscia/lumen-cli-linux-arm64@0.7.0-beta.0':
+  '@lumiscia/lumen-cli-linux-arm64@0.7.0-beta.2':
     optional: true
 
-  '@lumiscia/lumen-cli-linux-x64@0.7.0-beta.0':
+  '@lumiscia/lumen-cli-linux-x64@0.7.0-beta.2':
     optional: true
 
-  '@lumiscia/lumen-cli@0.7.0-beta.0':
+  '@lumiscia/lumen-cli@0.7.0-beta.2':
     dependencies:
-      '@lumiscia/lumen-types': 0.7.0-beta.0
+      '@lumiscia/lumen-types': 0.7.0-beta.2
     optionalDependencies:
-      '@lumiscia/lumen-cli-darwin-arm64': 0.7.0-beta.0
-      '@lumiscia/lumen-cli-linux-arm64': 0.7.0-beta.0
-      '@lumiscia/lumen-cli-linux-x64': 0.7.0-beta.0
+      '@lumiscia/lumen-cli-darwin-arm64': 0.7.0-beta.2
+      '@lumiscia/lumen-cli-linux-arm64': 0.7.0-beta.2
+      '@lumiscia/lumen-cli-linux-x64': 0.7.0-beta.2
 
-  '@lumiscia/lumen-sdk@0.7.0-beta.0':
+  '@lumiscia/lumen-sdk@0.7.0-beta.2':
     dependencies:
-      '@lumiscia/lumen-shared': 0.7.0-beta.0
-      '@lumiscia/lumen-types': 0.7.0-beta.0
+      '@lumiscia/lumen-shared': 0.7.0-beta.2
+      '@lumiscia/lumen-types': 0.7.0-beta.2
 
-  '@lumiscia/lumen-shared@0.7.0-beta.0':
+  '@lumiscia/lumen-shared@0.7.0-beta.2':
     dependencies:
-      '@lumiscia/lumen-types': 0.7.0-beta.0
+      '@lumiscia/lumen-types': 0.7.0-beta.2
 
-  '@lumiscia/lumen-types@0.7.0-beta.0': {}
+  '@lumiscia/lumen-types@0.7.0-beta.2': {}
 
   '@mediabunny/aac-encoder@1.62.0(mediabunny@1.62.0)':
     dependencies:

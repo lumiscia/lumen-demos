@@ -16,5 +16,5 @@ export function createFilm(): Composition {
       name: "Chat story",
       description: "A chat about making a tiny looping video, scrolling forever.",
     },
-  }).addOutput(n.raster_multimerge({ layers: [bubbles(ground, thread), words(thread)] }));
+  }).addOutput(n.multimerge({ layers: [bubbles(ground, thread), words(thread)] }));
 }

@@ -23,7 +23,7 @@ export const black = (): Layer => fill(BLACK);
 export const white = (): Layer => fill(WHITE);
 
 export function stack(...layers: readonly Raster[]): Layer {
-  return n.raster_multimerge({ layers });
+  return n.multimerge({ layers });
 }
 
 /** `overlay` where `mask` covers it, and nothing elsewhere. */

@@ -47,7 +47,7 @@ const footage = (): Raster =>
 /** The panel's runs, resized into it, clipped to its rounded outline and slid in from the right. */
 function pictureInPicture(): Raster {
   const { x, y, width, height, radius, enter } = pip;
-  const video = n.raster_multimerge({
+  const video = n.multimerge({
     layers: pip.runs.map((entry) => run(entry, { x, y, width, height })),
   });
   const outline = n.render_2d({
@@ -129,7 +129,7 @@ function overlayLayers(): Raster[] {
 /** Decoded footage, crossfaded and cropped natively, with flat layers composited over it. */
 export const create = () =>
   composition(spec).addOutput(
-    n.raster_multimerge({
+    n.multimerge({
       layers: [
         backdrop(spec, colors.ink),
         footage(),

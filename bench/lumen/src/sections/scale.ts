@@ -52,7 +52,7 @@ function layer(kind: Kind) {
 
 export const create = () =>
   composition(spec).addOutput(
-    n.raster_multimerge({
+    n.multimerge({
       layers: [
         backdrop(spec, paper),
         n.render_2d({ drawing: n.merge_2d({ drawings: kinds.map(layer) }) }),

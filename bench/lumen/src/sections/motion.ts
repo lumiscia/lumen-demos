@@ -40,5 +40,4 @@ const workloadLayers = (): NodeValue<"raster">[] =>
   });
 
 /** Every layer is drawn natively, with its motion compiled to expressions. */
-export const create = () =>
-  composition(spec).addOutput(n.raster_multimerge({ layers: workloadLayers() }));
+export const create = () => composition(spec).addOutput(n.multimerge({ layers: workloadLayers() }));

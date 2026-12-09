@@ -39,5 +39,5 @@ export function render(...drawings: Drawing[]): Raster {
 
 /** Rasters one over another, the first lowest. */
 export function stack(...layers: Raster[]): Raster {
-  return n.raster_multimerge({ layers });
+  return n.multimerge({ layers });
 }

@@ -87,7 +87,7 @@ function primitive(p: Primitive) {
 
 export const create = () =>
   composition(spec).addOutput(
-    n.raster_multimerge({
+    n.multimerge({
       layers: [
         backdrop(spec, scene.background),
         n.render_3d({

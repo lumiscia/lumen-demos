@@ -12,7 +12,7 @@ export const iconX = 266;
 export const nodes = {
   shape: { x: 110, y: 230, title: "shape" },
   text: { x: 110, y: 730, title: "text" },
-  merge: { x: 700, y: 480, title: "raster_multimerge" },
+  merge: { x: 700, y: 480, title: "multimerge" },
   output: { x: 1290, y: 480, title: "media_output" },
 } as const;
 

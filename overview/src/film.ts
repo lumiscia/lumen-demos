@@ -67,7 +67,7 @@ function assemble(source: string, kilobytes: number): Composition {
       name: "A video is a file",
       description: "A film about Lumen, written with the Lumen SDK.",
     },
-  }).addOutput(n.raster_multimerge({ layers: [black(), ...clips] }));
+  }).addOutput(n.multimerge({ layers: [black(), ...clips] }));
 }
 
 /**

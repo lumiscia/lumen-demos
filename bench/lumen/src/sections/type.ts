@@ -47,7 +47,7 @@ const scrolled = (block: TextBlock) =>
 
 export const create = () =>
   composition(spec).addOutput(
-    n.raster_multimerge({
+    n.multimerge({
       layers: [
         backdrop(spec, colors.paper),
         ...columns.map(scrolled),

@@ -23,5 +23,5 @@ export function shot({ from, to, plate, figures, push }: Shot): Raster {
   const cast = n.render_2d({
     drawing: n.merge_2d({ drawings: figures, anchor: push.pivot, scale: vec2(zoom, zoom) }),
   });
-  return n.raster_multimerge({ layers: [footage(plate, zoom, push.pivot), cast] });
+  return n.multimerge({ layers: [footage(plate, zoom, push.pivot), cast] });
 }
