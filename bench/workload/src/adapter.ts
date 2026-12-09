@@ -1,6 +1,6 @@
 import type { SectionId } from "./section.js";
 
-export const tools = ["lumen", "remotion", "hyperframes"] as const;
+export const tools = ["lumen", "remotion", "hyperframes", "fframes"] as const;
 export type Tool = (typeof tools)[number];
 
 export interface Command {
@@ -12,7 +12,7 @@ export interface Command {
 
 /**
  * `default` runs each CLI with only the flags that fix the output target; `tuned` adds the tool's
- * own performance options (workers and GPU GL) at the worker count `pnpm bench tune` picked.
+ * own performance options at the worker count `pnpm bench tune` picked.
  */
 export const tiers = ["default", "tuned"] as const;
 export type Tier = (typeof tiers)[number];
@@ -28,7 +28,7 @@ export interface RenderOptions {
 }
 
 /** Tools with a worker-count option. The others have no tuned tier of their own: it equals default. */
-export const workerTools: readonly Tool[] = ["remotion", "hyperframes"];
+export const workerTools: readonly Tool[] = ["remotion", "hyperframes", "fframes"];
 
 /** The worker count a tuned render takes; the harness supplies one for every `workerTools` tool. */
 export function tunedWorkers(concurrency: number | undefined): number {

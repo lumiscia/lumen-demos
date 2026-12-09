@@ -92,5 +92,11 @@ function remotion(output: Measurement["output"], wallSeconds: number): ToolRepor
 export function toolReport(tool: Tool, measurement: Measurement): ToolReport {
   if (tool === "lumen") return lumen(measurement.output);
   if (tool === "hyperframes") return hyperframes(measurement.output);
+  if (tool === "fframes")
+    return {
+      source: "none",
+      phases: {},
+      gpuLines: lines(measurement.output).filter((line) => line.startsWith("fframes Vulkan")),
+    };
   return remotion(measurement.output, measurement.wallSeconds);
 }

@@ -52,7 +52,7 @@ export async function runBenchmark(
       tiers: {
         default:
           "Only the flags that fix the output target; each tool's own worker count, image format, JPEG quality, hardware acceleration and GL defaults.",
-        tuned: `Default plus each tool's own performance options: ${workerTools.join(" and ")} get the worker count from pnpm bench tune and GPU GL; the other tools have no such option, so their tuned tier equals their default and is not rendered again.`,
+        tuned: `Default plus each tool's own performance options: ${workerTools.join(" and ")} get the worker count from pnpm bench tune. The browser tools also request GPU GL. Tools without a worker option reuse their default results.`,
       },
       lanes: {
         video: `${encoding.codec}, CRF ${encoding.crf}, preset ${encoding.preset}, ${encoding.pixelFormat}, no audio, SDR, ${encoding.container}.`,

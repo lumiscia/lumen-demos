@@ -61,7 +61,7 @@ async function readTuning(): Promise<Tuning | undefined> {
     .catch(() => undefined);
 }
 
-/** Sweeps worker counts per section, browser tool and lane, one tuned-tier render per count. */
+/** Sweeps worker counts per section, tunable tool and lane, one tuned-tier render per count. */
 export async function tune(
   tools: readonly Tool[],
   sections: readonly SectionId[],

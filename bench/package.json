@@ -8,6 +8,7 @@
     "bench": "tsx src/cli.ts"
   },
   "dependencies": {
+    "@lumen-demos/bench-fframes": "workspace:*",
     "@lumen-demos/bench-hyperframes": "workspace:*",
     "@lumen-demos/bench-lumen": "workspace:*",
     "@lumen-demos/bench-remotion": "workspace:*",

@@ -1,12 +1,12 @@
 # Cross-renderer benchmark
 
-Lumen, Remotion and HyperFrames each render the same short 1920×1080, 30 fps compositions through their own CLI. The aim is a fair comparison that also finds where Lumen is _worse_, so there is no single headline workload: every section stresses something different, every tool is measured as its CLI ships and again with its own performance options, and the least-encoded output each tool offers is timed next to the H.264 target.
+Lumen, Remotion, HyperFrames and fframes each render the same short 1920×1080, 30 fps compositions through their own CLI. The aim is a fair comparison that also finds where Lumen is _worse_, so there is no single headline workload: every section stresses something different, every tool is measured as its CLI ships and again with its own performance options, and the least-encoded output each tool offers is timed next to the H.264 target.
 
 ## Layout
 
 - `workload/` holds the shared `Adapter` contract, the section specs and the scene definitions the browser projects and Lumen both read.
-- `lumen/`, `remotion/` and `hyperframes/` are ordinary projects for each tool. Each has an `src/adapter.ts` with `prepare`, `render`, `still` and `describe`.
-- `src/` is the harness. It only talks to the three adapters.
+- `lumen/`, `remotion/`, `hyperframes/` and `fframes/` are ordinary projects for each tool. Each has an `src/adapter.ts` with `prepare`, `render`, `still` and `describe`.
+- `src/` is the harness. It only talks to the renderer adapters.
 
 ## Sections
 
@@ -46,9 +46,9 @@ The source fingerprint covers `bench/`, the fonts and the lockfile. Preparation,
 ## Tiers
 
 - **default**: each CLI with only the flags that fix the output target (H.264 via libx264, CRF 18, preset medium, yuv420p, no audio, 30 fps, SDR). Worker count, image format, JPEG quality, hardware acceleration and GL are each tool's own defaults.
-- **tuned**: default plus the tool's own performance options: the fastest worker count `pnpm bench tune` found, and GPU GL for the browsers. Lumen has no worker or GL option (`lumen render --help`), so its tuned tier equals its default. It is not rendered twice; the report shows it as `= default`.
+- **tuned**: default plus the tool's own performance options: the fastest worker count `pnpm bench tune` found, plus GPU GL for the browsers. Lumen has no worker or GL option (`lumen render --help`), so its tuned tier equals its default. It is not rendered twice; the report shows it as `= default`.
 
-`pnpm bench tune` sweeps 1, 2, 4, 8 and 16 workers (capped at the core count) per section, browser tool and lane, one tuned-tier render each from an empty workspace cache, in an order that rotates with each repetition, and keeps the fastest in `$BENCH_OUTPUT/tuned.json`. Sweeps run under whatever load the machine has; a noisy sweep can pick a poor count, so rerun it on a quiet machine.
+`pnpm bench tune` sweeps 1, 2, 4, 8 and 16 workers (capped at the core count) per section, tunable tool and lane, one tuned-tier render each from an empty workspace cache, in an order that rotates with each repetition, and keeps the fastest in `$BENCH_OUTPUT/tuned.json`. Sweeps run under whatever load the machine has; a noisy sweep can pick a poor count, so rerun it on a quiet machine.
 
 ### Flags per tool
 
@@ -61,6 +61,42 @@ The source fingerprint covers `bench/`, the fonts and the lockfile. Preparation,
 | HyperFrames | `render <section> --output out.mp4 --fps 30 --format mp4 --quality standard --crf 18 --sdr --page-motion-blur off` | `render <section> --output dir --fps 30 --format png-sequence --sdr --page-motion-blur off` | `--workers <n> --browser-gpu`  |
 
 Remotion's default is 8 workers on this 16-core machine and HyperFrames' is `auto`. HyperFrames' `--quality standard` is libx264 medium in this release, and `--crf` replaces its rate factor.
+
+### fframes setup and workload
+
+The adapter pins fframes and its Skia backend to stable 1.4.4 (upstream commit
+`8309eb9c90d8fd38e21999422994394cc471cb1b`). Preparation generates Rust from the shared
+TypeScript workload and compiles the release binary with Cargo and the checked-in lockfile.
+Frame positions, animation, video decode, SVG conversion, 3D rasterization and output happen
+in the timed process.
+
+On Linux, install Rust, a C toolchain with clang and NASM, Vulkan with a working driver,
+and development files for x264, FreeType and Fontconfig. The prebuilt Linux FFmpeg
+archive for this release expects x264 ABI 163. For a different ABI, set
+`FFMPEG_FORCE_BUILD=1` on the first build with an empty Cargo target directory. If x264 is in a custom prefix, set `PKG_CONFIG_PATH` and
+`LIBRARY_PATH` for the build and `LD_LIBRARY_PATH` for runs as needed. FFmpeg is linked by
+fframes. The command uses libx264 with the harness's CRF and preset and tags the video BT.709.
+Use `--tool fframes` on prepare, tune, run, stills or quality. Add `--tool lumen --tool fframes`
+in that order to stills for SSIM against Lumen.
+
+The fframes executable accepts `<section> video out.mp4 libx264 18 medium` or
+`<section> frames dir`. The tuned tier appends the selected worker count.
+
+The default uses Skia's Vulkan pipeline configuration. The tuned tier sets the native thread
+pool size, which controls video pipeline workers and preview conversion threads. In the
+frames lane, fframes caps preview conversion at four threads. fframes decodes video and
+encodes H.264 on the CPU. It uses Skia Vulkan to draw and the same Vulkan device through
+wgpu for the 3D scene when available. It prints the 3D path in each render log.
+
+| Section | fframes implementation and known differences                                                                                                                                                                                                                                                                                                                                                                 |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Motion  | Shared vector layers, transforms, easing and text built with native SVG.                                                                                                                                                                                                                                                                                                                                     |
+| Video   | Shared Veo clips decoded by fframes, centre crops, rounded slide-in panel, crossfade, half-speed playback and overlays. Source time is sampled on the 24 fps grid.                                                                                                                                                                                                                                           |
+| Effects | SVG gradients, Gaussian blur, drop shadows, circular clip, gradient-filled glyphs, and multiply and screen blends. Gradient-filled glyphs replace the separate text mask and strip raster pass.                                                                                                                                                                                                              |
+| Type    | Shared text and fonts, fframes line wrapping and shaping, and independent SVG glyph transforms. Wrap points, baselines and advances can differ.                                                                                                                                                                                                                                                              |
+| Scale   | All 2,000 shapes, with shared motion and palette expressions. The fframes scene uses separate SVG shapes.                                                                                                                                                                                                                                                                                                    |
+| 3D      | SheenChair GLB, shared camera and animated primitive geometry, directional shadows and extruded Geist type. Preparation bakes the required base-color UV transforms in a copy of the GLB. The importer uses one UV set for all maps and does not implement the chair’s sheen extension, so independent normal/AO UVs and the fabric sheen differ. Lighting, tone mapping and bevel tessellation also differ. |
+| Startup | Shared one-second background and title.                                                                                                                                                                                                                                                                                                                                                                      |
 
 ### GPU GL on the development machine
 
@@ -83,6 +119,7 @@ What remains in the frames lane, and differs per tool:
 - **Remotion** captures PNG screenshots through Chrome (`--sequence --image-format=png`) and writes them as RGB.
 - **HyperFrames** captures with an alpha channel (the PNG colour type, RGB or RGBA, is recorded per run in `results.json`). Its video lane streams frames to FFmpeg using Chrome's `beginframe` capture, but `png-sequence` switches to screenshot capture with an alpha channel, so this lane also times a different capture mode, not just a missing encoder.
 - HyperFrames' PNGs keep transparency, so a section must paint its background on a stage element, not on `html` or `body`, or its frames come out transparent and score near zero against the other tools.
+- **fframes** writes RGBA PNGs using its native preview rasterizer and PNG writer. SVG tree conversion can run ahead on multiple threads. One Skia context draws the frames and the writer saves each PNG before the next draw.
 - A PNG is lossless, but the frames of different tools are not pixel-identical: text antialiasing, colour handling and rasterizers differ (see quality).
 
 ### Tool-reported figures
@@ -127,9 +164,9 @@ Frame directories are kept only for the first verified run of each cell to save 
 
 ## Limitations
 
-- **Encoders differ.** Matching flags do not make equal encoders: Remotion uses its bundled FFmpeg, HyperFrames the system FFmpeg and Lumen its linked libraries, with different versions, threading, colour conversion and pipeline overlap. The video lane measures each tool end to end, not the encoder alone.
+- **Encoders differ.** Matching flags do not make equal encoders: Remotion uses its bundled FFmpeg, HyperFrames the system FFmpeg and Lumen and fframes their linked libraries, with different versions, threading, colour conversion and pipeline overlap. The video lane measures each tool end to end, not the encoder alone.
 - **The frames lane still encodes.** PNG compression remains in every tool's time, and HyperFrames' frames lane uses a different capture path (see above).
-- **Tuned is not always faster.** The tuned tier always adds GPU GL, and `tune` sweeps workers only, not GL. GL helps WebGL (3D) but slows Remotion's PNG frames lane in the DOM sections, where its default tier can beat its tuned one; read both tiers.
+- **Tuned is not always faster.** The browser tuned tiers request GPU GL, and `tune` sweeps workers only. GL helps WebGL (3D) but slows Remotion's PNG frames lane in the DOM sections, where its default tier can beat its tuned one; read both tiers.
 - **GPU against CPU.** Lumen rasterizes on the GPU. The browsers' DOM rasterization may stay on the CPU even with a GL flag, and the default Remotion runs software GL. Worker counts and CPU time are not normalized, so a faster wall time may use far more CPU and memory: read the CPU and RSS columns with it.
 - **DOM against canvas.** Remotion and HyperFrames draw sections as DOM and CSS (some WebGL or canvas), while Lumen draws a scene graph natively.
 - **Different pixels.** Text rasterization and antialiasing differ between native and browser; the parity SSIM shows by how much. Structural verification does not prove visual equality: look at representative frames.
@@ -142,3 +179,4 @@ Frame directories are kept only for the first verified run of each cell to save 
 - Remotion: [CLI render](https://www.remotion.dev/docs/cli/render), [`--gl`](https://www.remotion.dev/docs/gl-options), [CLI still](https://www.remotion.dev/docs/cli/still).
 - HyperFrames: [CLI render and snapshot](https://github.com/heygen-com/hyperframes/blob/main/docs/packages/cli.mdx), [compositions](https://github.com/heygen-com/hyperframes/blob/main/docs/concepts/compositions.mdx). Preset and flag mappings were checked in the pinned installed package; live docs can differ.
 - Lumen: `lumen render --help`.
+- fframes: [fframes 1.4.4 API](https://docs.rs/fframes/1.4.4/fframes/).

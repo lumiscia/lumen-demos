@@ -12,7 +12,7 @@ import { tune } from "./tuning.js";
 const usage = `Usage: pnpm bench <command> [options]
 
   prepare                                   Build each tool's project, outside timing
-  tune [--runs <n>] [--workers <n,n,…>]     Find each browser tool's fastest worker count per section and lane
+  tune [--runs <n>] [--workers <n,n,…>]     Find each tunable tool's fastest worker count per section and lane
   run [--runs <n>] [--cache mixed|fresh]    Time each section's render, verifying every output
   quality [--every <n>] [--session <name>]  SSIM and PSNR of a session's video and frames, untimed
   stills [--frame <n>]…                     Prepare, then render frames with every tool and compare

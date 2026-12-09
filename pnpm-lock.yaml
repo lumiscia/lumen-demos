@@ -53,6 +53,9 @@ importers:
 
   bench:
     dependencies:
+      '@lumen-demos/bench-fframes':
+        specifier: workspace:*
+        version: link:fframes
       '@lumen-demos/bench-hyperframes':
         specifier: workspace:*
         version: link:hyperframes
@@ -65,6 +68,12 @@ importers:
       '@lumen-demos/bench-workload':
         specifier: workspace:*
         version: link:workload
+
+  bench/fframes:
+    dependencies:
+      '@lumen-demos/bench-workload':
+        specifier: workspace:*
+        version: link:../workload
 
   bench/hyperframes:
     dependencies:
