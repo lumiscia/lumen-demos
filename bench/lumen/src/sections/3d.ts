@@ -1,7 +1,8 @@
-import { cos, ease, lerp, nodes as n, sin, time, vec3 } from "@lumiscia/lumen-sdk";
+import { cos, ease, nodes as n, sin, time, vec3 } from "@lumiscia/lumen-sdk";
 import { palette, primitives, scene, spec } from "@lumen-demos/bench-workload/sections/3d";
 import type { PaletteColor, Primitive } from "@lumen-demos/bench-workload/sections/3d";
 import { backdrop, composition } from "../composition.js";
+import { animate } from "../track.js";
 
 const radians = Math.PI / 180;
 
@@ -16,13 +17,12 @@ const materials = Object.fromEntries(
   ]),
 ) as Record<PaletteColor, ReturnType<typeof n.material_3d>>;
 
-const orbit = ease("in_out_sine", time.div(spec.seconds).clamp(0, 1));
-const azimuth = lerp(scene.camera.azimuth[0], scene.camera.azimuth[1], orbit).mul(radians);
+const azimuth = animate(scene.camera.azimuth).mul(radians);
 
 const camera = n.camera_3d({
   position: vec3(
     sin(azimuth).mul(scene.camera.radius),
-    lerp(scene.camera.height[0], scene.camera.height[1], orbit),
+    animate(scene.camera.height),
     cos(azimuth).mul(scene.camera.radius),
   ),
   look_at: true,

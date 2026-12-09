@@ -111,9 +111,6 @@ importers:
       '@lumen-demos/bench-workload':
         specifier: workspace:*
         version: link:../workload
-      '@lumen-demos/fonts':
-        specifier: workspace:*
-        version: link:../../fonts
       '@lumiscia/lumen-cli':
         specifier: 'catalog:'
         version: 0.7.0-beta.2

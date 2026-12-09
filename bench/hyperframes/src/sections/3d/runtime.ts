@@ -2,17 +2,13 @@ import { parse } from "opentype.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { fontAssets } from "@lumen-demos/bench-workload";
 import { scene, spec } from "@lumen-demos/bench-workload/sections/3d";
-import { registerTimeline } from "../../browser.js";
+import { byId, holdFirstFrame, registerTimeline } from "../../browser.js";
 import { createStage } from "./stage.js";
 import { titleGeometry } from "./text.js";
 
-interface HyperframesGlobals {
-  __hf?: { buildReady?: Record<string, Promise<unknown>> };
-}
-
 async function load(): Promise<(seconds: number) => void> {
-  const canvas = document.getElementById("stage");
-  if (!(canvas instanceof HTMLCanvasElement)) throw new Error("Missing the 3d section's canvas.");
+  const canvas = byId("stage");
+  if (!(canvas instanceof HTMLCanvasElement)) throw new Error("The 3d stage is not a canvas.");
   const font = fontAssets.find((asset) => asset.family === scene.text.font);
   if (!font) throw new Error(`No bundled font ${scene.text.font}.`);
   const [gltf, fontData] = await Promise.all([
@@ -29,9 +25,7 @@ const ready = load().then((draw) => {
   render = draw;
   draw(seconds);
 });
-const globals = window as unknown as HyperframesGlobals;
-globals.__hf = globals.__hf ?? {};
-globals.__hf.buildReady = { ...globals.__hf.buildReady, [spec.id]: ready };
+holdFirstFrame(spec.id, ready);
 
 window.addEventListener("hf-seek", (event) => {
   seconds = (event as CustomEvent<{ time: number }>).detail.time;

@@ -59,7 +59,14 @@ export const adapter: Adapter = {
     ]),
   async still(directory, section, frame, output) {
     await execute(
-      remotion(["still", directory, section, output, `--frame=${frame}`, "--image-format=png"]),
+      remotion([
+        "still",
+        directory,
+        section,
+        output,
+        `--frame=${frame}`,
+        `--image-format=${frameFormat}`,
+      ]),
     );
   },
   async describe() {

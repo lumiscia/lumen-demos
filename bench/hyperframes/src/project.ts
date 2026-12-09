@@ -4,16 +4,20 @@ import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 import { fontCss, sections as specs } from "@lumen-demos/bench-workload";
 import type { SectionId } from "@lumen-demos/bench-workload";
+import { colors } from "@lumen-demos/bench-workload/palette";
 import { stageFonts, stageMedia } from "@lumen-demos/bench-workload/stage";
 import { sections } from "./sections/index.js";
 
 const here = fileURLToPath(new URL("..", import.meta.url));
 
+/** The sections' shared paper colour, painted on the stage so PNG frames are never transparent. */
+const paper = colors.paper;
+
 function documentHtml(id: SectionId): string {
   const spec = specs[id];
   const section = sections[id];
   const size = `width:${spec.width}px;height:${spec.height}px;`;
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${spec.title}</title><style>${fontCss((file) => `fonts/${file}`)}html,body{margin:0;${size}overflow:hidden;background:#f2efe8;}#root{position:relative;${size}overflow:hidden;background:#f2efe8;}${section.css?.() ?? ""}</style></head><body><div id="root" data-composition-id="${id}" data-start="0" data-duration="${spec.seconds}" data-fps="${spec.fps}" data-width="${spec.width}" data-height="${spec.height}">${section.body()}</div><script src="vendor/gsap.min.js"></script><script src="runtime.js"></script></body></html>\n`;
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${spec.title}</title><style>${fontCss((file) => `fonts/${file}`)}html,body{margin:0;${size}overflow:hidden;background:${paper};}#root{position:relative;${size}overflow:hidden;background:${paper};}${section.css?.() ?? ""}</style></head><body><div id="root" data-composition-id="${id}" data-start="0" data-duration="${spec.seconds}" data-fps="${spec.fps}" data-width="${spec.width}" data-height="${spec.height}">${section.body()}</div><script src="vendor/gsap.min.js"></script><script src="runtime.js"></script></body></html>\n`;
 }
 
 /** Writes one HyperFrames project per section under `directory/<section>`, with fonts and media. */

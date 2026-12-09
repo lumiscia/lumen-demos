@@ -1,4 +1,5 @@
 import { roundedRadius, shapes, size, spec } from "@lumen-demos/bench-workload/sections/scale";
+import { timed } from "../../html.js";
 import type { HyperframesSection } from "../../section.js";
 
 export const scale: HyperframesSection = {
@@ -10,8 +11,8 @@ export const scale: HyperframesSection = {
       `.ellipse{border-radius:50%;}`,
     ].join("\n"),
   body: () =>
-    `<div id="scale-scene" class="clip" data-start="0" data-duration="${spec.seconds}" data-track-index="0">` +
-    shapes.map((shape) => `<div class="shape ${shape.kind}"></div>`).join("") +
-    `</div>`,
+    timed("scale-scene", spec.seconds, {
+      content: shapes.map((shape) => `<div class="shape ${shape.kind}"></div>`).join(""),
+    }),
   runtime: new URL("./runtime.ts", import.meta.url),
 };

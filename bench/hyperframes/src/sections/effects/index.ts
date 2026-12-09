@@ -11,19 +11,16 @@ import {
   spec,
   wipe,
 } from "@lumen-demos/bench-workload/sections/effects";
-import { escapeHtml } from "../../section.js";
+import { box, escapeHtml, timed } from "../../html.js";
 import type { HyperframesSection } from "../../section.js";
 
-const box = (x: number, y: number, width: number, height: number) =>
-  `position:absolute;left:${x}px;top:${y}px;width:${width}px;height:${height}px;`;
 const type = (font: string, size: number, weight = 400) =>
   `font-family:'${font}';font-size:${size}px;font-weight:${weight};line-height:1.2;white-space:nowrap;`;
 const disc = (x: number, y: number, size: number, color: string) =>
   `${box(x, y, size, size)}border-radius:50%;background:${color};`;
 
 /** A layer shown for the whole section. */
-const layer = (id: string, track: number, content = "") =>
-  `<div id="${id}" class="clip" data-start="0" data-duration="${spec.seconds}" data-track-index="${track}">${content}</div>`;
+const layer = (id: string, content = "") => timed(id, spec.seconds, { content });
 /** An untimed wrapper, shown throughout, around elements styled as one. */
 const group = (id: string, content: string) => `<div id="${id}">${content}</div>`;
 
@@ -55,8 +52,8 @@ export const effects: HyperframesSection = {
   },
   body: () =>
     [
-      layer("field", 0),
-      layer("glow", 1),
+      layer("field"),
+      layer("glow"),
       ...cards.items.map((card, index) =>
         group(`card-${index}`, `<div class="label">${escapeHtml(card.label)}</div>`),
       ),
@@ -68,11 +65,11 @@ export const effects: HyperframesSection = {
           ...blur.shapes.map((_, index) => `<div id="blur-shape-${index}"></div>`),
         ].join(""),
       ),
-      layer("mask", 7, escapeHtml(mask.text.content)),
-      layer("square", 8),
-      layer("disc", 9),
-      layer("multiply", 10),
-      layer("screen", 11),
+      layer("mask", escapeHtml(mask.text.content)),
+      layer("square"),
+      layer("disc"),
+      layer("multiply"),
+      layer("screen"),
     ].join("\n"),
   runtime: new URL("./runtime.ts", import.meta.url),
 };

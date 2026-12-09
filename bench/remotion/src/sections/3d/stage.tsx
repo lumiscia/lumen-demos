@@ -7,7 +7,6 @@ import {
   primitivePose,
   primitives,
   scene,
-  spec,
 } from "@lumen-demos/bench-workload/sections/3d";
 import type { Primitive, Vec3 } from "@lumen-demos/bench-workload/sections/3d";
 import type { SceneAssets } from "./assets.js";
@@ -58,21 +57,16 @@ function Shape({ primitive, seconds }: { primitive: Primitive; seconds: number }
 function Camera({ seconds }: { seconds: number }) {
   const camera = useThree((state) => state.camera);
   useLayoutEffect(() => {
-    camera.position.set(...cameraPosition(seconds, spec.seconds));
+    camera.position.set(...cameraPosition(seconds));
     camera.lookAt(...scene.camera.target);
   }, [camera, seconds]);
   return null;
 }
 
-/** The chair, title, ground and primitives under the key, fill and ambient lights. */
-export function Stage({ chair, title }: SceneAssets) {
-  const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-  const seconds = frame / fps;
+/** The shadowing key light, the fill and the ambient light. */
+function Lights() {
   return (
     <>
-      <color attach="background" args={[scene.background]} />
-      <Camera seconds={seconds} />
       <directionalLight
         position={lightPosition(key.rotation)}
         intensity={key.intensity}
@@ -90,6 +84,20 @@ export function Stage({ chair, title }: SceneAssets) {
       />
       <directionalLight position={lightPosition(fill.rotation)} intensity={fill.intensity} />
       <ambientLight intensity={ambient.intensity} />
+    </>
+  );
+}
+
+/** The chair, title, ground and primitives under the key, fill and ambient lights. */
+export function Stage({ chair, title }: SceneAssets) {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const seconds = frame / fps;
+  return (
+    <>
+      <color attach="background" args={[scene.background]} />
+      <Camera seconds={seconds} />
+      <Lights />
       <mesh rotation-x={-Math.PI / 2} receiveShadow>
         <planeGeometry args={[scene.ground.size, scene.ground.size]} />
         <meshStandardMaterial color={scene.ground.color} roughness={scene.ground.roughness} />

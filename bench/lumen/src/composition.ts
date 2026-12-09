@@ -1,5 +1,6 @@
-import { Composition, nodes as n, vec2 } from "@lumiscia/lumen-sdk";
+import { Composition } from "@lumiscia/lumen-sdk";
 import type { SectionSpec } from "@lumen-demos/bench-workload";
+import { rectangle, render } from "./draw.js";
 
 /** An empty composition at the section's size, rate and length. */
 export const composition = (spec: SectionSpec) =>
@@ -11,14 +12,4 @@ export const composition = (spec: SectionSpec) =>
 
 /** A flat full-frame fill, drawn under everything else. */
 export const backdrop = (spec: SectionSpec, color: `#${string}`) =>
-  n.render_2d({
-    drawing: n.fill_2d({
-      geometry: n.shape_2d({
-        geometry_kind: "rectangle",
-        width: spec.width,
-        height: spec.height,
-        position: vec2(0, 0),
-      }),
-      paint: color,
-    }),
-  });
+  render(rectangle({ x: 0, y: 0, width: spec.width, height: spec.height }, color));

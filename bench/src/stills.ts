@@ -4,13 +4,9 @@ import { sections as specs } from "@lumen-demos/bench-workload";
 import type { SectionId } from "@lumen-demos/bench-workload";
 import type { Tool } from "@lumen-demos/bench-workload/adapter";
 import { execute } from "@lumen-demos/bench-workload/process";
-import { adapters, output, preparedDirectory } from "./paths.js";
+import { adapterFor, output, preparedDirectory } from "./paths.js";
 import { prepare } from "./preparation.js";
 import { ffmpegBinary, similarity } from "./similarity.js";
-
-/** Mean SSIM of `b` against `a`; 1 is identical. */
-const ssim = async (a: string, b: string) =>
-  (await similarity({ kind: "image", path: a }, { kind: "image", path: b })).ssim;
 
 /**
  * Prepares the sections, renders each section's frames with every tool, scores each against the
@@ -36,28 +32,41 @@ async function sectionStills(
   const directory = resolve(output, "stills", section);
   await mkdir(directory, { recursive: true });
   const path = (frame: number, tool: Tool) => resolve(directory, `frame-${frame}-${tool}.png`);
-  const rows: Record<string, number | string>[] = [];
+  const [reference] = tools;
+  const rows: Record<string, number>[] = [];
   for (const frame of frames) {
-    const row: Record<string, number | string> = { frame };
+    const row: Record<string, number> = { frame };
     for (const tool of tools) {
-      await adapters[tool].still(preparedDirectory(tool), section, frame, path(frame, tool));
-      const [reference] = tools;
+      const adapter = await adapterFor(tool);
+      await adapter.still(preparedDirectory(tool), section, frame, path(frame, tool));
       if (reference && tool !== reference)
-        row[`${tool} SSIM vs ${reference}`] = await ssim(path(frame, reference), path(frame, tool));
+        row[`${tool} SSIM vs ${reference}`] = (
+          await similarity(
+            { kind: "image", path: path(frame, reference) },
+            { kind: "image", path: path(frame, tool) },
+          )
+        ).ssim;
     }
     rows.push(row);
   }
-  const inputs = frames.flatMap((frame) => tools.flatMap((tool) => ["-i", path(frame, tool)]));
-  const scaled = inputs
-    .filter((_, index) => index % 2)
-    .map((_, index) => `[${index}]scale=640:-1[s${index}]`);
-  const row = (frame: number) =>
-    tools.map((_, column) => `[s${frame * tools.length + column}]`).join("") +
-    (tools.length > 1 ? `hstack=${tools.length}` : "null") +
-    `[r${frame}]`;
-  const stacked =
-    frames.map((_, index) => `[r${index}]`).join("") +
-    (frames.length > 1 ? `vstack=${frames.length}` : "null");
+  // Inputs run frame by frame, tool by tool: input `i` is row `i / tools`, column `i % tools`.
+  const inputs = frames.flatMap((frame) => tools.map((tool) => path(frame, tool)));
+  const stack = (filter: string, labels: string[]) =>
+    labels.join("") + (labels.length > 1 ? `${filter}=${labels.length}` : "null");
+  const graph = [
+    ...inputs.map((_, index) => `[${index}]scale=640:-1[s${index}]`),
+    ...frames.map(
+      (_, row) =>
+        stack(
+          "hstack",
+          tools.map((_, column) => `[s${row * tools.length + column}]`),
+        ) + `[r${row}]`,
+    ),
+    stack(
+      "vstack",
+      frames.map((_, row) => `[r${row}]`),
+    ),
+  ];
   const sheet = resolve(directory, "sheet.png");
   await execute({
     binary: ffmpegBinary(),
@@ -65,9 +74,9 @@ async function sectionStills(
       "-v",
       "error",
       "-y",
-      ...inputs,
+      ...inputs.flatMap((input) => ["-i", input]),
       "-filter_complex",
-      [...scaled, ...frames.map((_, index) => row(index)), stacked].join(";"),
+      graph.join(";"),
       sheet,
     ],
   });

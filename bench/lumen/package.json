@@ -13,7 +13,6 @@
   },
   "dependencies": {
     "@lumen-demos/bench-workload": "workspace:*",
-    "@lumen-demos/fonts": "workspace:*",
     "@lumiscia/lumen-cli": "catalog:",
     "@lumiscia/lumen-sdk": "catalog:"
   }

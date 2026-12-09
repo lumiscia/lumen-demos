@@ -1,16 +1,13 @@
 import { sheenChair } from "../../media.js";
+import { colors as palette } from "../../palette.js";
+import type { Color as PaletteColor } from "../../palette.js";
+import type { Track } from "../../track.js";
 
 export type Vec3 = readonly [number, number, number];
 export type ShapeKind = "box" | "sphere" | "cylinder" | "torus";
 
-export const palette = {
-  paper: "#f2efe8",
-  ink: "#0b0b0b",
-  orange: "#ee5b24",
-  blue: "#3347d8",
-  lime: "#d7f071",
-} as const;
-export type PaletteColor = (typeof palette)[keyof typeof palette];
+export { colors as palette } from "../../palette.js";
+export type { Color as PaletteColor } from "../../palette.js";
 
 /**
  * Directional lights shine along their own −Z after `rotation`, in degrees, turned about Y, then X.
@@ -82,10 +79,20 @@ export const scene = {
     far: 100,
     target: [0, 0.4, 0] as Vec3,
     radius: 3.8,
-    /** Azimuth about Y in degrees, 0 on +Z, eased in and out across the section. */
-    azimuth: [-90, 90] as const,
-    /** Crane height in metres, on the same ease. */
-    height: [0.75, 1.65] as const,
+    /** Azimuth about Y in degrees, 0 on +Z: a sweep across the front, then back and forth. */
+    azimuth: [
+      { frame: 0, value: -90, ease: "inOutSine" },
+      { frame: 300, value: 90, ease: "inOutSine" },
+      { frame: 600, value: -45, ease: "inOutSine" },
+      { frame: 900, value: 60 },
+    ] satisfies Track,
+    /** Crane height in metres, keyed with the azimuth. */
+    height: [
+      { frame: 0, value: 0.75, ease: "inOutSine" },
+      { frame: 300, value: 1.65, ease: "inOutSine" },
+      { frame: 600, value: 0.95, ease: "inOutSine" },
+      { frame: 900, value: 1.45 },
+    ] satisfies Track,
   },
   /** How long each primitive takes to scale in from `enter`. */
   enterDuration: 0.7,

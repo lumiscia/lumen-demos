@@ -1,25 +1,27 @@
+import { colors } from "../../palette.js";
+import type { Color } from "../../palette.js";
 import { defineSection } from "../../section.js";
-import type { Track } from "./track.js";
-export { constant, easings, sample, segments } from "./track.js";
-export type { Ease, Key, Track } from "./track.js";
+import { repeat } from "../../track.js";
+import type { Track } from "../../track.js";
+export { easings, sample, segments } from "../../track.js";
+export type { Ease, Key, Track } from "../../track.js";
 
 export const spec = defineSection({
   id: "effects",
   title: "Effects",
   summary:
-    "Ten seconds of generated per-pixel effects: a turning linear gradient and a drifting radial glow, a group of shapes and type under an animated Gaussian blur, shadowed cards, type masking a moving gradient, a circular wipe, and multiply and screen blends.",
-  seconds: 10,
-  stills: [0, 90, 150, 240],
+    "Thirty seconds of generated per-pixel effects, three ten-second cycles: a turning linear gradient and a drifting radial glow, a group of shapes and type under an animated Gaussian blur, shadowed cards that rise and sink, type masking a moving gradient, a circular wipe in and out, and multiply and screen blends.",
+  seconds: 30,
+  stills: [0, 90, 150, 240, 285, 450, 690, 899],
 });
 
-export const colors = {
-  paper: "#f2efe8",
-  ink: "#0b0b0b",
-  orange: "#ee5b24",
-  blue: "#3347d8",
-  lime: "#d7f071",
-} as const;
-export type Color = (typeof colors)[keyof typeof colors];
+/** The ten-second cycle most tracks repeat; frame 300 of a cycle looks like frame 0. */
+const cycleFrames = 300;
+const cycle = (keys: Track): Track => repeat(keys, cycleFrames, spec.frames / cycleFrames);
+const maskPeriod = 1200;
+
+export { colors } from "../../palette.js";
+export type { Color } from "../../palette.js";
 
 /** A gradient stop: an offset from 0 to 1 and a colour with its alpha from 0 to 1. */
 export interface Stop {
@@ -30,15 +32,15 @@ export interface Stop {
 const stop = (offset: number, color: Color, alpha = 1): Stop => ({ offset, color, alpha });
 
 /**
- * A square filled with a left-to-right linear gradient, turning about the frame's centre. It is
- * large enough to cover the frame at any angle.
+ * A square filled with a left-to-right linear gradient, turning about the frame's centre at a
+ * constant speed. It is large enough to cover the frame at any angle.
  */
 export const field = {
   size: 2400,
   stops: [stop(0, colors.paper), stop(0.5, colors.lime), stop(1, colors.paper)],
   rotation: [
     { frame: 0, value: -20 },
-    { frame: 300, value: 40 },
+    { frame: 900, value: 160 },
   ] satisfies Track,
 } as const;
 
@@ -47,19 +49,19 @@ export const glow = {
   size: 960,
   y: 330,
   stops: [stop(0, colors.orange), stop(1, colors.orange, 0)],
-  x: [
+  x: cycle([
     { frame: 0, value: 1380, ease: "inOutSine" },
     { frame: 150, value: 1560, ease: "inOutSine" },
     { frame: 300, value: 1380 },
-  ] satisfies Track,
-  scale: [
+  ]),
+  scale: cycle([
     { frame: 0, value: 0.85, ease: "inOutSine" },
     { frame: 150, value: 1.15, ease: "inOutSine" },
     { frame: 300, value: 0.85 },
-  ] satisfies Track,
+  ]),
 } as const;
 
-/** Paper cards rising into place, each with a soft ink drop shadow. */
+/** Paper cards, each with a soft ink drop shadow, rising into place and sinking back each cycle. */
 export const cards = {
   width: 200,
   height: 260,
@@ -70,14 +72,16 @@ export const cards = {
   items: [0, 1, 2].map((index) => ({
     label: `0${index + 1}`,
     x: 1140 + index * 240,
-    y: [
+    y: cycle([
       { frame: 20 + index * 12, value: 340, ease: "outCubic" },
       { frame: 50 + index * 12, value: 200 },
-    ] satisfies Track,
+      { frame: 255, value: 200, ease: "inOutSine" },
+      { frame: 300, value: 340 },
+    ]),
   })),
 } as const;
 
-/** A gradient panel revealed by a circle growing from the middle of its left edge. */
+/** A gradient panel revealed by a circle growing from the middle of its left edge, then hidden again. */
 export const wipe = {
   x: 1120,
   y: 640,
@@ -87,10 +91,12 @@ export const wipe = {
   text: { content: "Wipe", font: "Instrument Serif", size: 160, x: 1180, y: 700 },
   /** The circle's centre, relative to the panel. */
   centre: { x: 0, y: 170 },
-  radius: [
+  radius: cycle([
     { frame: 45, value: 0, ease: "inOutSine" },
     { frame: 135, value: 780 },
-  ] satisfies Track,
+    { frame: 255, value: 780, ease: "inOutSine" },
+    { frame: 300, value: 0 },
+  ]),
 } as const;
 
 /** Type and shapes blurred together as one group. */
@@ -102,28 +108,32 @@ export const blur = {
     { kind: "rectangle", x: 410, y: 330, width: 300, height: 40, color: colors.lime },
   ],
   /** Gaussian standard deviation in pixels, as CSS `blur()` takes it. */
-  sigma: [
+  sigma: cycle([
     { frame: 30, value: 0, ease: "inOutSine" },
     { frame: 150, value: 40 },
     { frame: 180, value: 40, ease: "inOutSine" },
     { frame: 270, value: 0 },
-  ] satisfies Track,
+  ]),
 } as const;
 
-/** Type used as an alpha mask over a repeating gradient that slides left by one period. */
+/**
+ * Type used as an alpha mask over a repeating gradient that slides left by one period a cycle.
+ * The offset stays within one period: each cycle's last frame is one step short of −period, and
+ * the next cycle starts again at 0, which looks the same.
+ */
 export const mask = {
   text: { content: "Gradient", font: "Geist", size: 230, weight: 800, x: 100, y: 430 },
-  period: 1200,
+  period: maskPeriod,
   stops: [
     stop(0, colors.orange),
     stop(1 / 3, colors.blue),
     stop(2 / 3, colors.lime),
     stop(1, colors.orange),
   ],
-  offset: [
+  offset: cycle([
     { frame: 0, value: 0 },
-    { frame: 300, value: -1200 },
-  ] satisfies Track,
+    { frame: cycleFrames - 1, value: (-maskPeriod * (cycleFrames - 1)) / cycleFrames },
+  ]),
 } as const;
 
 /** Overlapping shapes: an ink square and a blue disc drawn normally, then multiply and screen discs. */
@@ -134,21 +144,21 @@ export const blend = {
     size: 300,
     color: colors.orange,
     y: 720,
-    x: [
+    x: cycle([
       { frame: 0, value: 420, ease: "inOutSine" },
       { frame: 150, value: 580, ease: "inOutSine" },
       { frame: 300, value: 420 },
-    ] satisfies Track,
+    ]),
   },
   screen: {
     size: 260,
     color: colors.lime,
     x: 240,
-    y: [
+    y: cycle([
       { frame: 0, value: 800, ease: "inOutSine" },
       { frame: 150, value: 740, ease: "inOutSine" },
       { frame: 300, value: 800 },
-    ] satisfies Track,
+    ]),
   },
 } as const;
 

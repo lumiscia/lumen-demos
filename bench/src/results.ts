@@ -1,10 +1,10 @@
 import { sections } from "@lumen-demos/bench-workload";
 import type { SectionId } from "@lumen-demos/bench-workload";
 import type { Lane, Tier, Tool } from "@lumen-demos/bench-workload/adapter";
-import { writeFile } from "node:fs/promises";
 import type { Measurement } from "@lumen-demos/bench-workload/process";
-import type { FramesCheck, VideoProbe } from "./probe.js";
+import { writeJson } from "./json.js";
 import type { ToolReport } from "./phases.js";
+import type { FramesCheck, VideoProbe } from "./probe.js";
 
 export interface RunMetrics {
   readonly wallSeconds: number;
@@ -21,6 +21,7 @@ export interface RunMetrics {
 
 export interface RunRecord {
   readonly ordinal: number;
+  /** This cell's repetition, from 1; the first is the cold one under `--cache mixed`. */
   readonly repetition: number;
   readonly section: SectionId;
   readonly tool: Tool;
@@ -97,20 +98,9 @@ export function summarize(runs: readonly RunRecord[]) {
   });
 }
 
-export async function saveReport(
+export const saveReport = (
   path: string,
   metadata: unknown,
   runs: readonly RunRecord[],
   complete: boolean,
-): Promise<void> {
-  await writeFile(
-    path,
-    JSON.stringify({ complete, metadata, runs, summary: summarize(runs) }, null, 2) + "\n",
-  );
-}
-
-/** The items, starting `by` places in and wrapping around. */
-export const rotate = <T>(items: readonly T[], by: number): T[] => [
-  ...items.slice(by % items.length),
-  ...items.slice(0, by % items.length),
-];
+): Promise<void> => writeJson(path, { complete, metadata, runs, summary: summarize(runs) });

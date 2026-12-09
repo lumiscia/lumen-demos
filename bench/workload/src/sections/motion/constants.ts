@@ -1,13 +1,7 @@
 /** Four three-second shots form one seamless twelve-second cycle. */
 export const cycle = { shots: 4, shotSeconds: 3, seconds: 12 } as const;
-export const colors = {
-  paper: "#f2efe8",
-  ink: "#0b0b0b",
-  orange: "#ee5b24",
-  blue: "#3347d8",
-  lime: "#d7f071",
-} as const;
-export type Color = (typeof colors)[keyof typeof colors];
+export { colors } from "../../palette.js";
+export type { Color } from "../../palette.js";
 /** The colour field occupies the right of the frame; type and the tally row use the paper. */
 export const layout = {
   fieldX: 1100,

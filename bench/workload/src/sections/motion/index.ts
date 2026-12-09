@@ -14,9 +14,9 @@ export const spec = defineSection({
   id: "motion",
   title: "Motion graphics",
   summary:
-    "One twelve-second cycle of flat shapes and text: colour fields peel in, cards eject from a slot with back-eased overshoot, and punched chips arc into a tally row.",
-  seconds: 12,
-  stills: [0, 40, 69, 114, 250, 359],
+    "Three seamless twelve-second cycles of flat shapes and text: colour fields peel in, cards eject from a slot with back-eased overshoot, and punched chips arc into a tally row.",
+  seconds: 36,
+  stills: [0, 40, 69, 114, 250, 470, 730, 1079],
 });
 
 const staged = shots.map((shot, index) => cards(shot, index));

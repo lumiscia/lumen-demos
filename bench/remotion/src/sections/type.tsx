@@ -12,6 +12,7 @@ import {
   textCss,
 } from "@lumen-demos/bench-workload/sections/type";
 import type { TextBlock } from "@lumen-demos/bench-workload/sections/type";
+import { box } from "../css.js";
 import { Fonts } from "../fonts.js";
 
 const scrollAt = compile(scroll);
@@ -47,6 +48,38 @@ function Block({ block }: { block: TextBlock }) {
   );
 }
 
+function Headline({ time }: { time: number }) {
+  return (
+    <div
+      style={{
+        position: "absolute",
+        left: headline.x,
+        top: headline.y,
+        whiteSpace: "pre",
+        fontKerning: "none",
+        fontVariantLigatures: "none",
+        ...textCss(headline.style),
+      }}
+    >
+      {characters.map((character, index) => {
+        const bindings = { time, glyph: index };
+        return (
+          <span
+            key={index}
+            style={{
+              display: "inline-block",
+              transform: `translateY(${glyph.offsetY(bindings)}px) rotate(${glyph.rotation(bindings)}deg)`,
+              opacity: glyph.opacity(bindings),
+            }}
+          >
+            {character}
+          </span>
+        );
+      })}
+    </div>
+  );
+}
+
 export function Type() {
   const frame = useCurrentFrame();
   const time = frame / spec.fps;
@@ -60,23 +93,10 @@ export function Type() {
           <Block key={block.id} block={block} />
         ))}
       </div>
+      <div style={{ ...box(0, 0, spec.width, band.height), backgroundColor: colors.paper }} />
       <div
         style={{
-          position: "absolute",
-          left: 0,
-          top: 0,
-          width: spec.width,
-          height: band.height,
-          backgroundColor: colors.paper,
-        }}
-      />
-      <div
-        style={{
-          position: "absolute",
-          left: band.rule.x,
-          top: band.rule.y,
-          width: band.rule.width,
-          height: band.rule.height,
+          ...box(band.rule.x, band.rule.y, band.rule.width, band.rule.height),
           backgroundColor: colors.ink,
         }}
       />
@@ -92,33 +112,7 @@ export function Type() {
       >
         {counter.text(frame)}
       </div>
-      <div
-        style={{
-          position: "absolute",
-          left: headline.x,
-          top: headline.y,
-          whiteSpace: "pre",
-          fontKerning: "none",
-          fontVariantLigatures: "none",
-          ...textCss(headline.style),
-        }}
-      >
-        {characters.map((character, index) => {
-          const bindings = { time, glyph: index };
-          return (
-            <span
-              key={index}
-              style={{
-                display: "inline-block",
-                transform: `translateY(${glyph.offsetY(bindings)}px) rotate(${glyph.rotation(bindings)}deg)`,
-                opacity: glyph.opacity(bindings),
-              }}
-            >
-              {character}
-            </span>
-          );
-        })}
-      </div>
+      <Headline time={time} />
     </AbsoluteFill>
   );
 }

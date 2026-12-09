@@ -1,10 +1,11 @@
-import { readFile, readdir, writeFile } from "node:fs/promises";
+import { access, readdir } from "node:fs/promises";
 import { resolve } from "node:path";
 import { sections as specs } from "@lumen-demos/bench-workload";
 import type { SectionId } from "@lumen-demos/bench-workload";
 import { tiers } from "@lumen-demos/bench-workload/adapter";
 import type { Tier, Tool } from "@lumen-demos/bench-workload/adapter";
 import { capture } from "@lumen-demos/bench-workload/process";
+import { readJson, writeJson } from "./json.js";
 import { output } from "./paths.js";
 import { writeReport } from "./report.js";
 import type { RunRecord } from "./results.js";
@@ -32,7 +33,7 @@ async function latestSession(): Promise<string> {
   const names = (await readdir(runs).catch(() => [])).sort().reverse();
   for (const name of names)
     if (
-      await readFile(resolve(runs, name, "results.json")).then(
+      await access(resolve(runs, name, "results.json")).then(
         () => true,
         () => false,
       )
@@ -53,9 +54,9 @@ export async function quality(
   const sessionRoot = config.session
     ? resolve(output, "runs", config.session)
     : await latestSession();
-  const { runs } = JSON.parse(await readFile(resolve(sessionRoot, "results.json"), "utf8")) as {
-    runs: RunRecord[];
-  };
+  const results = await readJson<{ runs: RunRecord[] }>(resolve(sessionRoot, "results.json"));
+  if (!results) throw new Error(`No results.json in ${sessionRoot}.`);
+  const { runs } = results;
   const first = (section: SectionId, tool: Tool, tier: Tier, lane: RunRecord["lane"]) =>
     runs.find(
       (run) =>
@@ -128,7 +129,7 @@ export async function quality(
     ffmpeg: (await capture({ binary: ffmpegBinary(), args: ["-version"] })).split("\n")[0]!,
     entries,
   };
-  await writeFile(resolve(sessionRoot, "quality.json"), JSON.stringify(file, null, 2) + "\n");
+  await writeJson(resolve(sessionRoot, "quality.json"), file);
   console.log(await writeReport(sessionRoot));
   console.log(
     `Quality: ${resolve(sessionRoot, "quality.json")}\nReport: ${resolve(sessionRoot, "report.md")}`,

@@ -1,4 +1,4 @@
-import { ease, frame, key, keyframes, nodes as n, pow, vec2 } from "@lumiscia/lumen-sdk";
+import { nodes as n, pow, vec2 } from "@lumiscia/lumen-sdk";
 import type { Expr, GradientPaint, NodeValue } from "@lumiscia/lumen-sdk";
 import {
   blend,
@@ -11,20 +11,11 @@ import {
   spec,
   wipe,
 } from "@lumen-demos/bench-workload/sections/effects";
-import type { Stop, Track } from "@lumen-demos/bench-workload/sections/effects";
+import type { Stop } from "@lumen-demos/bench-workload/sections/effects";
 import { backdrop, composition } from "../composition.js";
-
-type Raster = NodeValue<"raster">;
-type Drawing = NodeValue<"drawing">;
-
-const easings = { linear: "linear", inOutSine: ease.inOutSine, outCubic: ease.outCubic } as const;
-
-const animate = (track: Track): Expr<number> => {
-  const [first, ...rest] = track.map((entry) =>
-    key(entry.frame, entry.value, easings[entry.ease ?? "linear"]),
-  );
-  return keyframes(frame, first!, ...rest);
-};
+import { disc, render } from "../draw.js";
+import type { Raster } from "../draw.js";
+import { animate } from "../track.js";
 
 /**
  * The Lumen blur radius whose Gaussian has standard deviation `sigma`: a radius `r` blurs with
@@ -43,9 +34,6 @@ const stops = (entries: readonly Stop[]) =>
     offset: entry.offset,
     color: `${entry.color}${hexAlpha(entry.alpha)}` as const,
   }));
-
-const render = (...drawings: Drawing[]): Raster =>
-  n.render_2d({ drawing: drawings.length === 1 ? drawings[0]! : n.merge_2d({ drawings }) });
 
 const fill = (geometry: NodeValue<"geometry">, paint: `#${string}` | GradientPaint) =>
   n.fill_2d({ geometry, paint });
@@ -209,19 +197,6 @@ function maskedType(base: Raster): Raster {
   return n.merge({ base, overlay: strip, mask: type });
 }
 
-const disc = (
-  x: Expr<number> | number,
-  y: Expr<number> | number,
-  size: number,
-  color: `#${string}`,
-) =>
-  render(
-    fill(
-      n.shape_2d({ geometry_kind: "ellipse", position: vec2(x, y), width: size, height: size }),
-      color,
-    ),
-  );
-
 function blended(base: Raster): Raster {
   const { square, disc: blue, multiply, screen } = blend;
   const flat = n.multimerge({
@@ -238,17 +213,17 @@ function blended(base: Raster): Raster {
           square.color,
         ),
       ),
-      disc(blue.x, blue.y, blue.size, blue.color),
+      render(disc(blue.x, blue.y, blue.size, blue.color)),
     ],
   });
   const multiplied = n.merge({
     base: flat,
-    overlay: disc(animate(multiply.x), multiply.y, multiply.size, multiply.color),
+    overlay: render(disc(animate(multiply.x), multiply.y, multiply.size, multiply.color)),
     blend_mode: "multiply",
   });
   return n.merge({
     base: multiplied,
-    overlay: disc(screen.x, animate(screen.y), screen.size, screen.color),
+    overlay: render(disc(screen.x, animate(screen.y), screen.size, screen.color)),
     blend_mode: "screen",
   });
 }

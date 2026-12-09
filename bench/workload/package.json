@@ -8,6 +8,7 @@
     ".": "./src/index.ts",
     "./adapter": "./src/adapter.ts",
     "./media": "./src/media.ts",
+    "./palette": "./src/palette.ts",
     "./process": "./src/process.ts",
     "./stage": "./src/stage.ts",
     "./sections/*": "./src/sections/*/index.ts",

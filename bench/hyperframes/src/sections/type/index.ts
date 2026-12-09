@@ -9,13 +9,8 @@ import {
   textCss,
 } from "@lumen-demos/bench-workload/sections/type";
 import type { TextBlock } from "@lumen-demos/bench-workload/sections/type";
-import { escapeHtml } from "../../section.js";
+import { declarations, escapeHtml, timed } from "../../html.js";
 import type { HyperframesSection } from "../../section.js";
-
-const declarations = (properties: Readonly<Record<string, string | number>>) =>
-  Object.entries(properties)
-    .map(([name, value]) => `${name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}:${value}`)
-    .join(";");
 
 /** A block whose paragraphs the browser wraps at the block's width. */
 function block(text: TextBlock): string {
@@ -46,10 +41,12 @@ export const type: HyperframesSection = {
       `#type-headline .glyph{display:inline-block;}`,
     ].join("\n"),
   body: () =>
-    `<div id="type-scene" class="clip" data-start="0" data-duration="${spec.seconds}" data-track-index="0">` +
-    `<div id="type-columns">${columns.map(block).join("")}</div>` +
-    `<div id="type-band"></div><div id="type-rule"></div>${block(subtitle)}` +
-    `<div id="type-counter">${counter.text(0)}</div>` +
-    `<div id="type-headline">${glyphs}</div></div>`,
+    timed("type-scene", spec.seconds, {
+      content:
+        `<div id="type-columns">${columns.map(block).join("")}</div>` +
+        `<div id="type-band"></div><div id="type-rule"></div>${block(subtitle)}` +
+        `<div id="type-counter">${counter.text(0)}</div>` +
+        `<div id="type-headline">${glyphs}</div>`,
+    }),
   runtime: new URL("./runtime.ts", import.meta.url),
 };

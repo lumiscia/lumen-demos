@@ -1,26 +1,16 @@
+import { easings, sample } from "../../track.js";
 import { scene } from "./scene.js";
 import type { Primitive, Vec3 } from "./scene.js";
 
 const radians = Math.PI / 180;
+const fps = 30;
 const unit = (value: number) => Math.min(1, Math.max(0, value));
 
-export const outCubic = (t: number) => 1 - (1 - t) ** 3;
-export const inOutSine = (t: number) => (1 - Math.cos(Math.PI * t)) / 2;
-
-/** The orbit's progress at `seconds`, eased in and out over `duration`. */
-export const orbitProgress = (seconds: number, duration: number) =>
-  inOutSine(unit(seconds / duration));
-
 /** The camera's position at `seconds`; it always looks at `scene.camera.target`. */
-export function cameraPosition(seconds: number, duration: number): Vec3 {
+export function cameraPosition(seconds: number): Vec3 {
   const { azimuth, height, radius } = scene.camera;
-  const e = orbitProgress(seconds, duration);
-  const angle = (azimuth[0] + (azimuth[1] - azimuth[0]) * e) * radians;
-  return [
-    Math.sin(angle) * radius,
-    height[0] + (height[1] - height[0]) * e,
-    Math.cos(angle) * radius,
-  ];
+  const angle = sample(azimuth, seconds * fps) * radians;
+  return [Math.sin(angle) * radius, sample(height, seconds * fps), Math.cos(angle) * radius];
 }
 
 export interface Pose {
@@ -46,7 +36,8 @@ export function primitivePose(primitive: Primitive, seconds: number): Pose {
       Math.cos(angle) * primitive.radius,
     ],
     rotation: [primitive.spin[0] * seconds, primitive.spin[1] * seconds, 0],
-    scale: primitive.size * outCubic(unit((seconds - primitive.enter) / scene.enterDuration)),
+    scale:
+      primitive.size * easings.outCubic(unit((seconds - primitive.enter) / scene.enterDuration)),
   };
 }
 

@@ -1,25 +1,31 @@
 import { background, overlays, pip, spec } from "@lumen-demos/bench-workload/sections/video";
 import { registerTimeline } from "../../browser.js";
+import { tweenTrack } from "../../track.js";
 
 const seconds = (frames: number) => frames / spec.fps;
-const { bar, disc, titles } = overlays;
-const fade = background.crossfade;
+const { bar, disc } = overlays;
+const crossfade = seconds(background.crossfade);
 const timeline = window.gsap.timeline({ paused: true });
 
-timeline.fromTo(
-  "#serum-fade",
-  { opacity: 0 },
-  { opacity: 1, duration: seconds(fade.frames), ease: "none" },
-  seconds(fade.start),
-);
-titles.forEach(({ fadeIn }, index) =>
-  timeline.fromTo(
-    `#title-${index}`,
-    { opacity: fadeIn ? 0 : 1 },
-    { opacity: fadeIn ? 1 : 0, duration: seconds(fade.frames), ease: "none" },
-    seconds(fade.start),
-  ),
-);
+const fadeIn = (target: string, start: number) =>
+  timeline.fromTo(target, { opacity: 0 }, { opacity: 1, duration: crossfade, ease: "none" }, start);
+
+// Each run fades in with its title, and the title fades out as the next run fades in, which is
+// `fadeIn(i) * (1 - fadeIn(i + 1))` while the fades do not overlap.
+background.runs.forEach(({ start }, index) => {
+  if (index > 0) {
+    fadeIn(`#fade-${index}`, seconds(start));
+    fadeIn(`#title-${index}`, seconds(start));
+  }
+  const next = background.runs[index + 1];
+  if (next)
+    timeline.fromTo(
+      `#title-${index}`,
+      { opacity: 1 },
+      { opacity: 0, duration: crossfade, ease: "none", immediateRender: false },
+      seconds(next.start),
+    );
+});
 timeline.fromTo(
   "#pip",
   { x: pip.enter.fromX - pip.x },
@@ -32,10 +38,5 @@ timeline.fromTo(
   { scaleX: 1, duration: seconds(bar.frames), ease: "power2.out" },
   seconds(bar.start),
 );
-timeline.fromTo(
-  "#disc",
-  { x: 0 },
-  { x: disc.toX - disc.fromX, duration: spec.seconds, ease: "none" },
-  0,
-);
+tweenTrack(timeline, spec.fps, "#disc", disc.x, (x) => ({ x }));
 registerTimeline(spec.id, timeline);

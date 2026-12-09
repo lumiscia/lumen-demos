@@ -1,26 +1,22 @@
 import type { FontFamily } from "../../fonts.js";
+import { colors } from "../../palette.js";
 import { defineSection } from "../../section.js";
-import { add, clamp, mul, sin, subtract, time, variable } from "../scale/term.js";
-import type { Term } from "../scale/term.js";
+import { add, clamp, mul, sin, subtract, time, variable } from "../../term.js";
+import type { Term } from "../../term.js";
 import { articles } from "./prose.js";
-export { compile, expression } from "../scale/term.js";
-export type { Bindings, Term } from "../scale/term.js";
+export { compile, expression } from "../../term.js";
+export type { Bindings, Term } from "../../term.js";
 
 export const spec = defineSection({
   id: "type",
   title: "Type",
   summary:
-    "Text shaping and layout: three wrapped columns of about 1,200 words scrolling upward, a 40-glyph headline animated per glyph, and a monospaced counter whose text changes every frame.",
-  seconds: 10,
-  stills: [20, 150, 299],
+    "Thirty seconds of text shaping and layout: three wrapped columns of about 3,000 words scrolling upward, a 40-glyph headline animated per glyph, and a monospaced counter whose text changes every frame.",
+  seconds: 30,
+  stills: [20, 150, 299, 600, 899],
 });
 
-export const colors = {
-  paper: "#f2efe8",
-  ink: "#0b0b0b",
-  orange: "#ee5b24",
-  blue: "#3347d8",
-} as const;
+export { colors } from "../../palette.js";
 
 export interface TextStyle {
   readonly font: FontFamily;
@@ -131,9 +127,10 @@ export const counter = {
   style: style("Geist Mono", 72, 300, 84, colors.blue),
   right: 1820,
   y: 172,
-  text: (frame: number) => String(37 * frame * frame + 911 * frame).padStart(7, "0"),
+  /** Stays below 10^7, and below 2^24 so single-precision evaluation is exact too. */
+  text: (frame: number) => String(11 * frame * frame + 911 * frame).padStart(7, "0"),
   /** The same text as a Lumen expression. */
-  expression: "format(37 * frame * frame + 911 * frame, 0, 7, '0')",
+  expression: "format(11 * frame * frame + 911 * frame, 0, 7, '0')",
 } as const;
 
 /** CSS for a text style, as React-style properties with explicit units. */

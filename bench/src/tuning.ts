@@ -1,17 +1,19 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir } from "node:fs/promises";
 import { availableParallelism } from "node:os";
-import { dirname, resolve } from "node:path";
+import { resolve } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { sections as specs } from "@lumen-demos/bench-workload";
 import type { SectionId } from "@lumen-demos/bench-workload";
 import { workerTools } from "@lumen-demos/bench-workload/adapter";
 import type { Lane, Tool } from "@lumen-demos/bench-workload/adapter";
 import { sourceFingerprint } from "./fingerprint.js";
+import { readJson, writeJson } from "./json.js";
 import { output } from "./paths.js";
 import { requirePreparation } from "./preparation.js";
 import type { PreparedManifest } from "./preparation.js";
 import { renderCell } from "./render.js";
-import { median, rotate } from "./results.js";
+import { median } from "./results.js";
+import { rotate } from "./schedule.js";
 
 export const tuningPath = resolve(output, "tuned.json");
 
@@ -55,12 +57,6 @@ function staleness(
 
 const defaultCounts = [1, 2, 4, 8, 16];
 
-async function readTuning(): Promise<Tuning | undefined> {
-  return readFile(tuningPath, "utf8")
-    .then((data) => JSON.parse(data) as Tuning)
-    .catch(() => undefined);
-}
-
 /** Sweeps worker counts per section, tunable tool and lane, one tuned-tier render per count. */
 export async function tune(
   tools: readonly Tool[],
@@ -75,7 +71,7 @@ export async function tune(
   const counts = (config.counts ?? defaultCounts).filter((count) => count <= cores);
   if (!counts.length) throw new Error(`No worker count fits ${cores} cores.`);
   const fingerprint = await sourceFingerprint();
-  const previous = await readTuning();
+  const previous = await readJson<Tuning>(tuningPath);
   const entries: Entries = structuredClone(
     previous && !staleness(previous, fingerprint, cores, manifest, tunable) ? previous.entries : {},
   );
@@ -132,8 +128,7 @@ export async function tune(
     renderers: Object.fromEntries(tunable.map((tool) => [tool, manifest.tools[tool]?.renderer])),
     entries,
   };
-  await mkdir(dirname(tuningPath), { recursive: true });
-  await writeFile(tuningPath, JSON.stringify(tuning, null, 2) + "\n");
+  await writeJson(tuningPath, tuning);
   console.log(`Tuned worker counts: ${tuningPath}`);
 }
 
@@ -143,7 +138,7 @@ export async function requireTuning(
   sections: readonly SectionId[],
   lanes: readonly Lane[],
 ): Promise<Tuning> {
-  const tuning = await readTuning();
+  const tuning = await readJson<Tuning>(tuningPath);
   if (!tuning) throw new Error("The tuned tier needs worker counts. Run pnpm bench tune first.");
   const manifest = await requirePreparation(tools, sections);
   const tunable = tools.filter((tool) => workerTools.includes(tool));
@@ -155,7 +150,7 @@ export async function requireTuning(
     tunable,
   );
   if (stale) throw new Error(`Tuned worker counts are stale: ${stale}. Run pnpm bench tune again.`);
-  for (const tool of tools.filter((tool) => workerTools.includes(tool)))
+  for (const tool of tunable)
     for (const section of sections)
       for (const lane of lanes)
         if (!tuning.entries[section]?.[tool]?.[lane])

@@ -1,92 +1,40 @@
-import type { CSSProperties } from "react";
-import {
-  AbsoluteFill,
-  Easing,
-  OffthreadVideo,
-  Sequence,
-  interpolate,
-  staticFile,
-  useCurrentFrame,
-} from "remotion";
-import {
-  background,
-  colors,
-  overlays,
-  pip,
-  spec,
-} from "@lumen-demos/bench-workload/sections/video";
-import type { Run } from "@lumen-demos/bench-workload/sections/video";
+import { AbsoluteFill, Easing, interpolate, useCurrentFrame } from "remotion";
+import { background, colors, overlays, sample } from "@lumen-demos/bench-workload/sections/video";
+import { box, circle } from "../css.js";
 import { Fonts } from "../fonts.js";
+import { Clip } from "./video/clip.js";
+import { PictureInPicture } from "./video/pip.js";
 
-const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
-const cover: CSSProperties = { width: "100%", height: "100%", objectFit: "cover" };
+const { crossfade, runs } = background;
 
-/** One run of a source in a sequence, its time starting from the sequence's first frame. */
-function RunOf({ run }: { run: Run }) {
-  return (
-    <Sequence from={run.start} durationInFrames={run.frames}>
-      <OffthreadVideo
-        src={staticFile(`media/${run.file}`)}
-        trimBefore={run.from * spec.fps}
-        playbackRate={run.rate}
-        muted
-        style={cover}
-      />
-    </Sequence>
-  );
-}
-
-function PictureInPicture() {
-  const frame = useCurrentFrame();
-  const { x, y, width, height, radius, enter } = pip;
-  const left = interpolate(frame, [enter.start, enter.start + enter.frames], [enter.fromX, x], {
-    ...clamp,
-    easing: Easing.out(Easing.cubic),
+/** How far run `index` has faded in over the one before it; the first run is always visible. */
+function fadeIn(index: number, frame: number): number {
+  const run = runs[index];
+  if (run === undefined) return 0;
+  if (index === 0) return 1;
+  return interpolate(frame, [run.start, run.start + crossfade], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
   });
-  return (
-    <div
-      style={{
-        position: "absolute",
-        left: 0,
-        top: y,
-        width,
-        height,
-        borderRadius: radius,
-        overflow: "hidden",
-        transform: `translateX(${left}px)`,
-      }}
-    >
-      {pip.runs.map((run) => (
-        <RunOf key={run.start} run={run} />
-      ))}
-    </div>
-  );
 }
 
 export function Video() {
   const frame = useCurrentFrame();
-  const { scrim, bar, titles, title, disc } = overlays;
-  const fade = background.crossfade;
-  const crossfade = interpolate(frame, [fade.start, fade.start + fade.frames], [0, 1], clamp);
+  const { scrim, bar, title, disc } = overlays;
   const grow = interpolate(frame, [bar.start, bar.start + bar.frames], [0, 1], {
-    ...clamp,
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
     easing: Easing.out(Easing.cubic),
   });
-  const discX = interpolate(frame, [0, spec.frames], [disc.fromX, disc.toX], clamp);
   return (
     <AbsoluteFill style={{ backgroundColor: colors.ink, overflow: "hidden" }}>
       <Fonts />
-      <RunOf run={background.street} />
-      <AbsoluteFill style={{ opacity: crossfade }}>
-        <RunOf run={background.serum} />
-      </AbsoluteFill>
+      {runs.map((run, index) => (
+        <Clip key={run.start} run={run} style={{ opacity: fadeIn(index, frame) }} />
+      ))}
       <div
         style={{
-          position: "absolute",
-          left: scrim.x,
-          top: scrim.y,
-          width: scrim.width,
-          height: scrim.height,
+          ...box(scrim.x, scrim.y, scrim.width, scrim.height),
           backgroundColor: scrim.color,
           opacity: scrim.opacity,
         }}
@@ -94,30 +42,16 @@ export function Video() {
       <PictureInPicture />
       <div
         style={{
-          position: "absolute",
-          left: bar.x,
-          top: bar.y,
-          width: bar.width,
-          height: bar.height,
+          ...box(bar.x, bar.y, bar.width, bar.height),
           backgroundColor: bar.color,
           transform: `scaleX(${grow})`,
           transformOrigin: "0 0",
         }}
       />
-      <div
-        style={{
-          position: "absolute",
-          left: discX,
-          top: disc.y,
-          width: disc.size,
-          height: disc.size,
-          borderRadius: "50%",
-          backgroundColor: disc.color,
-        }}
-      />
-      {titles.map(({ content, fadeIn }) => (
+      <div style={circle(sample(disc.x, frame), disc.y, disc.size, disc.color)} />
+      {runs.map((run, index) => (
         <div
-          key={content}
+          key={run.title}
           style={{
             position: "absolute",
             left: title.x,
@@ -127,10 +61,10 @@ export function Video() {
             fontSize: title.size,
             lineHeight: 1.2,
             whiteSpace: "nowrap",
-            opacity: fadeIn ? crossfade : 1 - crossfade,
+            opacity: fadeIn(index, frame) * (1 - fadeIn(index + 1, frame)),
           }}
         >
-          {content}
+          {run.title}
         </div>
       ))}
     </AbsoluteFill>

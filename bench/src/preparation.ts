@@ -1,10 +1,9 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { dirname } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import type { SectionId } from "@lumen-demos/bench-workload";
 import type { Tool } from "@lumen-demos/bench-workload/adapter";
 import { sourceFingerprint } from "./fingerprint.js";
-import { adapters, manifestPath, preparedDirectory } from "./paths.js";
+import { readJson, writeJson } from "./json.js";
+import { adapterFor, manifestPath, preparedDirectory } from "./paths.js";
 
 export interface PreparedManifest {
   readonly sourceSha256: string;
@@ -20,26 +19,20 @@ export interface PreparedManifest {
   >;
 }
 
-async function readManifest(): Promise<PreparedManifest | undefined> {
-  return readFile(manifestPath, "utf8")
-    .then((data) => JSON.parse(data) as PreparedManifest)
-    .catch(() => undefined);
-}
-
 /** Builds each tool's project outside timing and records the renderer it was built for. */
 export async function prepare(
   tools: readonly Tool[],
   sections: readonly SectionId[],
 ): Promise<void> {
   const fingerprint = await sourceFingerprint();
-  const previous = await readManifest();
+  const previous = await readJson<PreparedManifest>(manifestPath);
   const records: PreparedManifest["tools"] = {
     // Other tools' projects stay valid only when they were built from these same sources.
     ...(previous?.sourceSha256 === fingerprint ? previous.tools : {}),
   };
   for (const tool of tools) {
     console.log(`Preparing ${tool} (outside timing)`);
-    const adapter = adapters[tool];
+    const adapter = await adapterFor(tool);
     await adapter.prepare(preparedDirectory(tool), sections);
     records[tool] = {
       preparedAt: new Date().toISOString(),
@@ -47,9 +40,8 @@ export async function prepare(
       renderer: await adapter.describe(preparedDirectory(tool)),
     };
   }
-  await mkdir(dirname(manifestPath), { recursive: true });
   const manifest: PreparedManifest = { sourceSha256: fingerprint, tools: records };
-  await writeFile(manifestPath, JSON.stringify(manifest, null, 2) + "\n");
+  await writeJson(manifestPath, manifest);
   console.log(`Prepared: ${manifestPath}`);
 }
 
@@ -58,7 +50,7 @@ export async function requirePreparation(
   tools: readonly Tool[],
   sections: readonly SectionId[],
 ): Promise<PreparedManifest> {
-  const manifest = await readManifest();
+  const manifest = await readJson<PreparedManifest>(manifestPath);
   if (!manifest) throw new Error("Benchmark not prepared. Run pnpm bench prepare first.");
   if (manifest.sourceSha256 !== (await sourceFingerprint()))
     throw new Error("Prepared workload is stale. Run pnpm bench prepare again.");
@@ -68,7 +60,8 @@ export async function requirePreparation(
     const missing = sections.filter((section) => !record.sections.includes(section));
     if (missing.length)
       throw new Error(`${tool} was prepared without ${missing.join(", ")}; prepare again.`);
-    const renderer = await adapters[tool].describe(preparedDirectory(tool));
+    const adapter = await adapterFor(tool);
+    const renderer = await adapter.describe(preparedDirectory(tool));
     if (!isDeepStrictEqual(renderer, record.renderer))
       throw new Error(`${tool}'s renderer changed since it was prepared; prepare again.`);
   }

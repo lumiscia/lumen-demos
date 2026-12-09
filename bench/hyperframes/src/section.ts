@@ -10,10 +10,3 @@ export interface HyperframesSection {
    */
   readonly runtime: URL;
 }
-
-export const escapeHtml = (value: string): string =>
-  value
-    .replaceAll("&", "&amp;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;");

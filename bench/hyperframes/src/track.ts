@@ -2,7 +2,6 @@ import type { gsap } from "gsap";
 import { segments } from "@lumen-demos/bench-workload/sections/effects";
 import type { Ease, Track } from "@lumen-demos/bench-workload/sections/effects";
 
-const fps = 30;
 const easings: Readonly<Record<Ease, string>> = {
   linear: "none",
   inOutSine: "sine.inOut",
@@ -12,6 +11,7 @@ const easings: Readonly<Record<Ease, string>> = {
 /** One `fromTo` per segment of `track`, writing each value to `target` through `vars`. */
 export function tweenTrack(
   timeline: gsap.core.Timeline,
+  fps: number,
   target: string,
   track: Track,
   vars: (value: number) => gsap.TweenVars,

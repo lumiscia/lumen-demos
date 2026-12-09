@@ -1,9 +1,10 @@
-import { readFile, writeFile } from "node:fs/promises";
+import { writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { sectionIds, sections as specs } from "@lumen-demos/bench-workload";
 import type { SectionId } from "@lumen-demos/bench-workload";
 import { lanes, tiers, tools, workerTools } from "@lumen-demos/bench-workload/adapter";
 import type { Lane, Tier, Tool } from "@lumen-demos/bench-workload/adapter";
+import { readJson } from "./json.js";
 import type { QualityFile } from "./quality.js";
 import { median } from "./results.js";
 import type { RunRecord } from "./results.js";
@@ -21,7 +22,7 @@ function basis(records: readonly RunRecord[]) {
   const wall = (record: RunRecord) => record.metrics!.wallSeconds;
   const cold = records.filter((record) => record.cache === "cold");
   return {
-    samples: `${records.length - warm.length}c+${warm.length}w`,
+    samples: `${records.length} (${records.length - warm.length}c+${warm.length}w)`,
     coldSeconds: cold.length ? median(cold.map(wall)) : undefined,
     warmSeconds: warm.length ? median(warm.map(wall)) : undefined,
     wallSeconds: metric(wall),
@@ -74,7 +75,7 @@ export function renderReport(
 ): string {
   const verified = runs.filter((run) => run.status === "verified" && run.metrics);
   const out: string[] = [
-    `# Benchmark report\n\nSession \`${session}\`. \`n\` counts cold and warm samples. Every column but \`cold s\` is a median over the warm samples, or over the cold ones when a cell has no warm sample. fps is frames over median wall time. RSS MB is 10^6 bytes, summed over the process tree.`,
+    `# Benchmark report\n\nSession \`${session}\`. \`n\` counts a cell's samples, cold (c) and warm (w); tools can have different counts. Every column but \`cold s\` is a median over the warm samples, or over the cold ones when a cell has no warm sample. fps is frames over median wall time. RSS MB is 10^6 bytes, summed over the process tree.`,
   ];
   const usedTiers = tiers.filter((tier) => verified.some((run) => run.tier === tier));
   for (const section of sectionIds.filter((id) => verified.some((run) => run.section === id))) {
@@ -174,12 +175,9 @@ export function renderReport(
 
 /** Reads a session's results (and quality, if it ran), writes `report.md` and returns it. */
 export async function writeReport(sessionRoot: string): Promise<string> {
-  const results = JSON.parse(await readFile(resolve(sessionRoot, "results.json"), "utf8")) as {
-    runs: RunRecord[];
-  };
-  const quality = await readFile(resolve(sessionRoot, "quality.json"), "utf8")
-    .then((data) => JSON.parse(data) as QualityFile)
-    .catch(() => undefined);
+  const results = await readJson<{ runs: RunRecord[] }>(resolve(sessionRoot, "results.json"));
+  if (!results) throw new Error(`No results.json in ${sessionRoot}.`);
+  const quality = await readJson<QualityFile>(resolve(sessionRoot, "quality.json"));
   const report = renderReport(results.runs, quality, sessionRoot);
   await writeFile(resolve(sessionRoot, "report.md"), report);
   return report;

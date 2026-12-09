@@ -13,6 +13,7 @@ import {
 } from "@lumen-demos/bench-workload/sections/scale";
 import type { Kind, Term } from "@lumen-demos/bench-workload/sections/scale";
 import { backdrop, composition } from "../composition.js";
+import { render } from "../draw.js";
 
 /** Per-shape constants are the instance's data lists; `time` stays Lumen's own. */
 const source = (term: Term) =>
@@ -53,9 +54,6 @@ function layer(kind: Kind) {
 export const create = () =>
   composition(spec).addOutput(
     n.multimerge({
-      layers: [
-        backdrop(spec, paper),
-        n.render_2d({ drawing: n.merge_2d({ drawings: kinds.map(layer) }) }),
-      ],
+      layers: [backdrop(spec, paper), render(...kinds.map(layer))],
     }),
   );

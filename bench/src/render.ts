@@ -4,7 +4,7 @@ import { sections as specs } from "@lumen-demos/bench-workload";
 import type { SectionId } from "@lumen-demos/bench-workload";
 import type { Lane, Tier, Tool } from "@lumen-demos/bench-workload/adapter";
 import { measure, MeasuredFailure } from "@lumen-demos/bench-workload/process";
-import { adapters, preparedDirectory } from "./paths.js";
+import { adapterFor, preparedDirectory } from "./paths.js";
 import { toolReport } from "./phases.js";
 import { verifyFrames, verifyVideo } from "./probe.js";
 import type { RunRecord } from "./results.js";
@@ -46,7 +46,8 @@ export async function renderCell(request: RenderRequest): Promise<RunRecord> {
   const output = resolve(sessionRoot, lane === "video" ? `${prefix}.mp4` : `${prefix}-frames`);
   if (lane === "frames") await mkdir(output, { recursive: true });
   const log = resolve(sessionRoot, `${prefix}.log`);
-  const rendered = adapters[tool].render(preparedDirectory(tool), section, output, {
+  const adapter = await adapterFor(tool);
+  const rendered = adapter.render(preparedDirectory(tool), section, output, {
     tier,
     lane,
     ...(cell.workers === null ? {} : { concurrency: cell.workers }),

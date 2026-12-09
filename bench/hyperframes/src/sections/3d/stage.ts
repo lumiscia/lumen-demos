@@ -129,7 +129,7 @@ export function createStage(canvas: HTMLCanvasElement, chair: Object3D, title: B
   );
 
   return (seconds: number) => {
-    camera.position.set(...cameraPosition(seconds, spec.seconds));
+    camera.position.set(...cameraPosition(seconds));
     camera.lookAt(...layout.camera.target);
     for (const { primitive, group } of shapes) {
       const pose = primitivePose(primitive, seconds);

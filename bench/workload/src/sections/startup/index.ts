@@ -1,3 +1,4 @@
+import { colors } from "../../palette.js";
 import { defineSection } from "../../section.js";
 
 export const spec = defineSection({
@@ -10,8 +11,8 @@ export const spec = defineSection({
 });
 
 export const startup = {
-  background: "#f2efe8",
-  ink: "#0b0b0b",
+  background: colors.paper,
+  ink: colors.ink,
   text: "Startup",
   font: "Geist",
   size: 120,

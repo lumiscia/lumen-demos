@@ -1,21 +1,22 @@
+import { colors } from "../../palette.js";
 import { defineSection } from "../../section.js";
-import { add, cos, div, floor, modulo, mul, sin, time, variable } from "./term.js";
-import type { Term } from "./term.js";
-export { compile, expression } from "./term.js";
-export type { Bindings, Term } from "./term.js";
+import { add, cos, div, floor, modulo, mul, sin, time, variable } from "../../term.js";
+import type { Term } from "../../term.js";
+export { compile, expression } from "../../term.js";
+export type { Bindings, Term } from "../../term.js";
 
 export const spec = defineSection({
   id: "scale",
   title: "Scale",
   summary:
-    "Two thousand independently animated flat shapes (rectangles, rounded rectangles, ellipses), each with its own position, rotation, scale, opacity and palette colour every frame.",
-  seconds: 10,
-  stills: [0, 150, 299],
+    "Thirty seconds of two thousand independently animated flat shapes (rectangles, rounded rectangles, ellipses), each with its own position, rotation, scale, opacity and palette colour every frame.",
+  seconds: 30,
+  stills: [0, 150, 299, 600, 899],
 });
 
-export const paper = "#f2efe8";
+export const paper = colors.paper;
 /** Shapes cycle through these by `colorIndex`. */
-export const palette = ["#0b0b0b", "#ee5b24", "#3347d8", "#d7f071"] as const;
+export const palette = [colors.ink, colors.orange, colors.blue, colors.lime] as const;
 
 export const kinds = ["rectangle", "rounded", "ellipse"] as const;
 export type Kind = (typeof kinds)[number];
