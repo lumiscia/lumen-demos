@@ -81,24 +81,29 @@ export async function runBenchmark(
   const runTiers: readonly Tier[] = config.tiers.includes("default")
     ? config.tiers
     : ["default", ...config.tiers];
-  // Rotating by how often the same set of tools has met keeps the order balanced when tools run
-  // different numbers of rounds.
+  const inTier = (tier: Tier, tool: Tool) =>
+    tier === "tuned"
+      ? workerTools.includes(tool)
+      : config.tiers.includes("default") || !workerTools.includes(tool);
+  // Each tier's order rotates by how often the same tools have met in it, which keeps the order
+  // balanced when tools run different numbers of rounds.
   const meetings = new Map<string, number>();
   for (let round = 0; round < rounds; round++) {
-    const present = tools.filter((tool) => schedule.get(tool)!.includes(round)).join(",");
-    const turn = meetings.get(present) ?? 0;
-    meetings.set(present, turn + 1);
+    const order = new Map(
+      runTiers.map((tier) => {
+        const present = tools.filter(
+          (tool) => schedule.get(tool)!.includes(round) && inTier(tier, tool),
+        );
+        const key = `${tier}:${present.join(",")}`;
+        const turn = meetings.get(key) ?? 0;
+        meetings.set(key, turn + 1);
+        return [tier, rotate(present, turn)];
+      }),
+    );
     for (const section of sections)
       for (const lane of config.lanes)
         for (const tier of runTiers) {
-          const eligible = tools.filter(
-            (tool) =>
-              schedule.get(tool)!.includes(round) &&
-              (tier === "tuned"
-                ? workerTools.includes(tool)
-                : config.tiers.includes("default") || !workerTools.includes(tool)),
-          );
-          for (const tool of rotate(eligible, turn)) {
+          for (const tool of order.get(tier)!) {
             const repetition = schedule.get(tool)!.indexOf(round);
             const cold = config.cache === "fresh" || repetition === 0;
             const workers =
