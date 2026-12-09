@@ -1,19 +1,19 @@
 # Cross-renderer benchmark
 
-Lumen, Remotion, HyperFrames and fframes each render the same short 1920×1080, 30 fps compositions through their own CLI. The aim is a fair comparison that also finds where Lumen is _worse_, so there is no single headline workload: every section stresses something different, every tool is measured as its CLI ships and again with its own performance options, and the least-encoded output each tool offers is timed next to the H.264 target.
+Lumen, Remotion, HyperFrames and fframes each render the same 1920×1080, 30 fps compositions through their own CLI. The aim is a fair comparison that also finds where Lumen is _worse_, so there is no single headline workload: every section stresses something different, every tool is measured as its CLI ships and again with its own performance options, and the least-encoded output each tool offers is timed next to the H.264 target.
 
 ## Layout
 
 - `workload/` holds the shared `Adapter` contract, the section specs and the scene definitions the browser projects and Lumen both read.
 - `lumen/`, `remotion/`, `hyperframes/` and `fframes/` are ordinary projects for each tool. Each has an `src/adapter.ts` with `prepare`, `render`, `still` and `describe`.
-- `src/` is the harness. It only talks to the renderer adapters.
+- `src/` is the harness. It only talks to the renderer adapters and loads only the selected tools' adapters.
 
 ## Sections
 
-Each section is its own composition and its own timed render.
+Each section is its own composition and its own timed render. Sections run 30 s (900 frames), except `motion` at 36 s (three seamless 12 s cycles) and `startup` at 1 s. They are long enough that rendering, not process start, dominates the fast tools' times. Their timelines extend over the whole length, rather than being slowed down, so the work per frame stays the same.
 
 - `motion`: flat shapes and text moving on eased paths.
-- `video`: decoded video clips with crossfades and a moving panel.
+- `video`: decoded video clips: four background runs with three crossfades and titles, and a rounded picture-in-picture panel with six cuts at full and half speed.
 - `effects`: per-pixel effects such as gradients, blur, shadows and blends.
 - `type`: text layout and animated type.
 - `scale`: a large number of animated elements.
@@ -31,11 +31,13 @@ pnpm install
 pnpm bench prepare                       # build every tool's project, outside timing
 pnpm bench stills                        # render the same frames with each tool and compare them
 pnpm bench tune --lane video --lane frames
-pnpm bench run --tier default --tier tuned --lane video --lane frames --runs 3
+pnpm bench tune --lane video --lane frames --workers 4,8,16
+pnpm bench run --tier default --tier tuned --lane video --lane frames --runs 6 --runs remotion=3 --runs hyperframes=3
 pnpm bench quality                       # SSIM and PSNR of the latest session
 ```
 
 - `--tool`, `--section`, `--tier` and `--lane` are repeatable and limit any command. `run` and `tune` default to `--lane video`, and `run` to `--tier default`.
+- `run --runs <n>` sets every selected tool's repetitions (default 3) and `--runs <tool>=<n>` sets one tool's; later values win. Close tools need more repetitions than tools far apart. The session runs as many rounds as the largest count, and a tool's _k_-th repetition goes in round `floor(k·rounds/n)`, so every tool runs in the first round and the rest are spread evenly.
 - `run --tier tuned` refuses unless `pnpm bench tune` ran for the same sources, core count, prepared renderers, tools, sections and lanes. A tuned-only run still renders Lumen once at its default, which stands in for its tuned tier.
 - `tune --workers 1,2,4` replaces the default sweep and `tune --runs <n>` takes the median of `n` renders per count.
 - `quality --every <n>` samples every `n`th frame (default 5) and `--session <name>` picks a session under `runs/` (default: the latest).
@@ -83,20 +85,22 @@ The fframes executable accepts `<section> video out.mp4 libx264 18 medium` or
 `<section> frames dir`. The tuned tier appends the selected worker count.
 
 The default uses Skia's Vulkan pipeline configuration. The tuned tier sets the native thread
-pool size, which controls video pipeline workers and preview conversion threads. In the
-frames lane, fframes caps preview conversion at four threads. fframes decodes video and
+pool size, which controls video pipeline workers, preview conversion threads and the PNG
+writers. fframes 1.4.4 has no PNG-sequence output, so the frames lane draws through
+`Previewer::render_each` on one Skia Vulkan context, which converts frames on
+`clamp(workers/4, 1, 4)` threads. fframes decodes video and
 encodes H.264 on the CPU. It uses Skia Vulkan to draw and the same Vulkan device through
 wgpu for the 3D scene when available. It prints the 3D path in each render log.
 
-| Section | fframes implementation and known differences                                                                                                                                                                                                                                                                                                                                                                 |
-| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Motion  | Shared vector layers, transforms, easing and text built with native SVG.                                                                                                                                                                                                                                                                                                                                     |
-| Video   | Shared Veo clips decoded by fframes, centre crops, rounded slide-in panel, crossfade, half-speed playback and overlays. Source time is sampled on the 24 fps grid.                                                                                                                                                                                                                                           |
-| Effects | SVG gradients, Gaussian blur, drop shadows, circular clip, gradient-filled glyphs, and multiply and screen blends. Gradient-filled glyphs replace the separate text mask and strip raster pass.                                                                                                                                                                                                              |
-| Type    | Shared text and fonts, fframes line wrapping and shaping, and independent SVG glyph transforms. Wrap points, baselines and advances can differ.                                                                                                                                                                                                                                                              |
-| Scale   | All 2,000 shapes, with shared motion and palette expressions. The fframes scene uses separate SVG shapes.                                                                                                                                                                                                                                                                                                    |
-| 3D      | SheenChair GLB, shared camera and animated primitive geometry, directional shadows and extruded Geist type. Preparation bakes the required base-color UV transforms in a copy of the GLB. The importer uses one UV set for all maps and does not implement the chair’s sheen extension, so independent normal/AO UVs and the fabric sheen differ. Lighting, tone mapping and bevel tessellation also differ. |
-| Startup | Shared one-second background and title.                                                                                                                                                                                                                                                                                                                                                                      |
+| Section | fframes implementation and known differences                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Motion  | Shared vector layers, transforms, easing and text built with native SVG.                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| Video   | Shared Veo clips played through fframes `Clip`s, one per run, at full or half speed. Each clip opens just under one source frame early, so it shows the latest 24 fps source frame, as Lumen does. Centre crops, a rounded slide-in panel decoded at panel width (`Clip::image_at_width`), linear crossfades, title fades and flat overlays.                                                                                                                                                                                  |
+| Effects | SVG gradients, Gaussian blur, drop shadows, circular clip, multiply and screen blends, and the type as an SVG alpha mask over a sliding repeating-gradient strip.                                                                                                                                                                                                                                                                                                                                                             |
+| Type    | Shared text and fonts, laid out once per render with usvgr's own shaping (kerning, variable weights), Lumen's greedy line breaking and half-leading baselines from the fonts' typo metrics. Headline glyphs rotate around the middle of their advance, as in Lumen. usvgr's text cache is keyed on the absolute transform, so the scrolling columns are reshaped every frame.                                                                                                                                                 |
+| Scale   | All 2,000 shapes, with shared motion and palette expressions. The fframes scene uses separate SVG shapes.                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| 3D      | SheenChair GLB, shared camera tracks and animated primitive geometry, directional shadows, extruded Geist type and linear tone mapping. Preparation bakes the base-colour and metal-rough UV transforms into `TEXCOORD_0`; normal maps keep their own tiling as a texture repeat and offset. The importer reads one UV set for every map, so the AO maps are sampled at the wrong coordinates, and it has no sheen. 3D text is not kerned, and shadow softness is approximate because fframes fits the shadow to its casters. |
+| Startup | Shared one-second background and title.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 
 ### GPU GL on the development machine
 
@@ -119,7 +123,7 @@ What remains in the frames lane, and differs per tool:
 - **Remotion** captures PNG screenshots through Chrome (`--sequence --image-format=png`) and writes them as RGB.
 - **HyperFrames** captures with an alpha channel (the PNG colour type, RGB or RGBA, is recorded per run in `results.json`). Its video lane streams frames to FFmpeg using Chrome's `beginframe` capture, but `png-sequence` switches to screenshot capture with an alpha channel, so this lane also times a different capture mode, not just a missing encoder.
 - HyperFrames' PNGs keep transparency, so a section must paint its background on a stage element, not on `html` or `body`, or its frames come out transparent and score near zero against the other tools.
-- **fframes** writes RGBA PNGs using its native preview rasterizer and PNG writer. SVG tree conversion can run ahead on multiple threads. One Skia context draws the frames and the writer saves each PNG before the next draw.
+- **fframes** writes RGBA PNGs from its preview rasterizer. One Skia context draws the frames, and a worker-sized thread pool writes them in parallel with the image crate's default `Fast` compression (fdeflate, adaptive filter). This is lighter than zlib's default, so compare file sizes.
 - A PNG is lossless, but the frames of different tools are not pixel-identical: text antialiasing, colour handling and rasterizers differ (see quality).
 
 ### Tool-reported figures
@@ -157,8 +161,8 @@ Frame directories are kept only for the first verified run of each cell to save 
 
 ## Methodology
 
-- Runs are sequential. Within each section and repetition the tools of each tier and lane run back to back, and the starting tool rotates with the repetition.
-- **Cold workspace**: a fresh process with empty harness-owned `TMPDIR` and `XDG_CACHE_HOME` for that section, tool, tier and lane. **Warm workspace**: a fresh process reusing them from that cell's previous verified run. `--cache mixed` runs one cold repetition then warm ones; `--cache fresh` makes every repetition cold. Three runs give two warm samples.
+- Runs are sequential, in rounds. Within a round, the order is section, then lane, then tier. The tools of each cell run back to back, with the tool order rotated by the round, and a tool not scheduled in a round is skipped.
+- **Cold workspace**: a fresh process with empty harness-owned `TMPDIR` and `XDG_CACHE_HOME` for that section, tool, tier and lane. **Warm workspace**: a fresh process reusing them from that cell's previous verified run. `--cache mixed` runs one cold repetition then warm ones; `--cache fresh` makes every repetition cold. `report.md` shows each cell's samples as `total (cold c + warm w)`.
 - Prepared bundles and downloaded browsers stay available in both phases. Nothing is claimed about cold OS or GPU caches, persistent shader caches or in-process warmth. Every renderer process and GPU context is new.
 - Failed or invalid output stops the run and keeps a partial report.
 
@@ -169,8 +173,8 @@ Frame directories are kept only for the first verified run of each cell to save 
 - **Tuned is not always faster.** The browser tuned tiers request GPU GL, and `tune` sweeps workers only. GL helps WebGL (3D) but slows Remotion's PNG frames lane in the DOM sections, where its default tier can beat its tuned one; read both tiers.
 - **GPU against CPU.** Lumen rasterizes on the GPU. The browsers' DOM rasterization may stay on the CPU even with a GL flag, and the default Remotion runs software GL. Worker counts and CPU time are not normalized, so a faster wall time may use far more CPU and memory: read the CPU and RSS columns with it.
 - **DOM against canvas.** Remotion and HyperFrames draw sections as DOM and CSS (some WebGL or canvas), while Lumen draws a scene graph natively.
-- **Different pixels.** Text rasterization and antialiasing differ between native and browser; the parity SSIM shows by how much. Structural verification does not prove visual equality: look at representative frames.
-- **Short runs are noisy.** Short sections are dominated by process start. Use `--runs 3` or more, keep other work off the machine, and treat a single sweep or run as indicative.
+- **Different pixels.** Text rasterization and antialiasing differ between native and browser; the parity SSIM shows by how much. Lumen blends opacity in linear light, while the browsers and fframes blend in sRGB, so crossfades and translucent overlays come out darker outside Lumen. Structural verification does not prove visual equality: look at representative frames.
+- **Noise.** A byte-identical binary drifted 3–12% between sessions an hour apart on this laptop, so differences under about 15% need five or more warm samples on a quiet machine. Treat a single sweep or run as indicative.
 - **Sampling.** Peak RSS is a 50 ms sample, and the GPU counter is system-wide.
 - The numbers are for the machine they ran on.
 

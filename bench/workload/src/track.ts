@@ -36,19 +36,21 @@ export function sample(track: Track, frame: number): number {
 }
 
 /**
- * `keys` played `count` times, `period` frames apart. A key on the same frame as the one before it
- * must repeat its value, and is dropped.
+ * `keys` played `count` times, `period` frames apart. Where one cycle's last key meets the next
+ * cycle's first, the values must agree and the next cycle's key, with its easing, is kept.
  */
 export function repeat(keys: Track, period: number, count: number): Track {
-  const [first, ...rest] = Array.from({ length: count }, (_, cycle) =>
-    keys.map((key) => ({ ...key, frame: key.frame + cycle * period })),
-  )
-    .flat()
-    .filter((key, index, all) => {
-      const previous = all[index - 1];
-      if (previous?.frame !== key.frame) return true;
-      if (previous.value !== key.value) throw new Error(`Keys disagree at frame ${key.frame}.`);
-      return false;
-    });
-  return [first!, ...rest];
+  const merged: Key[] = [];
+  for (let cycle = 0; cycle < count; cycle++)
+    for (const key of keys) {
+      const shifted = { ...key, frame: key.frame + cycle * period };
+      const previous = merged.at(-1);
+      if (previous?.frame !== shifted.frame) merged.push(shifted);
+      else if (previous.value !== shifted.value)
+        throw new Error(`Keys disagree at frame ${shifted.frame}.`);
+      else merged[merged.length - 1] = shifted;
+    }
+  const [first, ...rest] = merged;
+  if (!first) throw new Error("A track needs at least one key.");
+  return [first, ...rest];
 }

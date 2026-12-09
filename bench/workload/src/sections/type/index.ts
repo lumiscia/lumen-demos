@@ -123,14 +123,22 @@ export const headline = {
 } as const;
 
 /** A tally that changes every frame, right-aligned so its right edge sits at `right`. */
+/** The counter shows `square·f² + linear·f` at frame f, zero-padded to `digits`. */
+const square = 11;
+const linear = 911;
+const digits = 7;
+
 export const counter = {
   style: style("Geist Mono", 72, 300, 84, colors.blue),
   right: 1820,
   y: 172,
+  square,
+  linear,
+  digits,
   /** Stays below 10^7, and below 2^24 so single-precision evaluation is exact too. */
-  text: (frame: number) => String(11 * frame * frame + 911 * frame).padStart(7, "0"),
+  text: (frame: number) => String(square * frame * frame + linear * frame).padStart(digits, "0"),
   /** The same text as a Lumen expression. */
-  expression: "format(11 * frame * frame + 911 * frame, 0, 7, '0')",
+  expression: `format(${square} * frame * frame + ${linear} * frame, 0, ${digits}, '0')`,
 } as const;
 
 /** CSS for a text style, as React-style properties with explicit units. */

@@ -5,7 +5,6 @@ import {
   counter,
   headline,
   scroll,
-  spec,
   subtitle,
 } from "@lumen-demos/bench-workload/sections/type";
 import type { TextBlock, TextStyle } from "@lumen-demos/bench-workload/sections/type";
@@ -46,10 +45,7 @@ export function typeSource(): SectionSource {
 const COLUMNS: &[Block] = &[
 ${columns.map((entry) => block(entry)).join(",\n")}
 ];
-const HEADLINE: Style = ${style(head)};
-const COUNTER: [&str; ${spec.frames}] = [
-${Array.from({ length: spec.frames }, (_, frame) => `    ${str(counter.text(frame))},`).join("\n")}
-];`,
+const HEADLINE: Style = ${style(head)};`,
     state: {
       text: `{
             let measure = text::Measure::new(&root.join("assets"));
@@ -74,7 +70,7 @@ ${Array.from({ length: spec.frames }, (_, frame) => `    ${str(counter.text(fram
                     svgr!(<text x={g.x} y={${num(glyphBaseline)} + offset} transform={turn} opacity={opacity} font-family=${str(head.font)} font-size="${head.size}" font-weight="${head.weight}" fill=${str(head.color)}>{g.text}</text>)
                 })
                 .collect::<Svgr>();
-            let counter = COUNTER[index];
+            let counter = format!("{:0${counter.digits}}", ${counter.square} * index * index + ${counter.linear} * index);
             ${svg(`
               ${rect(0, 0, 1920, 1080, colors.paper)}
               <g transform={format!("translate(0 {scroll})")}>{lines}</g>
