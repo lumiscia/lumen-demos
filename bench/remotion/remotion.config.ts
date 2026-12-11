@@ -8,4 +8,4 @@ Config.overrideWebpackConfig((config) => ({
     extensionAlias: { ...config.resolve?.extensionAlias, ".js": [".ts", ".tsx", ".js"] },
   },
 }));
-Config.setPublicDir("node_modules/@lumen-demos/fonts");
+Config.setPublicDir("output/public");

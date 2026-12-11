@@ -39,7 +39,7 @@ export function createFilm(): Composition {
       description: `${COPY.habit} for ${PLAN.years} years: a coin in a jar grows into a tree, ending ${COPY.total}.`,
     },
   }).addOutput(
-    n.raster_multimerge({
+    n.multimerge({
       layers: [n.background({ paint: PAPER }), filled, front, ...headline(), ...total()],
     }),
   );

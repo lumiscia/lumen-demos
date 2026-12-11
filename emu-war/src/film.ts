@@ -30,5 +30,5 @@ export function createFilm(): Composition {
       description:
         "A stick-figure history short: in 1932 Australia's army fought the emus of Western Australia, and lost.",
     },
-  }).addOutput(n.raster_multimerge({ layers: [film, overlay] }));
+  }).addOutput(n.multimerge({ layers: [film, overlay] }));
 }

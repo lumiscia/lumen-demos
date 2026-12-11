@@ -1,17 +1,43 @@
-import { video } from "@lumen-demos/bench-workload";
-import { writeFile } from "node:fs/promises";
-import type { Tool } from "@lumen-demos/bench-workload/adapter";
-import type { verifyVideo } from "./probe.js";
+import { sections } from "@lumen-demos/bench-workload";
+import type { SectionId } from "@lumen-demos/bench-workload";
+import type { Lane, Tier, Tool } from "@lumen-demos/bench-workload/adapter";
+import type { Measurement } from "@lumen-demos/bench-workload/process";
+import { writeJson } from "./json.js";
+import type { ToolReport } from "./phases.js";
+import type { FramesCheck, VideoProbe } from "./probe.js";
+
+export interface RunMetrics {
+  readonly wallSeconds: number;
+  /** Frames of the section over wall time. */
+  readonly fps: number;
+  readonly cpuSeconds: number;
+  readonly userSeconds: number;
+  readonly systemSeconds: number;
+  readonly cpuSource: Measurement["cpuSource"];
+  readonly peakRssBytes: number;
+  readonly samples: number;
+  readonly gpuBusy: Measurement["gpuBusy"];
+}
 
 export interface RunRecord {
   readonly ordinal: number;
+  /** This cell's repetition, from 1; the first is the cold one under `--cache mixed`. */
   readonly repetition: number;
+  readonly section: SectionId;
   readonly tool: Tool;
+  readonly tier: Tier;
+  readonly lane: Lane;
   readonly cache: "cold" | "warm";
+  /** Workers passed to the renderer; null when the run used the tool's own default. */
+  readonly workers: number | null;
   readonly startedAt: string;
-  readonly wallSeconds: number;
-  readonly renderedFps: number | null;
+  readonly metrics: RunMetrics | null;
+  /** Phase timings and GPU lines taken from the tool's own log; see `phases.ts`. */
+  readonly toolReported: ToolReport | null;
+  /** An `.mp4` in the video lane, a directory of frames in the frames lane. */
   readonly output: string;
+  /** False once the harness deleted the output to save disk; the first frames per cell stay. */
+  readonly outputRetained: boolean;
   readonly log: string;
   readonly command: {
     readonly binary: string;
@@ -20,48 +46,61 @@ export interface RunRecord {
   };
   readonly cacheDirectories: { readonly root: string; readonly previouslyUsed: boolean };
   readonly status: "verified" | "failed";
-  readonly probe?: Awaited<ReturnType<typeof verifyVideo>>;
+  readonly verification?: VideoProbe | FramesCheck;
   readonly error?: string;
+  readonly failedAfterSeconds?: number;
 }
+
+export const median = (values: readonly number[]): number => {
+  const sorted = [...values].sort((a, b) => a - b);
+  const middle = Math.floor(sorted.length / 2);
+  return sorted.length % 2 ? sorted[middle]! : (sorted[middle - 1]! + sorted[middle]!) / 2;
+};
+
+const stats = (values: readonly number[]) => {
+  const mean = values.reduce((a, b) => a + b, 0) / values.length;
+  return {
+    min: Math.min(...values),
+    max: Math.max(...values),
+    mean,
+    median: median(values),
+    sampleStandardDeviation:
+      values.length > 1
+        ? Math.sqrt(
+            values.reduce((sum, value) => sum + (value - mean) ** 2, 0) / (values.length - 1),
+          )
+        : null,
+  };
+};
+
+export const cellKey = (run: Pick<RunRecord, "section" | "tool" | "tier" | "lane">) =>
+  `${run.section}/${run.tool}/${run.tier}/${run.lane}`;
+
+/** Verified samples grouped by section, tool, tier, lane and cache phase. */
 export function summarize(runs: readonly RunRecord[]) {
   const groups = new Map<string, RunRecord[]>();
   for (const run of runs)
-    if (run.status === "verified") {
-      const key = `${run.tool}/${run.cache}`;
+    if (run.status === "verified" && run.metrics) {
+      const key = `${cellKey(run)}/${run.cache}`;
       groups.set(key, [...(groups.get(key) ?? []), run]);
     }
   return [...groups].map(([group, entries]) => {
-    const times = entries.map((entry) => entry.wallSeconds).sort((a, b) => a - b);
-    const mean = times.reduce((a, b) => a + b, 0) / times.length;
-    const middle = Math.floor(times.length / 2);
-    const median = times.length % 2 ? times[middle]! : (times[middle - 1]! + times[middle]!) / 2;
+    const metrics = entries.map((entry) => entry.metrics!);
+    const wall = stats(metrics.map((entry) => entry.wallSeconds));
     return {
       group,
-      count: times.length,
-      seconds: {
-        min: times[0],
-        max: times.at(-1),
-        mean,
-        median,
-        sampleStandardDeviation:
-          times.length > 1
-            ? Math.sqrt(
-                times.reduce((sum, value) => sum + (value - mean) ** 2, 0) / (times.length - 1),
-              )
-            : null,
-      },
-      medianFps: video.frames / median,
+      count: entries.length,
+      wallSeconds: wall,
+      medianFps: sections[entries[0]!.section].frames / wall.median,
+      cpuSeconds: stats(metrics.map((entry) => entry.cpuSeconds)),
+      peakRssBytes: stats(metrics.map((entry) => entry.peakRssBytes)),
     };
   });
 }
-export async function saveReport(
+
+export const saveReport = (
   path: string,
   metadata: unknown,
   runs: readonly RunRecord[],
   complete: boolean,
-): Promise<void> {
-  await writeFile(
-    path,
-    JSON.stringify({ complete, metadata, runs, summary: summarize(runs) }, null, 2) + "\n",
-  );
-}
+): Promise<void> => writeJson(path, { complete, metadata, runs, summary: summarize(runs) });

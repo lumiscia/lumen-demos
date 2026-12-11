@@ -105,7 +105,7 @@ export function compose(layers: readonly Layer[]): Raster {
   flush();
   const [only, ...rest] = rasters;
   if (!only) throw new Error("Nothing to compose.");
-  return rest.length === 0 ? only : n.raster_multimerge({ layers: rasters });
+  return rest.length === 0 ? only : n.multimerge({ layers: rasters });
 }
 
 /** `layers` cut to the coverage of `mask`, over nothing. */

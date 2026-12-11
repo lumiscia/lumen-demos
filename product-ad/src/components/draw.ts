@@ -24,7 +24,7 @@ export const render = (...drawings: Drawing[]): Raster =>
   n.render_2d({ drawing: n.merge_2d({ drawings }) });
 
 /** Rasters one over another, the first lowest. */
-export const stack = (...layers: Raster[]): Raster => n.raster_multimerge({ layers });
+export const stack = (...layers: Raster[]): Raster => n.multimerge({ layers });
 
 /** `source` where `shape` covers it, and clear everywhere else. */
 export const clipTo = (source: Raster, shape: Geometry): Raster =>

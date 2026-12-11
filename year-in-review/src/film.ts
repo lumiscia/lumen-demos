@@ -16,7 +16,7 @@ import { FPS, FRAMES, H, W } from "./theme.js";
 function shown(shot: Shot): Layer {
   return n.switch({
     selected_layer: when(frame.gte(shot.from).and(frame.lt(shot.to)), 1, 0),
-    layers: [clear(), n.raster_multimerge({ layers: shot.layers })],
+    layers: [clear(), n.multimerge({ layers: shot.layers })],
   });
 }
 
@@ -32,6 +32,6 @@ export function createFilm(): Composition {
   for (const definition of LENS.functions) composition.addFunction(definition);
   const context: Context = { lens: LENS, measure: measurer(composition), recap: RECAP };
   const shots = [year(context), tally(context), top(context)];
-  const picture = n.raster_multimerge({ layers: [backdrop(LENS), ...shots.map(shown)] });
+  const picture = n.multimerge({ layers: [backdrop(LENS), ...shots.map(shown)] });
   return composition.addOutput(finish(picture, LENS));
 }

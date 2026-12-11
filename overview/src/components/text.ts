@@ -91,5 +91,5 @@ export function typed(options: TypedOptions): Layer {
     WHITE,
     { opacity: flag(frame.lt(done + 6).or(mod(frame.sub(done), blink).lt(blink / 2))) },
   );
-  return n.raster_multimerge({ layers: [line, draw(cursor)] });
+  return n.multimerge({ layers: [line, draw(cursor)] });
 }

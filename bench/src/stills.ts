@@ -1,65 +1,85 @@
 import { mkdir } from "node:fs/promises";
 import { resolve } from "node:path";
+import { sections as specs } from "@lumen-demos/bench-workload";
+import type { SectionId } from "@lumen-demos/bench-workload";
 import type { Tool } from "@lumen-demos/bench-workload/adapter";
-import { capture, execute } from "@lumen-demos/bench-workload/process";
-import { adapters, output, preparedDirectory } from "./paths.js";
-import { requirePreparation } from "./preparation.js";
-
-const ffmpeg = () => process.env.BENCH_FFMPEG ?? "ffmpeg";
-
-/** Mean SSIM of `b` against `a`; 1 is identical. */
-async function ssim(a: string, b: string): Promise<number> {
-  const stats = await capture({
-    binary: ffmpeg(),
-    args: ["-v", "error", "-i", a, "-i", b, "-lavfi", "ssim=stats_file=-", "-f", "null", "-"],
-  });
-  return Number(stats.match(/All:([\d.]+)/)?.[1]);
-}
+import { execute } from "@lumen-demos/bench-workload/process";
+import { adapterFor, output, preparedDirectory } from "./paths.js";
+import { prepare } from "./preparation.js";
+import { ffmpegBinary, similarity } from "./similarity.js";
 
 /**
- * Renders the same frames with every tool, scores each against the first tool, and writes one
- * contact sheet with a row per frame and a column per tool, for checking that the renders line up.
+ * Prepares the sections, renders each section's frames with every tool, scores each against the
+ * first tool, and writes a contact sheet per section with a row per frame and a column per tool.
  */
-export async function stills(tools: readonly Tool[], frames: readonly number[]): Promise<void> {
-  await requirePreparation(tools);
-  const directory = resolve(output, "stills");
+export async function stills(
+  tools: readonly Tool[],
+  sections: readonly SectionId[],
+  frames?: readonly number[],
+): Promise<void> {
+  await prepare(tools, sections);
+  for (const section of sections)
+    await sectionStills(tools, section, frames ?? specs[section].stills);
+}
+
+async function sectionStills(
+  tools: readonly Tool[],
+  section: SectionId,
+  frames: readonly number[],
+): Promise<void> {
+  const invalid = frames.filter((frame) => !(frame >= 0 && frame < specs[section].frames));
+  if (invalid.length) throw new Error(`${section} has no frame ${invalid.join(", ")}.`);
+  const directory = resolve(output, "stills", section);
   await mkdir(directory, { recursive: true });
   const path = (frame: number, tool: Tool) => resolve(directory, `frame-${frame}-${tool}.png`);
-  const rows: Record<string, number | string>[] = [];
+  const [reference] = tools;
+  const rows: Record<string, number>[] = [];
   for (const frame of frames) {
-    const row: Record<string, number | string> = { frame };
+    const row: Record<string, number> = { frame };
     for (const tool of tools) {
-      await adapters[tool].still(preparedDirectory(tool), frame, path(frame, tool));
-      const [reference] = tools;
+      const adapter = await adapterFor(tool);
+      await adapter.still(preparedDirectory(tool), section, frame, path(frame, tool));
       if (reference && tool !== reference)
-        row[`${tool} SSIM vs ${reference}`] = await ssim(path(frame, reference), path(frame, tool));
+        row[`${tool} SSIM vs ${reference}`] = (
+          await similarity(
+            { kind: "image", path: path(frame, reference) },
+            { kind: "image", path: path(frame, tool) },
+          )
+        ).ssim;
     }
     rows.push(row);
   }
-  const inputs = frames.flatMap((frame) => tools.flatMap((tool) => ["-i", path(frame, tool)]));
-  const scaled = inputs
-    .filter((_, index) => index % 2)
-    .map((_, index) => `[${index}]scale=640:-1[s${index}]`);
-  const row = (frame: number) =>
-    tools.map((_, column) => `[s${frame * tools.length + column}]`).join("") +
-    (tools.length > 1 ? `hstack=${tools.length}` : "null") +
-    `[r${frame}]`;
-  const stacked =
-    frames.map((_, index) => `[r${index}]`).join("") +
-    (frames.length > 1 ? `vstack=${frames.length}` : "null");
+  // Inputs run frame by frame, tool by tool: input `i` is row `i / tools`, column `i % tools`.
+  const inputs = frames.flatMap((frame) => tools.map((tool) => path(frame, tool)));
+  const stack = (filter: string, labels: string[]) =>
+    labels.join("") + (labels.length > 1 ? `${filter}=${labels.length}` : "null");
+  const graph = [
+    ...inputs.map((_, index) => `[${index}]scale=640:-1[s${index}]`),
+    ...frames.map(
+      (_, row) =>
+        stack(
+          "hstack",
+          tools.map((_, column) => `[s${row * tools.length + column}]`),
+        ) + `[r${row}]`,
+    ),
+    stack(
+      "vstack",
+      frames.map((_, row) => `[r${row}]`),
+    ),
+  ];
   const sheet = resolve(directory, "sheet.png");
   await execute({
-    binary: ffmpeg(),
+    binary: ffmpegBinary(),
     args: [
       "-v",
       "error",
       "-y",
-      ...inputs,
+      ...inputs.flatMap((input) => ["-i", input]),
       "-filter_complex",
-      [...scaled, ...frames.map((_, index) => row(index)), stacked].join(";"),
+      graph.join(";"),
       sheet,
     ],
   });
   console.table(rows);
-  console.log(`Columns: ${tools.join(", ")}. Sheet: ${sheet}`);
+  console.log(`${section}: columns ${tools.join(", ")}. Sheet: ${sheet}`);
 }

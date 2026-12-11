@@ -35,5 +35,5 @@ export function reel(): Composition {
     metadata: { name: "Lumen explainers" },
     renderSettings: canvas,
     timeline: { fps: 30, durationFrames: start },
-  }).addOutput(n.raster_multimerge({ layers: clips }));
+  }).addOutput(n.multimerge({ layers: clips }));
 }

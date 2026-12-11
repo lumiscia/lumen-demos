@@ -40,7 +40,7 @@ export const render = (...drawings: Drawing[]): Raster =>
   n.render_2d({ drawing: n.merge_2d({ drawings }) });
 
 /** Rasters one over another, the first lowest. */
-export const stack = (...layers: Raster[]): Raster => n.raster_multimerge({ layers });
+export const stack = (...layers: Raster[]): Raster => n.multimerge({ layers });
 
 /** `layer` from frame `from` until `to`, and nothing evaluated outside them. */
 export const during = (from: number, to: number, layer: Raster): Raster =>
