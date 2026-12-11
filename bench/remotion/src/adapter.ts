@@ -19,6 +19,9 @@ const version = async (name: string) =>
     }
   ).version;
 
+/** The tuned tier's `--gl`: `angle` unless `BENCH_REMOTION_GL` names another, such as `vulkan`. */
+const remotionGl = () => process.env.BENCH_REMOTION_GL ?? "angle";
+
 /** Remotion renders each section's composition from one bundle with its CLI and bundled FFmpeg. */
 export const adapter: Adapter = {
   tool: "remotion",
@@ -54,8 +57,10 @@ export const adapter: Adapter = {
             `--pixel-format=${encoding.pixelFormat}`,
             "--muted",
           ]),
-      // `angle` is the --gl value that reaches the GPU headless on this machine; the default does not.
-      ...(tier === "tuned" ? [`--concurrency=${tunedWorkers(concurrency)}`, "--gl=angle"] : []),
+      // The default --gl is software; BENCH_REMOTION_GL picks the GPU backend that reaches this machine's GPU.
+      ...(tier === "tuned"
+        ? [`--concurrency=${tunedWorkers(concurrency)}`, `--gl=${remotionGl()}`]
+        : []),
     ]),
   async still(directory, section, frame, output) {
     await execute(

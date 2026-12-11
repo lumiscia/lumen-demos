@@ -56,11 +56,11 @@ The source fingerprint covers `bench/`, the fonts and the lockfile. Preparation,
 
 `<section>` is the prepared composition. Inputs (fonts, media root, bundle and project paths) are omitted.
 
-| Tool        | default / video                                                                                                    | default / frames                                                                            | tuned adds                     |
-| ----------- | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------- | ------------------------------ |
-| Lumen       | `render -o out.mp4 --encoder libx264 --crf 18 --preset medium`                                                     | `render -o dir/%d.png`                                                                      | nothing                        |
-| Remotion    | `render … out.mp4 --codec=h264 --crf=18 --x264-preset=medium --pixel-format=yuv420p --muted`                       | `render … dir --sequence --image-format=png`                                                | `--concurrency=<n> --gl=angle` |
-| HyperFrames | `render <section> --output out.mp4 --fps 30 --format mp4 --quality standard --crf 18 --sdr --page-motion-blur off` | `render <section> --output dir --fps 30 --format png-sequence --sdr --page-motion-blur off` | `--workers <n> --browser-gpu`  |
+| Tool        | default / video                                                                                                    | default / frames                                                                            | tuned adds                                               |
+| ----------- | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| Lumen       | `render -o out.mp4 --encoder libx264 --crf 18 --preset medium`                                                     | `render -o dir/%d.png`                                                                      | nothing                                                  |
+| Remotion    | `render … out.mp4 --codec=h264 --crf=18 --x264-preset=medium --pixel-format=yuv420p --muted`                       | `render … dir --sequence --image-format=png`                                                | `--concurrency=<n> --gl=angle` (or `$BENCH_REMOTION_GL`) |
+| HyperFrames | `render <section> --output out.mp4 --fps 30 --format mp4 --quality standard --crf 18 --sdr --page-motion-blur off` | `render <section> --output dir --fps 30 --format png-sequence --sdr --page-motion-blur off` | `--workers <n> --browser-gpu`                            |
 
 Remotion's default is 8 workers on this 16-core machine and HyperFrames' is `auto`. HyperFrames' `--quality standard` is libx264 medium in this release, and `--crf` replaces its rate factor.
 
@@ -106,7 +106,7 @@ wgpu for the 3D scene when available. It prints the 3D path in each render log.
 
 This is an AMD Radeon 780M (RADV) on Linux; check yours.
 
-- **Remotion** with no `--gl` runs Chrome's default: WebGL reports SwiftShader, so software. `--gl=angle` and `--gl=vulkan` report ANGLE on the Radeon over Vulkan/RADV; `--gl=swangle` is SwiftShader again, and `--gl=egl` and `--gl=angle-egl` give no WebGL at all in Remotion's headless shell. The tuned tier uses `angle`. Remotion prints no adapter in its logs; this was checked by launching the same Chrome with Remotion's flags and reading the WebGL renderer string.
+- **Remotion** with no `--gl` runs Chrome's default: WebGL reports SwiftShader, so software. `--gl=angle` and `--gl=vulkan` report ANGLE on the Radeon over Vulkan/RADV; `--gl=swangle` is SwiftShader again, and `--gl=egl` and `--gl=angle-egl` give no WebGL at all in Remotion's headless shell. The tuned tier uses `angle`, or the value of `BENCH_REMOTION_GL` on machines where another backend reaches the GPU; the session metadata records it. Remotion prints no adapter in its logs; this was checked by launching the same Chrome with Remotion's flags and reading the WebGL renderer string.
 - **HyperFrames** probes the GPU by default (`--browser-gpu` is `auto`) and already picked the Radeon through ANGLE on EGL (`radeonsi`). `--browser-gpu` forces that; the log line `browserGpuMode probe → hardware` and `Browser launched (… gl=--use-gl=angle --use-angle=gl-egl …)` are copied into the report. So its tuned tier differs from default in worker count only on this machine.
 - **Lumen** renders natively on the GPU and prints no adapter line.
 - A GL flag certainly matters for WebGL content (the `3d` section). Whether Chrome's DOM and CSS rasterization moves to the GPU with it was not checked, so do not assume it speeds up the other sections.
@@ -142,7 +142,7 @@ Per run: **wall seconds** (just before spawning the tool's CLI as a fresh proces
 
 - Each render runs in its own cgroup when the harness can create one under its own (cgroup v2 with a delegated or user-owned cgroup), and CPU comes from its `cpu.stat`, which counts every descendant including orphaned ones. Otherwise CPU falls back to the shell's `times`, which counts only descendants reaped through the shell and can undercount browser trees that kill their children; `cpuSource` in `results.json` records which. The shell is not counted in RSS.
 - Peak RSS is sampled from `/proc` every 50 ms and sums every process in the tree. Shared pages (Chrome's shared memory, shared libraries) count once per process, so browser tools read high, and a spike shorter than the interval is missed. `getrusage` max RSS would cover only one process.
-- GPU busy is the whole machine's `gpu_busy_percent` (amdgpu), mean and max over the samples. It is not attributed to the process, so other work on the machine shows up in it. It is not available without that counter.
+- GPU busy is the whole machine's `gpu_busy_percent` (amdgpu), or the first NVIDIA GPU's `utilization.gpu` polled by `nvidia-smi` every 100 ms, mean and max over the samples. It is not attributed to the process, so other work on the machine shows up in it. It is not available without either.
 
 ## Quality
 

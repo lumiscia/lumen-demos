@@ -28,7 +28,7 @@ const methodology = {
   metric:
     "Wall time from just before the spawn of each tool's own render CLI, as a fresh process, to its exit, including startup, asset loading, frame capture, encode and mux. Preparation, machine probing, output verification and reporting are excluded.",
   processTree:
-    "CPU seconds come from a cgroup made for each render (cpu.stat), which counts every descendant including orphans; where no cgroup can be made, the shell's times reports only the descendants it reaped and can undercount (cpuSource records which). Peak RSS is sampled from /proc every 50 ms over the spawned process and every descendant: it is the largest summed resident set of the tree at a sample and counts shared pages once per process. GPU busy is the whole machine's amdgpu gpu_busy_percent, not the process's.",
+    "CPU seconds come from a cgroup made for each render (cpu.stat), which counts every descendant including orphans; where no cgroup can be made, the shell's times reports only the descendants it reaped and can undercount (cpuSource records which). Peak RSS is sampled from /proc every 50 ms over the spawned process and every descendant: it is the largest summed resident set of the tree at a sample and counts shared pages once per process. GPU busy is the whole machine's amdgpu gpu_busy_percent, or NVIDIA's utilization.gpu from nvidia-smi, not the process's.",
   tiers: {
     default:
       "Only the flags that fix the output target; each tool's own worker count, image format, JPEG quality, hardware acceleration and GL defaults.",

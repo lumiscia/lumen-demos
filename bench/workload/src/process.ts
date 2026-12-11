@@ -101,7 +101,7 @@ export interface Measurement {
   /** Largest summed resident set of the tool's tree at any sample; shared pages count per process. */
   readonly peakRssBytes: number;
   readonly samples: number;
-  /** Whole-machine GPU busy percentage over the samples, when the kernel reports it. */
+  /** Whole-machine GPU busy percentage over the samples, from amdgpu's counter or `nvidia-smi`. */
   readonly gpuBusy: { readonly meanPercent: number; readonly maxPercent: number } | null;
   /** Everything the process wrote, with the seconds after spawn each chunk arrived. */
   readonly output: readonly { readonly seconds: number; readonly text: string }[];
@@ -164,6 +164,46 @@ function gpuBusyFile(): string | undefined {
     // No DRM counter on this machine.
   }
   return undefined;
+}
+
+/**
+ * Whole-machine GPU busy percent while a render runs: amdgpu's counter, read at each sample, or
+ * else the first NVIDIA GPU's utilization, which `nvidia-smi` polls every 100 ms on its own.
+ */
+function gpuBusyMeter() {
+  let sum = 0,
+    max = 0,
+    count = 0;
+  const add = (busy: number) => {
+    if (!Number.isFinite(busy)) return;
+    sum += busy;
+    max = Math.max(max, busy);
+    count++;
+  };
+  const file = gpuBusyFile();
+  const nvidia = file
+    ? undefined
+    : spawn(
+        "nvidia-smi",
+        ["--id=0", "--query-gpu=utilization.gpu", "--format=csv,noheader,nounits", "-lms", "100"],
+        { stdio: ["ignore", "pipe", "ignore"] },
+      );
+  let partial = "";
+  nvidia?.on("error", () => undefined);
+  nvidia?.stdout!.on("data", (chunk: Buffer) => {
+    const lines = (partial + chunk.toString()).split("\n");
+    partial = lines.pop()!;
+    for (const line of lines) if (line.trim()) add(Number(line));
+  });
+  return {
+    sample: () => {
+      if (file) add(Number(readFileSync(file, "utf8")));
+    },
+    stop: (): Measurement["gpuBusy"] => {
+      nvidia?.kill();
+      return count ? { meanPercent: sum / count, maxPercent: max } : null;
+    },
+  };
 }
 
 let cgroupSerial = 0;
@@ -231,7 +271,7 @@ function childTimes(times: string): { user: number; system: number } | undefined
  */
 export async function measure(command: Command, logPath: string): Promise<Measurement> {
   const log = createWriteStream(logPath, { flags: "wx" });
-  const gpuFile = gpuBusyFile();
+  const gpuBusy = gpuBusyMeter();
   const output: { seconds: number; text: string }[] = [];
   const cgroup = makeCgroup();
   let cgroupClosed = false;
@@ -278,10 +318,7 @@ export async function measure(command: Command, logPath: string): Promise<Measur
     process.once("SIGTERM", stop);
 
     let peakPages = 0,
-      samples = 0,
-      busySum = 0,
-      busyMax = 0,
-      busySamples = 0;
+      samples = 0;
     const sample = () => {
       if (child.pid === undefined) return;
       const members = tree(child.pid);
@@ -292,14 +329,7 @@ export async function measure(command: Command, logPath: string): Promise<Measur
         [...members.values()].reduce((a, b) => a + b, 0),
       );
       samples++;
-      if (gpuFile) {
-        const busy = Number(readFileSync(gpuFile, "utf8"));
-        if (Number.isFinite(busy)) {
-          busySum += busy;
-          busyMax = Math.max(busyMax, busy);
-          busySamples++;
-        }
-      }
+      gpuBusy.sample();
     };
 
     let running = true;
@@ -352,10 +382,11 @@ export async function measure(command: Command, logPath: string): Promise<Measur
       cpuSource: cgroup ? "cgroup" : "shell-times",
       peakRssBytes: peakPages * pageBytes,
       samples,
-      gpuBusy: busySamples ? { meanPercent: busySum / busySamples, maxPercent: busyMax } : null,
+      gpuBusy: gpuBusy.stop(),
       output,
     };
   } finally {
+    gpuBusy.stop();
     if (cgroup && !cgroupClosed) await closeCgroup(cgroup).catch(() => undefined);
     log.end();
     await finished(log);

@@ -49,6 +49,7 @@ export async function machineMetadata(manifest: PreparedManifest) {
         "DISPLAY",
         "WAYLAND_DISPLAY",
         "LUMEN_BIN",
+        "BENCH_REMOTION_GL",
         "BENCH_FFMPEG",
         "BENCH_FFPROBE",
       ].map((name) => [name, process.env[name] ?? null]),
