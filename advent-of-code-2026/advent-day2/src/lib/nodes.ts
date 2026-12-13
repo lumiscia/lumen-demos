@@ -14,7 +14,7 @@ export type Scene = NodeValue<"scene">;
 export type Material = NodeValue<"material">;
 
 /** Rasters one over another, the first lowest. */
-export const stack = (...layers: Raster[]): Raster => n.raster_multimerge({ layers });
+export const stack = (...layers: Raster[]): Raster => n.multimerge({ layers });
 
 export const group = (...objects: Scene[]): Scene => n.merge_3d({ objects });
 
