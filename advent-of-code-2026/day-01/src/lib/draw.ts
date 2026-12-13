@@ -14,7 +14,7 @@ export type Drawing = NodeValue<"drawing">;
 export type Point = readonly [Num, Num];
 
 /** Rasters one over another, the first lowest. */
-export const stack = (...layers: Raster[]): Raster => n.raster_multimerge({ layers });
+export const stack = (...layers: Raster[]): Raster => n.multimerge({ layers });
 
 /** Rasterizes drawings, the first lowest, in one pass. */
 export const render = (...drawings: Drawing[]): Raster =>
