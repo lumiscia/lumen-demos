@@ -1,4 +1,4 @@
-import { key, keyframes, type Expr } from "@lumiscia/lumen-sdk";
+import { expressions as e, type Expr } from "@lumiscia/lumen-shared";
 
 import { GISTEMP } from "../data.js";
 import { FIRST, LATEST } from "../facts.js";
@@ -59,5 +59,9 @@ export const LINE_PATH = POINTS.map(
 export function acrossYears(t: Expr<number>, value: (point: Point) => number): Expr<number> {
   const [first, ...rest] = POINTS;
   if (!first) throw new Error("No data");
-  return keyframes(t, key(first.share, value(first)), ...rest.map((p) => key(p.share, value(p))));
+  return e.keyframes(
+    t,
+    e.key(first.share, value(first)),
+    ...rest.map((p) => e.key(p.share, value(p))),
+  );
 }

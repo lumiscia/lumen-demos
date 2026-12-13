@@ -1,4 +1,4 @@
-import { frame, when, type NodeValue, type Num } from "@lumiscia/lumen-sdk";
+import { expressions as e, type NodeValue, type Num } from "@lumiscia/lumen-shared";
 import { pop } from "../motion.js";
 import { bubblesShader, type BubbleStyle } from "../shaders/bubbles.js";
 import type { Box, Thread } from "../thread.js";
@@ -21,7 +21,7 @@ function bubblesOf(thread: Thread): Bubble[] {
       grow: pop(message.at),
     };
     if (typing === undefined || message.typing === undefined) return [sent];
-    const typed = when(frame.lt(message.at), pop(message.typing), 0);
+    const typed = e.when(e.frame.lt(message.at), pop(message.typing), 0);
     return [{ kind: "typing", side, box: typing, grow: typed }, sent];
   });
 }

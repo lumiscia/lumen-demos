@@ -1,4 +1,4 @@
-import { nodes as n } from "@lumiscia/lumen-sdk";
+import { nodes as n } from "@lumiscia/lumen-shared";
 
 import { H, STAGE_X, W } from "../layout.js";
 import type { Raster } from "../lib/nodes.js";

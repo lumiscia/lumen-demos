@@ -1,4 +1,4 @@
-import { wgslShader } from "@lumiscia/lumen-sdk";
+import { wgslShader } from "@lumiscia/lumen-shared";
 
 import { COMMON } from "./common.js";
 

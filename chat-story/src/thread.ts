@@ -1,9 +1,17 @@
-import { ceil, round, textHeight, textWidth, type Expr, type Num } from "@lumiscia/lumen-sdk";
+import {
+  expressions as e,
+  nodes as n,
+  type Expr,
+  type NodeValue,
+  type Num,
+} from "@lumiscia/lumen-shared";
 import { neg, sum } from "./lib/num.js";
 import { BOTTOM, CELL, CLIP, GAP, PAD, SIDE, TEXT_MAX, TEXT_SIZE, TYPING } from "./metrics.js";
 import { glide, type Shift } from "./motion.js";
 import type { Message } from "./story.js";
 import { FONT, W } from "./theme.js";
+
+export type Glyphs = NodeValue<"geometry">;
 
 /** Which side of the thread a bubble sits on, and its tail with it: -1 left, 1 right. */
 export type Side = -1 | 1;
@@ -22,8 +30,8 @@ export interface PlacedMessage {
   readonly bubble: Box;
   /** Where its typing bubble sits, for a message typed before it is sent. */
   readonly typing?: Box;
-  /** The top left of its words, for a message with words. */
-  readonly words?: { readonly x: Num; readonly y: Num };
+  /** Its words, for a message with words: the text laid out, and the top left it is drawn at. */
+  readonly words?: { readonly glyphs: Glyphs; readonly x: Num; readonly y: Num };
 }
 
 /**
@@ -40,7 +48,7 @@ export interface Thread {
 const gap = (a: Message, b: Message): number => (a.from === b.from ? GAP.same : GAP.change);
 
 /** `value` rounded up to whole cells, past the float noise of a measured length. */
-const cells = (value: Expr<number>): Expr<number> => ceil(value.div(CELL).sub(1e-3)).mul(CELL);
+const cells = (value: Expr<number>): Expr<number> => e.ceil(value.div(CELL).sub(1e-3)).mul(CELL);
 
 /** Left edge of a bubble `width` wide on `side`. */
 const leftEdge = (side: Side, width: Num): Num => (side < 0 ? SIDE : sum(W - SIDE, neg(width)));
@@ -50,18 +58,24 @@ const CLIP_SIZE = {
   height: (CLIP.rows + 2 * CLIP.frame) * CELL,
 } as const;
 
-/** A bubble sized to its words, as the engine measures them, or to the clip. */
+/** A bubble sized to its words, as the engine measures the node that draws them, or to the clip. */
 function place(message: Message, side: Side, top: Num): Omit<PlacedMessage, "message" | "side"> {
   if (message.text === undefined) {
     return { bubble: { x: leftEdge(side, CLIP_SIZE.width), top, ...CLIP_SIZE } };
   }
-  const textW = textWidth(message.text, TEXT_SIZE, TEXT_MAX, FONT);
+  const glyphs = n.text_2d({
+    content: message.text,
+    font_family: FONT,
+    font_size: TEXT_SIZE,
+    max_width: TEXT_MAX,
+  });
+  const textW = e.text_width(glyphs);
   const width = cells(textW.add(2 * PAD.x));
-  const height = cells(textHeight(message.text, TEXT_SIZE, TEXT_MAX, FONT).add(2 * PAD.y));
+  const height = cells(e.text_height(glyphs).add(2 * PAD.y));
   const x = leftEdge(side, width);
   return {
     bubble: { x, top, width, height },
-    words: { x: sum(x, width.sub(textW).div(2)), y: sum(top, PAD.y) },
+    words: { glyphs, x: sum(x, width.sub(textW).div(2)), y: sum(top, PAD.y) },
   };
 }
 
@@ -98,6 +112,6 @@ export function layoutThread(story: readonly Message[]): Thread {
   return {
     messages,
     period: sum(end, gap(last, first)),
-    offset: round(bottom).mul(-1).add(BOTTOM),
+    offset: e.round(bottom).mul(-1).add(BOTTOM),
   };
 }

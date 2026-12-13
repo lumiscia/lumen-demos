@@ -1,13 +1,11 @@
 import {
-  ease,
-  expr,
+  expressions as e,
   nodes as n,
-  tween,
   type Color,
   type Expr,
   type HexColor,
   type NodeValue,
-} from "@lumiscia/lumen-sdk";
+} from "@lumiscia/lumen-shared";
 
 export type Raster = NodeValue<"raster">;
 export type Drawing = NodeValue<"drawing">;
@@ -25,10 +23,10 @@ export const group = (...objects: Scene[]): Scene => n.merge_3d({ objects });
 
 /** `objects` from frame `from` until `to`, and nothing evaluated outside them. */
 export const during = (from: number, to: number, ...objects: Scene[]): Scene =>
-  n.merge_3d({ visible: `=frame >= ${from} && frame < ${to}` as const, objects });
+  n.merge_3d({ visible: e.frame.gte(from).and(e.frame.lt(to)), objects });
 
 export const sum = (parts: readonly Expr<number>[]): Expr<number> =>
-  parts.reduce((total, part) => total.add(part), expr<number>("0"));
+  parts.reduce((total, part) => total.add(part), e.expr<number>("0"));
 
 /** A matt surface. */
 export const matt = (color: HexColor, emissive = 0): Material =>
@@ -55,7 +53,7 @@ export const unshaded = (
 
 /** 0, rising to 1 over `rise` frames from `at`, and falling back over `fall`. */
 export const pulse = (at: number, rise: number, fall: number): Expr<number> =>
-  tween(0, 1, at, rise, ease.outQuad).mul(tween(1, 0, at + rise, fall, ease.inOutSine));
+  e.tween(0, 1, at, rise, "out_quad").mul(e.tween(1, 0, at + rise, fall, "in_out_sine"));
 
 /** A repeatable spread of numbers in [0, 1). */
 export function spread(i: number, salt: number): number {

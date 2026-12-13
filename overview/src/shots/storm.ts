@@ -1,4 +1,4 @@
-import { vec2 } from "@lumiscia/lumen-sdk";
+import { expressions as e } from "@lumiscia/lumen-shared";
 
 import { cells } from "../components/cells.js";
 import { NEAR, PUSH, PX, PY, finished } from "../components/finished.js";
@@ -85,7 +85,7 @@ export const storm: Shot = {
     );
     const tiles = row((cut) => cut.tile ?? 1);
     return screen(stack(black(), looks), {
-      tile: vec2(tiles, tiles),
+      tile: e.vec2(tiles, tiles),
       melt: row((cut) => cut.melt ?? 0),
       bits: row((cut) => cut.bits ?? 0),
       crush: row((cut) => cut.crush ?? 0),

@@ -1,4 +1,4 @@
-import { nodes as n, type NodeProps, type NodeValue, type Paint } from "@lumiscia/lumen-sdk";
+import { nodes as n, type NodeProps, type NodeValue, type Paint } from "@lumiscia/lumen-shared";
 import { SHADOW } from "../theme.js";
 
 export type Raster = NodeValue<"raster">;

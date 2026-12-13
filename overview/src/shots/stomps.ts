@@ -4,13 +4,13 @@ import { screen } from "../components/screen.js";
 import { text } from "../components/text.js";
 import { fitSize } from "../lib/fonts.js";
 import { count, pulse, stepped } from "../lib/signals.js";
-import { BLACK, H, HEAVY, LINE, MONO, SANS, W, WHITE } from "../theme.js";
+import { BLACK, H, HEAVY, LINE, MONO, SANS, W, WHITE, type Font } from "../theme.js";
 import { every } from "../track.js";
 import type { Shot } from "./shot.js";
 
 /** Four words on the four hits that end the drums: what this video is, and how big it is. */
 export function stomps(kilobytes: number): Shot {
-  const lines: readonly (readonly [string, string])[] = [
+  const lines: readonly (readonly [string, Font])[] = [
     ["This video is", SANS],
     ["film.json", MONO],
     [`${kilobytes.toLocaleString("en-US")} KB`, MONO],

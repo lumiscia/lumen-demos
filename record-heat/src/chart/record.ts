@@ -1,4 +1,4 @@
-import { ease, frame, mod, nodes as n, tween, when } from "@lumiscia/lumen-sdk";
+import { expressions as e, nodes as n } from "@lumiscia/lumen-shared";
 
 import { CALLOUT_AT, leaving, OUT_AT, PULSE_AT } from "../beats.js";
 import { circle, group, type Drawing, type Raster } from "../components/draw.js";
@@ -13,15 +13,15 @@ const point = pointOf(RECORD.year);
 /** The record year's dot, with a ring that ripples out twice through the hold. */
 export function recordMark(): Drawing {
   const period = (OUT_AT - PULSE_AT) / 2;
-  const phase = mod(frame.sub(PULSE_AT), period).div(period);
-  const holding = when(frame.gte(PULSE_AT).and(frame.lt(OUT_AT)), 1, 0);
+  const phase = e.mod(e.frame.sub(PULSE_AT), period).div(period);
+  const holding = e.when(e.frame.gte(PULSE_AT).and(e.frame.lt(OUT_AT)), 1, 0);
   const ring = n.stroke_2d({
     geometry: n.offset_2d({ geometry: circle(point.x, point.y, 20), offset: phase.mul(22) }),
     paint: WARM,
     width: 2,
     opacity: phase.sub(1).mul(-0.6).mul(holding),
   });
-  const grow = tween(0, 1, CALLOUT_AT - 2, 12, ease.outCubic).mul(leaving);
+  const grow = e.tween(0, 1, CALLOUT_AT - 2, 12, "out_cubic").mul(leaving);
   const dot = circle(point.x, point.y, 22, grow);
   return group(
     ring,

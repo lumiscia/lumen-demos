@@ -1,4 +1,4 @@
-import { hex, when, type Color, type Expr, type HexColor } from "@lumiscia/lumen-sdk";
+import { expressions as e, type Color, type Expr, type HexColor } from "@lumiscia/lumen-shared";
 
 /** A colour and how likely it is to be picked, relative to the others. */
 export type WeightedColor = readonly [color: HexColor, weight: number];
@@ -14,8 +14,8 @@ export function pickColor(u: Expr<number>, colors: readonly WeightedColor[]): Ex
   const [last, ...earlier] = bands.reverse();
   if (last === undefined) throw new Error("pickColor needs at least one colour");
   return earlier.reduce<Expr<Color>>(
-    (later, [color, upTo]) => when(u.lt(upTo), hex(color), later),
-    hex(last[0]),
+    (later, [color, upTo]) => e.when(u.lt(upTo), e.hex(color), later),
+    e.hex(last[0]),
   );
 }
 

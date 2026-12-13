@@ -1,4 +1,4 @@
-import { ease, tween, vec2 } from "@lumiscia/lumen-sdk";
+import { expressions as e } from "@lumiscia/lumen-shared";
 
 import { H, ORANGE, W, WHITE } from "../theme.js";
 import { draw, filled, path, stroked } from "./draw.js";
@@ -12,7 +12,7 @@ const SLANT = 300;
  */
 export function wipe(content: Raster, frames: number): Layer {
   const far = -(W + SLANT + 400);
-  const position = vec2(tween(-40, W + SLANT + 40, 0, frames, ease.inOutCubic), 0);
+  const position = e.vec2(e.tween(-40, W + SLANT + 40, 0, frames, "in_out_cubic"), 0);
   const cover = filled(
     path(`M ${-SLANT} -40 L ${far} -40 L ${far} ${H + 40} L 0 ${H + 40} Z`, { position }),
     WHITE,

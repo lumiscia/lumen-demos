@@ -1,4 +1,4 @@
-import { ease, moves, nodes as n, tween, vec2, type Num } from "@lumiscia/lumen-sdk";
+import { expressions as e, nodes as n, type Num } from "@lumiscia/lumen-shared";
 
 import { during, fill, rect, render, stack, type Raster } from "../components/draw.js";
 import { enter, rise } from "../components/motion.js";
@@ -40,7 +40,7 @@ function stats(t0: number): Raster[] {
         content: value,
         font_size: size,
         color: INK,
-        position: vec2(x - 4, line),
+        position: e.vec2(x - 4, line),
         ...rise(at, { by: 110, stagger: 1, frames: 16 }),
       }),
       words({
@@ -52,7 +52,7 @@ function stats(t0: number): Raster[] {
         max_width: width,
         max_lines: 1,
         fit: "shrink",
-        position: vec2(x, baseline(GROTESK, LABEL, line.add(LABEL_GAP))),
+        position: e.vec2(x, baseline(GROTESK, LABEL, line.add(LABEL_GAP))),
         ...rise(at + 3, { by: 40, stagger: 0.8, frames: 16 }),
       }),
     ];
@@ -62,7 +62,7 @@ function stats(t0: number): Raster[] {
 /** The shareable card: whose year it is and the three stats. */
 function card(t0: number): Raster {
   const { name, year } = RECAP;
-  const rule = rect(CARD.x + PAD, RULE_Y, enter(t0 + 6, 22, ease.outQuart).mul(INNER), 3);
+  const rule = rect(CARD.x + PAD, RULE_Y, enter(t0 + 6, 22, "out_quart").mul(INNER), 3);
   return stack(
     render(fill(rect(CARD.x, CARD.y, CARD.w, CARD.h, 40), SIGNAL), fill(rule, INK)),
     words({
@@ -76,7 +76,7 @@ function card(t0: number): Raster {
       max_width: INNER,
       max_lines: 1,
       fit: "shrink",
-      position: vec2(CARD.x + PAD - 4, baseline(GROTESK, 128, CARD.y + 110)),
+      position: e.vec2(CARD.x + PAD - 4, baseline(GROTESK, 128, CARD.y + 110)),
       ...rise(t0 + 6, { by: 60, stagger: 1 }),
     }),
     ...stats(t0),
@@ -88,16 +88,16 @@ function card(t0: number): Raster {
  * leaving the first beat coming back in underneath for the loop.
  */
 export function share(t0: number): Raster {
-  const lift = moves(200, [
-    { by: -200, start: t0, duration: 30, ease: ease.outExpo },
-    { by: -20, start: t0 + 10, duration: EXIT_AT - t0, ease: ease.inOutSine },
-    { by: -1250, start: EXIT_AT, duration: 22, ease: ease.inBack },
+  const lift = e.moves(200, [
+    { by: -200, start: t0, duration: 30, ease: "out_expo" },
+    { by: -20, start: t0 + 10, duration: EXIT_AT - t0, ease: "in_out_sine" },
+    { by: -1250, start: EXIT_AT, duration: 22, ease: "in_back" },
   ]);
   return stack(
     during(LOOP_AT, FRAMES, distance(LOOP_AT)),
     n.transform({
       translate_y: lift,
-      rotate: tween(0, -4, EXIT_AT, 22, ease.inCubic),
+      rotate: e.tween(0, -4, EXIT_AT, 22, "in_cubic"),
       source: card(t0),
     }),
   );

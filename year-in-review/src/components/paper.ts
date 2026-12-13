@@ -1,5 +1,5 @@
-import { clamp, ease, frame, hex, nodes as n, sin, time, tween } from "@lumiscia/lumen-sdk";
-import type { Color, Expr } from "@lumiscia/lumen-sdk";
+import { expressions as e, nodes as n } from "@lumiscia/lumen-shared";
+import type { Color, Expr } from "@lumiscia/lumen-shared";
 
 import { shade } from "../lib/colour.js";
 import { lineData, pathData, type Point } from "../lib/geometry.js";
@@ -39,9 +39,9 @@ const LIGHT_STEP = 0.015;
 const paint = (colour: Hex | Change, light: number): Hex | Expr<Color> =>
   typeof colour === "string"
     ? shade(colour, light)
-    : tween(
-        hex(shade(colour.from, light)),
-        hex(shade(colour.to, light)),
+    : e.tween(
+        e.hex(shade(colour.from, light)),
+        e.hex(shade(colour.to, light)),
         colour.start,
         colour.frames,
         SMOOTH,
@@ -75,16 +75,18 @@ function shades(sheet: Sheet): [light: number, data: string][] {
 export function paper(options: PaperOptions): Drawing {
   const { lens, sheet, colour, at, arrive, shadow, sway: seed, scale = [1, 1] } = options;
   const grown =
-    arrive === undefined ? undefined : ease(BLOOM, clamp(frame.sub(arrive - 15).div(30), 0, 1));
+    arrive === undefined
+      ? undefined
+      : e.ease(BLOOM, e.clamp(e.frame.sub(arrive - 15).div(30), 0, 1));
   const sway =
-    seed === undefined ? 0 : sin(time.mul(0.9 + (seed % 3) * 0.17).add(seed * 1.7)).mul(1.6);
+    seed === undefined ? 0 : e.sin(e.time.mul(0.9 + (seed % 3) * 0.17).add(seed * 1.7)).mul(1.6);
   const opening = grown === undefined ? 0 : grown.oneMinus().mul(-16);
   const rotation = lift(sway)
     .add(opening)
     .add(options.rotation ?? 0);
   const size: Spot = grown === undefined ? scale : [grown.mul(scale[0]), grown.mul(scale[1])];
   const pose = lens.pose({ at, rotation, scale: size });
-  const opacity = grown === undefined ? lift(1) : clamp(grown.mul(2.5), 0, 1);
+  const opacity = grown === undefined ? lift(1) : e.clamp(grown.mul(2.5), 0, 1);
 
   const ridge = (side: 1 | -1, light: number, width: number): Drawing =>
     n.stroke_2d({
@@ -109,7 +111,7 @@ export function paper(options: PaperOptions): Drawing {
   if (shadow === undefined) return body;
   const under = n.merge_2d({
     ...pose,
-    position: lens.zoom(frame).mul([7, 12]).add(pose.position),
+    position: lens.zoom(e.frame).mul([7, 12]).add(pose.position),
     drawings: [
       n.fill_2d({
         paint: shadow,

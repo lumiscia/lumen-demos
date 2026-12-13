@@ -1,4 +1,4 @@
-import { ease, frame, hex, tween, vec2, when } from "@lumiscia/lumen-sdk";
+import { expressions as e } from "@lumiscia/lumen-shared";
 
 import { circle, draw, filled, path, rect, stroked } from "../components/draw.js";
 import { show, stack, white } from "../components/layers.js";
@@ -40,22 +40,22 @@ export const final: Shot = {
     const click = beat(t, 7);
     const again = beat(t, 9);
     const buried = beat(t, 12);
-    const picked = frame.gte(click);
+    const picked = e.frame.gte(click);
 
     const name = reel({
       names: FINALS,
       frames: [...every(t, 1, 0, 5), beat(t, 11)],
-      color: when(picked, hex(WHITE), hex(BLACK)),
-      box: when(picked, hex(BLACK), hex(WHITE)),
+      color: e.when(picked, e.hex(WHITE), e.hex(BLACK)),
+      box: e.when(picked, e.hex(BLACK), e.hex(WHITE)),
     });
     const size = fitSize("final_v7.mp4", LINE, HEAVY, MONO);
     const target = [MARGIN + LINE * 0.62, B2 - size * 0.3] as const;
     const press = pulse([click, again], 5, 0.2).oneMinus().mul(3.4);
     const arrow = path(POINTER, {
-      scale: vec2(press, press),
-      position: vec2(
-        tween(W + 200, target[0], landed, 12, ease.outExpo),
-        tween(40, target[1], landed, 12, ease.outExpo),
+      scale: e.vec2(press, press),
+      position: e.vec2(
+        e.tween(W + 200, target[0], landed, 12, "out_expo"),
+        e.tween(40, target[1], landed, 12, "out_expo"),
       ),
     });
     const pointer = show(
@@ -64,15 +64,15 @@ export const final: Shot = {
     );
     const rings = draw(
       ...[click, again].map((at) =>
-        stroked(circle(target[0], target[1], tween(80, 700, at, 14, ease.outCubic)), BLACK, 8, {
-          opacity: when(frame.gte(at), tween(1, 0, at, 14), 0),
+        stroked(circle(target[0], target[1], e.tween(80, 700, at, 14, "out_cubic")), BLACK, 8, {
+          opacity: e.when(e.frame.gte(at), e.tween(1, 0, at, 14), 0),
         }),
       ),
     );
 
     // The copies stack down the frame from the top, one every three frames.
     const pitch = H / WALL.length;
-    const shown = (i: number) => flag(frame.gte(buried + i * 3));
+    const shown = (i: number) => flag(e.frame.gte(buried + i * 3));
     const bands = draw(
       ...WALL.map((_, i) =>
         filled(rect({ x: 0, y: i * pitch, width: W, height: pitch + 1 }), BLACK, {
@@ -95,14 +95,14 @@ export const final: Shot = {
     const jolts = [click, again, beat(t, 11)];
     const whole = screen(stack(white(), lead(BLACK), name, rings, pointer, bands, ...copies), {
       block: [240, 77],
-      mosh: when(frame.gte(buried + 3), 0.12, 0),
-      melt: tween(0, 0.3, buried + 4, 14),
+      mosh: e.when(e.frame.gte(buried + 3), 0.12, 0),
+      melt: e.tween(0, 0.3, buried + 4, 14),
       tear: pulse(jolts, 3, 0.3),
       band: 16,
       slide: 240,
-      split: pulse(jolts, 4, 9).add(when(frame.gte(buried), 8, 0)),
+      split: pulse(jolts, 4, 9).add(e.when(e.frame.gte(buried), 8, 0)),
       seed: stepped(4),
     });
-    return zoom(whole, tween(0.25, 0, 0, 6, ease.outCubic));
+    return zoom(whole, e.tween(0.25, 0, 0, 6, "out_cubic"));
   },
 };

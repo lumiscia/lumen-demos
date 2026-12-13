@@ -1,4 +1,4 @@
-import type { Vec2 } from "@lumiscia/lumen-sdk";
+import type { Vec2 } from "@lumiscia/lumen-shared";
 
 /** One user's year, as the app would send it to the render API. */
 export interface Recap {

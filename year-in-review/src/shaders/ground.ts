@@ -1,5 +1,5 @@
-import { wgslShader } from "@lumiscia/lumen-sdk";
-import type { WgslShader } from "@lumiscia/lumen-sdk";
+import { wgslShader } from "@lumiscia/lumen-shared";
+import type { WgslShader } from "@lumiscia/lumen-shared";
 
 import { wgslColour } from "../lib/colour.js";
 import type { Point } from "../lib/geometry.js";

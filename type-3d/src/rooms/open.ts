@@ -1,4 +1,4 @@
-import { nodes as n, vec3, type Expr } from "@lumiscia/lumen-sdk";
+import { expressions as e, nodes as n, type Expr } from "@lumiscia/lumen-shared";
 
 import { drift } from "../components/drift.js";
 import { flower, oddPetal, type Flower } from "../components/flower.js";
@@ -78,7 +78,7 @@ export const open: Room = {
           ink: P.accent,
           side: P.deep,
           position: [-0.2, -0.75, -5.5],
-          rotation: vec3(stand.mul(78).sub(80), 10, -3),
+          rotation: e.vec3(stand.mul(78).sub(80), 10, -3),
         }),
         flower(FLOWER, clock),
         drift({ ...AIR, count: 40, seed: 1, paint: P.second, size: 0.5, fall: 0.35 }, clock),

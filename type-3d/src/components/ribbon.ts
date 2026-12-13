@@ -1,14 +1,4 @@
-import {
-  atan2,
-  floor,
-  hypot,
-  instance,
-  nodes as n,
-  random,
-  sin,
-  vec3,
-  type Expr,
-} from "@lumiscia/lumen-sdk";
+import { expressions as e, nodes as n, type Expr } from "@lumiscia/lumen-shared";
 
 import { smooth } from "../lib/motion.js";
 import type { Scene } from "../lib/nodes.js";
@@ -43,29 +33,31 @@ export function ribbon(r: Ribbon, drawn: Expr<number>): Scene {
       r.points.map((p, j) => ({ at: j * step, value: p[k] })),
     );
   const at = (i: Expr<number>) => [axis(i, 0), axis(i, 1), axis(i, 2)] as const;
-  const [x, y, z] = at(instance);
-  const [x1, y1, z1] = at(instance.add(1));
+  const [x, y, z] = at(e.instance);
+  const [x1, y1, z1] = at(e.instance.add(1));
   const [dx, dy, dz] = [x1.sub(x), y1.sub(y), z1.sub(z)];
-  const flat = hypot(dx, dz);
-  const length = hypot(flat, dy);
-  const shown = drawn.mul(r.pieces).sub(instance).clamp(0, 1);
-  const cut = sin(instance.mul(0.23))
+  const flat = e.hypot(dx, dz);
+  const length = e.hypot(flat, dy);
+  const shown = drawn.mul(r.pieces).sub(e.instance).clamp(0, 1);
+  const cut = e
+    .sin(e.instance.mul(0.23))
     .mul(0.05)
-    .add(sin(instance.mul(0.61).add(1.3)).mul(0.03))
+    .add(e.sin(e.instance.mul(0.61).add(1.3)).mul(0.03))
     .add(1);
   return n.instance_3d({
     count: r.pieces - 1,
-    position: vec3(x.add(dx.mul(0.5)), y.add(dy.mul(0.5)), z.add(dz.mul(0.5))),
-    rotation: vec3(
-      atan2(dy, flat).mul(DEG),
-      atan2(dx.mul(-1), dz.mul(-1)).mul(DEG),
-      instance.mul(r.twist / r.pieces).add(
-        random(7, floor(instance.div(FOLD)))
+    position: e.vec3(x.add(dx.mul(0.5)), y.add(dy.mul(0.5)), z.add(dz.mul(0.5))),
+    rotation: e.vec3(
+      e.atan2(dy, flat).mul(DEG),
+      e.atan2(dx.mul(-1), dz.mul(-1)).mul(DEG),
+      e.instance.mul(r.twist / r.pieces).add(
+        e
+          .random(7, e.floor(e.instance.div(FOLD)))
           .sub(0.5)
           .mul(36),
       ),
     ),
-    scale: vec3(shown.mul(cut), shown, length.mul(shown).mul(1.08)),
+    scale: e.vec3(shown.mul(cut), shown, length.mul(shown).mul(1.08)),
     scene: n.shape_3d({
       size: [r.width, r.width * 0.06, 1],
       material: n.material_3d({ color: r.paint, roughness: 0.85, emissive: 0.45 }),

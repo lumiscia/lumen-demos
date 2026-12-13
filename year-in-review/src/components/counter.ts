@@ -1,5 +1,5 @@
-import { floor, format, frame, min, mod, nodes as n, textWidth, when } from "@lumiscia/lumen-sdk";
-import type { EasingArg, Expr } from "@lumiscia/lumen-sdk";
+import { expressions as e, nodes as n } from "@lumiscia/lumen-shared";
+import type { EasingArg, Expr } from "@lumiscia/lumen-shared";
 
 import { grouped } from "../lib/format.js";
 import { eased, lift } from "../lib/motion.js";
@@ -33,7 +33,8 @@ export interface Counter {
 }
 
 /** The width of `glyph` in display type at a size of 1. */
-const advance = (glyph: string): Expr<number> => textWidth(glyph, 100, 0, DISPLAY.family).div(100);
+const advance = (glyph: string): Expr<number> =>
+  e.text_width(glyph, 100, 0, DISPLAY.family.name).div(100);
 
 /**
  * A number in display type that counts up to `value`. Each character keeps a cell of its own,
@@ -45,9 +46,9 @@ export function counter(options: CounterOptions): Counter {
   const digits = characters.filter((char) => /\d/.test(char)).length;
   const [zero, comma] = [advance("0"), advance(",")];
   const across = zero.mul(digits).add(comma.mul(characters.length - digits));
-  const size = min(options.largest, lift(options.width).div(across));
+  const size = e.min(options.largest, lift(options.width).div(across));
   const width = across.mul(size);
-  const shown = floor(eased(frame, options.from, options.frames, options.ease).mul(value));
+  const shown = e.floor(eased(e.frame, options.from, options.frames, options.ease).mul(value));
 
   let left = width.mul(-0.5);
   let place = digits;
@@ -60,9 +61,9 @@ export function counter(options: CounterOptions): Counter {
     left = left.add(cell);
     return n.text({
       ...textParams({ content: "", face: DISPLAY, size, align: "center" }),
-      content: isDigit ? format(mod(floor(shown.div(power)), 10)) : char,
+      content: isDigit ? e.format(e.mod(e.floor(shown.div(power)), 10)) : char,
       color: colour,
-      opacity: power <= 1 ? 1 : when(shown.gte(power), 1, 0),
+      opacity: power <= 1 ? 1 : e.when(shown.gte(power), 1, 0),
       render_mode: "msdf",
       motion_blur: 120,
       ...lens.pose({ at, pivot: [middle.mul(-1), size.mul(-DISPLAY.cap / 2)], rotation }),

@@ -1,5 +1,5 @@
-import { vec2 } from "@lumiscia/lumen-sdk";
-import type { Expr, GradientPaint, HexColor, Num } from "@lumiscia/lumen-sdk";
+import { expressions as e } from "@lumiscia/lumen-shared";
+import type { Expr, GradientPaint, HexColor, Num } from "@lumiscia/lumen-shared";
 import { eased, ramp } from "../../lib/clock.js";
 import { rect, typeset, type Drawing, type Ink } from "../../lib/draw.js";
 import { fonts, palette } from "../../theme.js";
@@ -44,7 +44,7 @@ export function label(
 /** A texture tile or value chip that flies in from off-stage and docks. */
 export function arrival(from: Point, to: Point, start: number) {
   const fly = eased("out_cubic", start, 0.45);
-  return vec2(fly.mul(to[0] - from[0]).add(from[0]), fly.mul(to[1] - from[1]).add(from[1]));
+  return e.vec2(fly.mul(to[0] - from[0]).add(from[0]), fly.mul(to[1] - from[1]).add(from[1]));
 }
 
 /** An incoming copy identical to what is already bound: it merges and nothing is written. */
@@ -72,7 +72,7 @@ export function kept(at: Point, width: number, height: number, start: number): D
       width: width + 20,
       height: height + 20,
       border_radius: 14,
-      scale: vec2(scale, scale),
+      scale: e.vec2(scale, scale),
     },
     { stroke: palette.lime, width: 5, opacity: ramp(start, 0.04).mul(grow.oneMinus()) },
   );

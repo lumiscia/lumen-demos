@@ -1,4 +1,4 @@
-import type { HexColor } from "@lumiscia/lumen-sdk";
+import { defineAssets, type HexColor } from "@lumiscia/lumen-shared";
 
 export const W = 1920;
 export const H = 1080;
@@ -27,11 +27,14 @@ export const DAY: Palette = { ground: PAPER, ink: INK, accent: SIGNAL };
 export const MARGIN = 96;
 export const COLUMN = W - MARGIN * 2;
 
+/** The font families the faces set type in. */
+export const FONTS = defineAssets({ Anton: "font", Inter: "font" });
+
 export interface Face {
-  readonly family: string;
+  readonly family: (typeof FONTS)[keyof typeof FONTS];
   /** How tall the capitals stand above the baseline, in font sizes. */
   readonly cap: number;
 }
 
-export const NUMERAL: Face = { family: "Anton", cap: 0.86 };
-export const GROTESK: Face = { family: "Inter", cap: 0.727 };
+export const NUMERAL: Face = { family: FONTS.Anton, cap: 0.86 };
+export const GROTESK: Face = { family: FONTS.Inter, cap: 0.727 };

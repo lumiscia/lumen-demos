@@ -1,4 +1,4 @@
-import type { Vec2 } from "@lumiscia/lumen-sdk";
+import type { Vec2 } from "@lumiscia/lumen-shared";
 
 export interface Box {
   readonly x: number;

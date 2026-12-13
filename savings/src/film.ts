@@ -1,4 +1,4 @@
-import { Composition, nodes as n } from "@lumiscia/lumen-sdk";
+import { composition, nodes as n, type Composition } from "@lumiscia/lumen-shared";
 
 import { FPS, FRAMES } from "./beats.js";
 import { headline } from "./components/headline.js";
@@ -11,7 +11,7 @@ import { glass, rocking } from "./drawings/jar.js";
 import { mound, pile } from "./drawings/pile.js";
 import { crown, trunk } from "./drawings/tree.js";
 import { group, type Drawing } from "./lib/draw.js";
-import { H, ORIGIN, PAPER, W } from "./theme.js";
+import { fonts, H, ORIGIN, PAPER, W } from "./theme.js";
 
 /** Drawings in scene units, placed on the canvas around the jar. */
 const scene = (...drawings: Drawing[]): Drawing => n.merge_2d({ position: ORIGIN, drawings });
@@ -31,16 +31,16 @@ export function createFilm(): Composition {
   const front = n.render_2d({
     drawing: group(scene(rocking(trunk(), glass()), crown(), figure()), marker()),
   });
-  return new Composition({
-    timeline: { fps: FPS, durationFrames: FRAMES },
-    renderSettings: { width: W, height: H },
+  return composition({
+    assets: fonts,
+    timeline: { fps: FPS, duration_frames: FRAMES },
+    render_settings: { width: W, height: H },
     metadata: {
       name: "Savings",
       description: `${COPY.habit} for ${PLAN.years} years: a coin in a jar grows into a tree, ending ${COPY.total}.`,
     },
-  }).addOutput(
-    n.multimerge({
+    root: n.multimerge({
       layers: [n.background({ paint: PAPER }), filled, front, ...headline(), ...total()],
     }),
-  );
+  });
 }

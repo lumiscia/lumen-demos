@@ -1,14 +1,4 @@
-import {
-  ease,
-  frame,
-  instance,
-  mod,
-  nodes as n,
-  sin,
-  tween,
-  vec2,
-  type HexColor,
-} from "@lumiscia/lumen-sdk";
+import { expressions as e, nodes as n, type HexColor } from "@lumiscia/lumen-shared";
 
 import { FRAMES, SCROLL, SCROLL_AT, SCROLL_LEN } from "../beats.js";
 import { fill, group, ink, outline, type Drawing } from "../components/draw.js";
@@ -17,7 +7,7 @@ import type { Stroke } from "../lib/strokes.js";
 import { INK_FAINT, INK_MID, INK_SOFT, KERB_Y, LINE, LINE_FINE, SKY, W } from "../theme.js";
 import { buildings, cloud, kerbs, pavement, roadMarks, verge } from "./drawings.js";
 
-const scroll = tween(0, SCROLL, SCROLL_AT, SCROLL_LEN, ease.inOutSine);
+const scroll = e.tween(0, SCROLL, SCROLL_AT, SCROLL_LEN, "in_out_sine");
 
 interface Band {
   readonly strokes: readonly Stroke[];
@@ -48,11 +38,11 @@ function band(spec: Band, variant: number): Drawing {
         ink(lines, spec.paint, spec.width),
       ])
     : ink(lines, spec.paint, spec.width);
-  const shift = mod(scroll.mul(spec.depth), spec.tile);
+  const shift = e.mod(scroll.mul(spec.depth), spec.tile);
   return n.instance_2d({
     drawing: tile,
     count: Math.ceil(W / spec.tile) + 2,
-    position: vec2(instance.sub(1).mul(spec.tile).sub(shift), 0),
+    position: e.vec2(e.instance.sub(1).mul(spec.tile).sub(shift), 0),
   });
 }
 
@@ -61,7 +51,7 @@ function clouds(variant: number): Drawing {
   const drifting = (x: number, y: number, seed: number, phase: number, by: number) =>
     ink(
       outline(sketch([cloud(x, y)], variant, seed), {
-        position: vec2(sin(frame.mul((Math.PI * 2) / FRAMES).add(phase)).mul(by), 0),
+        position: e.vec2(e.sin(e.frame.mul((Math.PI * 2) / FRAMES).add(phase)).mul(by), 0),
       }),
       INK_SOFT,
       LINE_FINE,

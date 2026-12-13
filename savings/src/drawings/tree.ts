@@ -1,4 +1,4 @@
-import { ease, pathPoint, tween, type Vec2 } from "@lumiscia/lumen-sdk";
+import { expressions as e, type Vec2 } from "@lumiscia/lumen-shared";
 
 import { grownAt, RESET_AT, YEAR_FIRST } from "../beats.js";
 import { group, ink, inked, placed, type Drawing } from "../lib/draw.js";
@@ -17,10 +17,10 @@ const TRUNK_LINE = new Sketch()
   .cubic([-8, -250], [12, -320], [2, -392])
   .cubic([-6, -450], [2, -500], [-2, TOP]);
 
-const grown = tween(0, 1, GROW_AT, GROW, ease.inOutSine);
+const grown = e.tween(0, 1, GROW_AT, GROW, "in_out_sine");
 /** 0 until the reset, then 1 once the tree has wound back into the jar. */
 const unwind = (delay: number, frames: number) =>
-  tween(0, 1, RESET_AT + delay, frames, ease.inOutCubic);
+  e.tween(0, 1, RESET_AT + delay, frames, "in_out_cubic");
 
 /** The frame the trunk's tip passes height `y`, so a branch starts as the trunk reaches it. */
 function reaches(y: number): number {
@@ -53,7 +53,7 @@ function branches(): Drawing {
   return group(
     ...BRANCHES.map(({ from, bend, to, delay }, i) => {
       const line = new Sketch().move(from).quad(bend, to);
-      const trim = tween(0, 1, reaches(from[1]) + delay, 16, ease.outCubic).sub(unwind(0, 10));
+      const trim = e.tween(0, 1, reaches(from[1]) + delay, 16, "out_cubic").sub(unwind(0, 10));
       return ink(line.boiled(61 + i), { trim });
     }),
   );
@@ -69,10 +69,10 @@ const SPROUT = new Sketch()
 
 /** The two first leaves, riding the trunk's tip up until the crown takes over. */
 function sprout(): Drawing {
-  const tip = pathPoint(TRUNK_LINE.plain(), grown);
-  const size = tween(0, 1, YEAR_FIRST + 2, 12, ease.outBack).mul(
-    tween(1, 0, grownAt(0.66), 10, ease.inBack),
-  );
+  const tip = e.path_point(TRUNK_LINE.plain(), grown);
+  const size = e
+    .tween(0, 1, YEAR_FIRST + 2, 12, "out_back")
+    .mul(e.tween(1, 0, grownAt(0.66), 10, "in_back"));
   return placed(tip, size, inked(SPROUT.boiled(101, 1.5), LEAF, FINE));
 }
 

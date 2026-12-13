@@ -1,4 +1,4 @@
-import { wgslShader } from "@lumiscia/lumen-sdk";
+import { wgslShader } from "@lumiscia/lumen-shared";
 
 import { f32, vec2 } from "../lib/wgsl.js";
 import { TILT } from "../layout.js";

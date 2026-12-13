@@ -1,4 +1,4 @@
-import { ease, nodes as n, tween, vec2 } from "@lumiscia/lumen-sdk";
+import { expressions as e, nodes as n } from "@lumiscia/lumen-shared";
 
 import { fill, outline, type Raster } from "../components/draw.js";
 import { shown } from "../components/motion.js";
@@ -15,7 +15,7 @@ export function shopButton({ accent }: AdProps): Raster {
   const lit = n.fill_2d({
     geometry: plate,
     paint: accent,
-    opacity: tween(0, 1, CUE.cta, 8, ease.outCubic),
+    opacity: e.tween(0, 1, CUE.cta, 8, "out_cubic"),
   });
   const label = n.text_2d({
     content: "Shop now",
@@ -34,13 +34,13 @@ export function shopButton({ accent }: AdProps): Raster {
     position: [BUTTON.x + BUTTON.width - 30, MIDDLE],
     alignment_vertical: "middle",
   });
-  const press = tween(1, 0.95, CUE.tap, 4, ease.outCubic).add(
-    tween(0, 0.05, CUE.tap + 4, 10, ease.outBack),
-  );
+  const press = e
+    .tween(1, 0.95, CUE.tap, 4, "out_cubic")
+    .add(e.tween(0, 0.05, CUE.tap + 4, 10, "out_back"));
   const button = n.merge_2d({
     drawings: [fill(plate, IDLE_BUTTON), lit, fill(label, WHITE), fill(chevron, WHITE)],
     anchor: [BUTTON.x + BUTTON.width / 2, MIDDLE],
-    scale: vec2(press, press),
+    scale: e.vec2(press, press),
   });
   return n.opacity({ opacity: shown(CUE.card + 6, 10), source: n.render_2d({ drawing: button }) });
 }

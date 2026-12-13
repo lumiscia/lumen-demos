@@ -1,4 +1,4 @@
-import { ease, tween, vec2 } from "@lumiscia/lumen-sdk";
+import { expressions as e } from "@lumiscia/lumen-shared";
 import { between } from "../../lib/clock.js";
 import { rect, type Drawing } from "../../lib/draw.js";
 import { canvas, palette } from "../../theme.js";
@@ -13,7 +13,7 @@ export function folds(): Drawing[] {
   return Array.from({ length: count }, (_, index) => {
     const right = canvas.width - index * width;
     const start = beats.dash + 1 + index * 2.2;
-    const opening = tween(0, 1, start, 11, ease.outBack);
+    const opening = e.tween(0, 1, start, 11, "out_back");
     const last = index === count - 1;
     return [
       rect(
@@ -22,21 +22,21 @@ export function folds(): Drawing[] {
           height: canvas.height,
           position: [right - width - 1, 0],
           anchor: [width + 2, 0],
-          scale: vec2(opening, 1),
+          scale: e.vec2(opening, 1),
         },
         { fill: palette.orange, opacity: visible },
       ),
       rect(
         {
-          width: tween(14, 3, start + 6, 8, ease.outCubic),
+          width: e.tween(14, 3, start + 6, 8, "out_cubic"),
           height: canvas.height,
-          position: vec2(opening.mul(-(width + 1)).add(right), 0),
+          position: e.vec2(opening.mul(-(width + 1)).add(right), 0),
         },
         {
           fill: palette.ink,
           opacity: between(start, beats.round + 22)
-            .mul(tween(1, last ? 0 : 0.2, start + 8, 10, ease.outCubic))
-            .mul(tween(1, 0, beats.round + 8, 14, ease.outCubic)),
+            .mul(e.tween(1, last ? 0 : 0.2, start + 8, 10, "out_cubic"))
+            .mul(e.tween(1, 0, beats.round + 8, 14, "out_cubic")),
         },
       ),
     ];

@@ -1,4 +1,4 @@
-import { nodes as n, type HexColor } from "@lumiscia/lumen-sdk";
+import { nodes as n, type HexColor } from "@lumiscia/lumen-shared";
 
 import { group, type Drawing } from "../components/draw.js";
 import { HAIRLINE, INK } from "../theme.js";

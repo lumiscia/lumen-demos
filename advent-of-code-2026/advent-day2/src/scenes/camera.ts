@@ -1,4 +1,4 @@
-import { nodes as n, sampledKeys } from "@lumiscia/lumen-sdk";
+import { expressions as e, nodes as n } from "@lumiscia/lumen-shared";
 
 import type { Scene } from "../lib/nodes.js";
 import { progressAt, trackAt, type Point } from "../layout.js";
@@ -52,7 +52,7 @@ export function camera(): Scene {
   // Sampled past both ends, so the curve runs through the loop's seam at full speed.
   const span = { start: -8, end: FRAMES + 8, step: 4 };
   const follow = (part: keyof View) =>
-    sampledKeys((f): [number, number, number] => [...view(f)[part]], span);
+    e.sampled_keys((f): [number, number, number] => [...view(f)[part]], span);
   return n.camera_3d({
     position: follow("eye"),
     look_at: true,

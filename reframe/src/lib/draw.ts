@@ -1,11 +1,11 @@
 import {
+  expressions as e,
   nodes as n,
-  vec2,
   type NodeProps,
   type NodeValue,
   type Num,
   type Paint,
-} from "@lumiscia/lumen-sdk";
+} from "@lumiscia/lumen-shared";
 
 export type Raster = NodeValue<"raster">;
 export type Drawing = NodeValue<"drawing">;
@@ -13,11 +13,11 @@ export type Geometry = NodeValue<"geometry">;
 
 /** A rectangle's outline from its top left corner. */
 export const rect = (x: Num, y: Num, width: Num, height: Num, radius: Num = 0): Geometry =>
-  n.shape_2d({ position: vec2(x, y), width, height, border_radius: radius });
+  n.shape_2d({ position: e.vec2(x, y), width, height, border_radius: radius });
 
 /** An ellipse's outline from the top left corner of its bounds. */
 export const ellipse = (x: Num, y: Num, width: Num, height: Num): Geometry =>
-  n.shape_2d({ geometry_kind: "ellipse", position: vec2(x, y), width, height });
+  n.shape_2d({ geometry_kind: "ellipse", position: e.vec2(x, y), width, height });
 
 export const fill = (
   geometry: Geometry,

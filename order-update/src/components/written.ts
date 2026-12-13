@@ -1,4 +1,4 @@
-import { ease, glyph, random, tween, vec2, type NodeProps } from "@lumiscia/lumen-sdk";
+import { expressions as e, type NodeProps } from "@lumiscia/lumen-shared";
 
 import { BOIL } from "./boil.js";
 
@@ -22,15 +22,15 @@ export interface Writing {
  * a little on the boil so the type sits on the page like the drawings do.
  */
 export function written({ start, stagger, outAt, drop = 26 }: Writing): WrittenGlyphs {
-  const at = glyph.mul(stagger).add(start);
-  const away = tween(0, 1, glyph.mul(0.5).add(outAt), 12, ease.inCubic);
-  const jitter = (seed: number) => random(BOIL.add(seed), glyph).sub(0.5).mul(1.4);
+  const at = e.glyph.mul(stagger).add(start);
+  const away = e.tween(0, 1, e.glyph.mul(0.5).add(outAt), 12, "in_cubic");
+  const jitter = (seed: number) => e.random(BOIL.add(seed), e.glyph).sub(0.5).mul(1.4);
   return {
-    glyph_opacity: tween(0, 1, at, 5, ease.outCubic).mul(away.mul(-1).add(1)),
-    glyph_offset: vec2(
+    glyph_opacity: e.tween(0, 1, at, 5, "out_cubic").mul(away.mul(-1).add(1)),
+    glyph_offset: e.vec2(
       jitter(3),
-      tween(drop, 0, at, 16, ease.outBack).sub(away.mul(drop)).add(jitter(11)),
+      e.tween(drop, 0, at, 16, "out_back").sub(away.mul(drop)).add(jitter(11)),
     ),
-    glyph_rotation: tween(-7, 0, at, 16, ease.outBack),
+    glyph_rotation: e.tween(-7, 0, at, 16, "out_back"),
   };
 }

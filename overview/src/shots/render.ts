@@ -1,4 +1,4 @@
-import { ease, frame, nodes as n, tween, when } from "@lumiscia/lumen-sdk";
+import { expressions as e, nodes as n } from "@lumiscia/lumen-shared";
 
 import { CLIMB, cells } from "../components/cells.js";
 import { PX, PY, finished } from "../components/finished.js";
@@ -39,37 +39,37 @@ export const render: Shot = {
       cells(subject, { source, size: SMALL, dots: 1 }),
       subject,
     );
-    const unresolved = frame.lt(resolve);
+    const unresolved = e.frame.lt(resolve);
     // It stutters until it resolves, then runs on every frame.
-    const held = n.time_remap({ frame: when(unresolved, stepped(2), frame), source: printed });
+    const held = n.time_remap({ frame: e.when(unresolved, stepped(2), e.frame), source: printed });
     const back = screen(stack(black(), held), {
       block: [192, 54],
-      mosh: when(between(beat(t, 9), resolve), 0.22, 0),
-      split: when(unresolved, 5, 0),
-      scan: when(unresolved, 0.12, 0),
+      mosh: e.when(between(beat(t, 9), resolve), 0.22, 0),
+      split: e.when(unresolved, 5, 0),
+      scan: e.when(unresolved, 0.12, 0),
       seed: stepped(2),
     });
     // A pulse runs down the graph to its output, which stays lit once the picture is whole.
     const reach = (node: number): number => beat(t, node * 2);
     const nodes = graph({
-      lit: (node) => (node === 6 ? frame.gte(resolve) : between(reach(node), reach(node) + 6)),
+      lit: (node) => (node === 6 ? e.frame.gte(resolve) : between(reach(node), reach(node) + 6)),
     });
     const readout = text({
       content: "1920 × 1080   60 fps   glow radius 44",
-      x: tween(MARGIN - 60, MARGIN, resolve + 4, 12, ease.outExpo),
+      x: e.tween(MARGIN - 60, MARGIN, resolve + 4, 12, "out_expo"),
       baseline: 372,
       size: 30,
       family: MONO,
       color: DIM,
-      opacity: tween(0, 1, resolve + 4, 8),
+      opacity: e.tween(0, 1, resolve + 4, 8),
     });
     // The headline and the graph drop away and leave the picture to the shots that follow.
     const leaving = show(
       move(stack(headline("Render", "Generate"), nodes, readout), {
-        y: tween(0, 500, t.frames - 10, 10, ease.inCubic),
+        y: e.tween(0, 500, t.frames - 10, 10, "in_cubic"),
         blur: 180,
       }),
-      tween(1, 0, t.frames - 6, 6),
+      e.tween(1, 0, t.frames - 6, 6),
     );
     return screen(stack(back, leaving), { invert: flag(between(resolve, resolve + 2)) });
   },

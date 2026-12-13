@@ -1,4 +1,4 @@
-import { ease, nodes as n, tween } from "@lumiscia/lumen-sdk";
+import { expressions as e, nodes as n } from "@lumiscia/lumen-shared";
 
 import { stepped, steppedText } from "../lib/tracks.js";
 import { spoken, wordEnd, WORDS } from "../script.js";
@@ -23,7 +23,7 @@ export function captions(): Drawing {
     if (end !== WORDS[i + 1]?.at) steps.push([end, ""]);
   });
   const said = stepped(WORDS.map((word) => [word.at, word.at]));
-  const pop = tween([0.72, 0.72], [1, 1], said, 6, ease.outBack);
+  const pop = e.tween([0.72, 0.72], [1, 1], said, 6, "out_back");
 
   const word = n.text_2d({
     content: steppedText(steps),

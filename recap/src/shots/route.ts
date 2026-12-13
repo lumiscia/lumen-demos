@@ -1,4 +1,4 @@
-import { ease, nodes as n, pathPoint, tween, vec2, when } from "@lumiscia/lumen-sdk";
+import { expressions as e, nodes as n } from "@lumiscia/lumen-shared";
 
 import { circle, fill, render, stack, type Drawing, type Raster } from "../components/draw.js";
 import { enter, rise } from "../components/motion.js";
@@ -40,7 +40,7 @@ function map(t0: number): Drawing[] {
     h: MAP.h - 100,
   });
   const path = n.path_2d({ data: route.data });
-  const drawn = tween(0, 1, t0 + 6, 40, ease.inOutCubic);
+  const drawn = e.tween(0, 1, t0 + 6, 40, "in_out_cubic");
   const start = enter(t0 + 6, 12);
   return [
     cropMarks(t0),
@@ -54,8 +54,8 @@ function map(t0: number): Drawing[] {
     n.stroke_2d({ geometry: path, paint: SIGNAL, width: 20, trim_end: drawn }),
     fill(circle(route.start, 48), INK, { opacity: start }),
     fill(circle(route.start, 20), PAPER, { opacity: start }),
-    fill(circle(pathPoint(route.data, drawn), 44), INK, {
-      opacity: when(drawn.gt(0.001).and(drawn.lt(0.999)), 1, 0),
+    fill(circle(e.path_point(route.data, drawn), 44), INK, {
+      opacity: e.when(drawn.gt(0.001).and(drawn.lt(0.999)), 1, 0),
     }),
   ];
 }
@@ -96,7 +96,7 @@ export function route(t0: number): Raster {
       content: fastest5k,
       font_size: size,
       color: INK,
-      position: vec2(MARGIN - 8, baseline(NUMERAL, size, 600)),
+      position: e.vec2(MARGIN - 8, baseline(NUMERAL, size, 600)),
       ...rise(at + 4, { by: 160, stagger: 2.5, frames: 24 }),
     }),
   );

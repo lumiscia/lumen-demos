@@ -1,4 +1,4 @@
-import { nodes as n, tween } from "@lumiscia/lumen-sdk";
+import { expressions as e, nodes as n } from "@lumiscia/lumen-shared";
 
 import { ellipse, fill, rect, render, stack, type Raster } from "../lib/draw.js";
 import type { Window } from "../lib/window.js";
@@ -17,7 +17,7 @@ export function reelsOverlay(window: Window, enter: number): Raster {
   return stack(
     render(
       fill(rect(left, top, track, 4, 2), "#FFFFFF59"),
-      fill(rect(left, top, tween(0, track, enter, OVERLAYS.hide - enter), 4, 2), WHITE),
+      fill(rect(left, top, e.tween(0, track, enter, OVERLAYS.hide - enter), 4, 2), WHITE),
       fill(ellipse(left, top + 20, AVATAR, AVATAR), CAPTION),
     ),
     n.text({

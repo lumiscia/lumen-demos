@@ -1,4 +1,4 @@
-import type { Num } from "@lumiscia/lumen-sdk";
+import type { Num } from "@lumiscia/lumen-shared";
 
 import { lift } from "./motion.js";
 

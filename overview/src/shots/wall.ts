@@ -1,26 +1,4 @@
-import {
-  abs,
-  atan2,
-  clamp,
-  concat,
-  cos,
-  ease,
-  floor,
-  format,
-  frame,
-  hypot,
-  instance,
-  key,
-  keyframes,
-  max,
-  mod,
-  nodes as n,
-  sin,
-  tween,
-  vec3,
-  when,
-  type Expr,
-} from "@lumiscia/lumen-sdk";
+import { expressions as e, nodes as n, type Expr } from "@lumiscia/lumen-shared";
 
 import { finishedStages } from "../components/finished.js";
 import { black, pick, stack, type Layer } from "../components/layers.js";
@@ -80,7 +58,7 @@ function tile(kind: number, t: Clock): Layer {
           cx: W / 2,
           cy: H / 2,
           form: form(kind * 3 + 1),
-          rotation: frame.mul(0.4 + kind * 0.13).add(kind * 50),
+          rotation: e.frame.mul(0.4 + kind * 0.13).add(kind * 50),
           seed: 23 + kind * 7,
           flow: 0.03,
         });
@@ -99,13 +77,15 @@ function tile(kind: number, t: Clock): Layer {
 
 /** Where a copy of one kind of tile stands in a wall of `cols` by `rows`, the kinds taking turns. */
 function grid(kind: number, wall: Grid) {
-  const index = instance.mul(KINDS).add(kind);
+  const index = e.instance.mul(KINDS).add(kind);
   return {
     count: (wall.cols * wall.rows) / KINDS,
-    x: mod(index, wall.cols)
+    x: e
+      .mod(index, wall.cols)
       .sub((wall.cols - 1) / 2)
       .mul(PITCH[0]),
-    y: floor(index.div(wall.cols))
+    y: e
+      .floor(index.div(wall.cols))
       .sub((wall.rows - 1) / 2)
       .mul(PITCH[1]),
   };
@@ -116,14 +96,14 @@ function near(kind: number, t: Clock): Scene {
   const { count, x, y } = grid(kind, NEAR);
   return n.instance_3d({
     count,
-    position: vec3(x, y, 0),
+    position: e.vec3(x, y, 0),
     scene: n.image_plane_3d({ width: TILE, source: tile(kind, t), opaque: true }),
   });
 }
 
 /** The film's six-petalled form, as how far its outline is from the centre at `angle`. */
 function petals(angle: Expr<number>): Expr<number> {
-  return cos(angle.mul(6)).mul(-0.25).add(0.75).mul(PETAL);
+  return e.cos(angle.mul(6)).mul(-0.25).add(0.75).mul(PETAL);
 }
 
 /** A flat tile of one colour, `size` world units a side, one unit in front of its own origin. */
@@ -143,12 +123,13 @@ function chip(paint: Hex, size: number): Scene {
  */
 function light(kind: number): Scene {
   const { count, x, y } = grid(kind, FAR);
-  const inside = when(hypot(x, y).lt(petals(atan2(y, x))), 1, 0);
+  const inside = e.when(e.hypot(x, y).lt(petals(e.atan2(y, x))), 1, 0);
   const [u, v, phase] = [x.div(62), y.div(62), 5.4];
-  const waves = sin(u.mul(2.1).add(phase))
-    .add(sin(v.mul(2.9).sub(phase * 0.8)))
+  const waves = e
+    .sin(u.mul(2.1).add(phase))
+    .add(e.sin(v.mul(2.9).sub(phase * 0.8)))
     .add(
-      sin(
+      e.sin(
         u
           .add(v)
           .mul(1.7)
@@ -156,25 +137,28 @@ function light(kind: number): Scene {
       ),
     )
     .add(
-      sin(
-        hypot(u.sub(0.6), v.add(0.3))
+      e.sin(
+        e
+          .hypot(u.sub(0.6), v.add(0.3))
           .mul(3.3)
           .sub(phase * 1.1),
       ),
     );
-  const heat = clamp(waves.div(5).add(0.5), 0, 1);
-  const size = max(
-    abs(heat.mul(KINDS - 1).sub(kind))
-      .mul(-1)
-      .add(1),
-    0,
-  )
+  const heat = e.clamp(waves.div(5).add(0.5), 0, 1);
+  const size = e
+    .max(
+      e
+        .abs(heat.mul(KINDS - 1).sub(kind))
+        .mul(-1)
+        .add(1),
+      0,
+    )
     .mul(inside)
     .mul(2.1);
   return n.instance_3d({
     count,
-    position: vec3(x, y, kind * 0.02),
-    scale: vec3(size, size, heat.mul(inside).mul(RELIEF)),
+    position: e.vec3(x, y, kind * 0.02),
+    scale: e.vec3(size, size, heat.mul(inside).mul(RELIEF)),
     scene: n.image_plane_3d({
       width: TILE,
       position: [0, 0, 1],
@@ -198,14 +182,14 @@ interface Trace {
 
 /** Tiles along the form's outline, flat on the wall. */
 function traced({ count, rings, spread, paint, tile }: Trace): Scene {
-  const ring = floor(instance.div(count));
-  const angle = mod(instance, count).mul((2 * Math.PI) / count);
+  const ring = e.floor(e.instance.div(count));
+  const angle = e.mod(e.instance, count).mul((2 * Math.PI) / count);
   const radius = petals(angle).mul(ring.mul(0.16).add(spread));
   const size = ring.mul(-0.2).add(1);
   return n.instance_3d({
     count: count * rings,
-    position: vec3(cos(angle).mul(radius), sin(angle).mul(radius), 0),
-    scale: vec3(size, size, 0.02),
+    position: e.vec3(e.cos(angle).mul(radius), e.sin(angle).mul(radius), 0),
+    scale: e.vec3(size, size, 0.02),
     scene: chip(paint, tile),
   });
 }
@@ -216,12 +200,12 @@ function traced({ count, rings, spread, paint, tile }: Trace): Scene {
  * `relief` lifts its light off it, on the groups the tiles are in.
  */
 function far(relief: Expr<number>): Scene {
-  const angle = instance.mul((2 * Math.PI) / TICKS);
+  const angle = e.instance.mul((2 * Math.PI) / TICKS);
   return n.merge_3d({
     objects: [
       n.merge_3d({
-        rotation: vec3(0, 0, frame.mul(-0.45)),
-        scale: vec3(1, 1, relief),
+        rotation: e.vec3(0, 0, e.frame.mul(-0.45)),
+        scale: e.vec3(1, 1, relief),
         objects: [
           ...Array.from({ length: KINDS }, (_, kind) => light(kind)),
           traced({ count: RIM, rings: 1, spread: 1, paint: WHITE, tile: 2.4 }),
@@ -230,8 +214,8 @@ function far(relief: Expr<number>): Scene {
       }),
       n.instance_3d({
         count: TICKS,
-        rotation: vec3(0, 0, frame.mul(-0.35)),
-        position: vec3(cos(angle).mul(RING), sin(angle).mul(RING), 0),
+        rotation: e.vec3(0, 0, e.frame.mul(-0.35)),
+        position: e.vec3(e.cos(angle).mul(RING), e.sin(angle).mul(RING), 0),
         scene: chip("#9aa0c8", 2.2),
       }),
     ],
@@ -252,12 +236,12 @@ function place(lines: readonly [string, string], note: string, at: number): Laye
   );
   const small = text({
     content: note,
-    x: tween(MARGIN - 60, MARGIN, at + 8, 12, ease.outExpo),
+    x: e.tween(MARGIN - 60, MARGIN, at + 8, 12, "out_expo"),
     baseline: 806,
     size: 36,
     family: MONO,
     color: DIM,
-    opacity: tween(0, 1, at + 8, 6),
+    opacity: e.tween(0, 1, at + 8, 6),
     highlight: { paint: BLACK, padding: [26, 10] },
   });
   return stack(head, small);
@@ -278,16 +262,16 @@ export const wall: Shot = {
 
     // The camera backs off on each cut, and keeps drifting back until the next.
     const distances = ROWS.map((rows) => reach(rows * PITCH[1]));
-    const distance = keyframes(
-      frame,
-      key(-1, distances[0] ?? 0, "hold"),
+    const distance = e.keyframes(
+      e.frame,
+      e.key(-1, distances[0] ?? 0, "hold"),
       ...cuts.flatMap((at, i) => {
         const from = distances[i] ?? 0;
         const until = (cuts[i + 1] ?? t.frames + 1) - 1;
-        return [key(at, from, "linear"), key(until, from * (i === last ? 1 : 1.07), "hold")];
+        return [e.key(at, from, "linear"), e.key(until, from * (i === last ? 1 : 1.07), "hold")];
       }),
     );
-    const front = n.camera_3d({ fov: FOV, far: 2000, position: vec3(0, 0, distance) });
+    const front = n.camera_3d({ fov: FOV, far: 2000, position: e.vec3(0, 0, distance) });
 
     const yaw = snaps(
       0,
@@ -338,7 +322,7 @@ export const wall: Shot = {
     const view = (camera: Scene, tiles: readonly Scene[], supersample: number) =>
       n.render_3d({ supersample, scene: n.merge_3d({ objects: [camera, ...tiles] }) });
     const walls = pick(
-      flag(frame.gte(drawn)),
+      flag(e.frame.gte(drawn)),
       // A near tile's edges are black on black, and its picture is filtered: drawing larger buys nothing.
       view(
         front,
@@ -362,14 +346,14 @@ export const wall: Shot = {
       label({ ...readout, content: "instance_3d", x: MARGIN, baseline: 84 }),
       label({
         ...readout,
-        content: concat("count ", words(cuts, COUNTS)),
+        content: e.concat("count ", words(cuts, COUNTS)),
         x: MARGIN,
         baseline: 120,
         color: WHITE,
       }),
       label({
         ...readout,
-        content: concat("camera z ", format(distance, 1)),
+        content: e.concat("camera z ", e.format(distance, 1)),
         baseline: 84,
         ...RIGHT,
       }),

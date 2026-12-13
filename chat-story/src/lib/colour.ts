@@ -1,4 +1,4 @@
-import type { HexColor } from "@lumiscia/lumen-sdk";
+import type { HexColor } from "@lumiscia/lumen-shared";
 
 const linear = (c: number): number => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
 

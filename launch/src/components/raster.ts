@@ -1,4 +1,4 @@
-import { nodes as n, type HexColor } from "@lumiscia/lumen-sdk";
+import { nodes as n, type HexColor } from "@lumiscia/lumen-shared";
 import { SHADOW } from "../theme.js";
 import type { Raster, ShadowOptions } from "./draw.js";
 

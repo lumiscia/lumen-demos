@@ -1,5 +1,6 @@
-import { frame, nodes as n, vec3 } from "@lumiscia/lumen-sdk";
+import { expressions as e, nodes as n } from "@lumiscia/lumen-shared";
 
+import type { Product } from "../product.js";
 import type { Scene } from "../lib/nodes.js";
 import { FRAMES } from "../timing.js";
 
@@ -7,8 +8,8 @@ import { FRAMES } from "../timing.js";
 const START_YAW = -30;
 
 /** The model turning once a loop at an even pace, so the last frame runs into the first. */
-export const turningModel = (source: string): Scene =>
+export const turningModel = (source: Product["model"]): Scene =>
   n.model_3d({
     source,
-    rotation: vec3(0, frame.mul(360 / FRAMES).add(START_YAW), 0),
+    rotation: e.vec3(0, e.frame.mul(360 / FRAMES).add(START_YAW), 0),
   });

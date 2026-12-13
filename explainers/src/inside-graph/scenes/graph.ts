@@ -1,4 +1,4 @@
-import { ease, sec, tween } from "@lumiscia/lumen-sdk";
+import { expressions as e } from "@lumiscia/lumen-shared";
 import { between } from "../../lib/clock.js";
 import { path, rect, type Drawing } from "../../lib/draw.js";
 import { plus, times } from "../../lib/num.js";
@@ -31,10 +31,10 @@ export function graph(): Drawing[] {
         stroke: palette.ink,
         width: 3,
         trim: {
-          start: tween(0, 1, sec(beats.compile), sec(0.5), ease.inCubic),
-          end: tween(0, 1, sec(beats.wires + index * 0.25), sec(0.7), ease.outCubic),
+          start: e.tween(0, 1, e.sec(beats.compile), e.sec(0.5), "in_cubic"),
+          end: e.tween(0, 1, e.sec(beats.wires + index * 0.25), e.sec(0.7), "out_cubic"),
         },
-        opacity: between(sec(beats.wires), sec(beats.compile + 0.6)),
+        opacity: between(e.sec(beats.wires), e.sec(beats.compile + 0.6)),
       },
     ),
   );
@@ -48,37 +48,37 @@ export function graph(): Drawing[] {
     8.8,
   );
   const riding: Pose = { x: plus(frameRide.x, -48), y: plus(frameRide.y, -27), scale: 0.1 };
-  const ridingShown = between(sec(7.8), sec(8.8));
+  const ridingShown = between(e.sec(7.8), e.sec(8.8));
 
   const pulses = wireOrder.flatMap((name, index) =>
     [0, 1, 2].map((pulse) => {
       const start = 9.0 + pulse * 0.5 + index * 0.12;
-      const ride = along(wires[name], start, start + 0.8, ease.linear);
+      const ride = along(wires[name], start, start + 0.8, "linear");
       return block(ride.x, ride.y, 12, {
         angle: 45,
-        opacity: between(sec(start), sec(start + 0.8)),
+        opacity: between(e.sec(start), e.sec(start + 0.8)),
         color: palette.orange,
       });
     }),
   );
 
-  const handoff = tween(
+  const handoff = e.tween(
     0,
     1,
-    sec(beats.compile + 0.1),
-    sec(11.7 - beats.compile - 0.1),
-    ease.inOutCubic,
+    e.sec(beats.compile + 0.1),
+    e.sec(11.7 - beats.compile - 0.1),
+    "in_out_cubic",
   );
   const sheet = blend(preview, iconPose(cardTrack("output")), handoff);
-  const visible = between(sec(beats.land), sec(11.7));
-  const printed = times(visible, tween(0, 1, sec(8.8), sec(0.2), ease.outCubic));
+  const visible = between(e.sec(beats.land), e.sec(11.7));
+  const printed = times(visible, e.tween(0, 1, e.sec(8.8), e.sec(0.2), "out_cubic"));
 
   return [
     ...drawn,
-    block(squareRide.x, squareRide.y, 23.2, { opacity: between(sec(6.0), sec(7.45)) }),
+    block(squareRide.x, squareRide.y, 23.2, { opacity: between(e.sec(6.0), e.sec(7.45)) }),
     words(
       { x: plus(textRide.x, -33), y: plus(textRide.y, -26), scale: 0.1 },
-      { opacity: between(sec(6.25), sec(7.45)) },
+      { opacity: between(e.sec(6.25), e.sec(7.45)) },
     ),
     rect(
       {
@@ -93,8 +93,11 @@ export function graph(): Drawing[] {
     heroSquare(riding, { opacity: ridingShown }),
     ...pulses,
     paper(sheet, visible),
-    words(sheet, { opacity: printed, shift: tween(-60, 0, sec(8.8), sec(0.5), ease.outCubic) }),
-    heroSquare(sheet, { opacity: printed, grow: tween(0, 1, sec(8.8), sec(0.5), ease.outBack) }),
+    words(sheet, { opacity: printed, shift: e.tween(-60, 0, e.sec(8.8), e.sec(0.5), "out_cubic") }),
+    heroSquare(sheet, {
+      opacity: printed,
+      grow: e.tween(0, 1, e.sec(8.8), e.sec(0.5), "out_back"),
+    }),
     imprint(sheet, { opacity: visible }),
   ];
 }

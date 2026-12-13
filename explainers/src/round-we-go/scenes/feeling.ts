@@ -1,4 +1,4 @@
-import { clamp, ease, frame, glyph, glyphCount, tween, vec2 } from "@lumiscia/lumen-sdk";
+import { expressions as e } from "@lumiscia/lumen-shared";
 import { springFrom } from "../../lib/clock.js";
 import type { Raster } from "../../lib/draw.js";
 import { fonts, palette } from "../../theme.js";
@@ -8,12 +8,12 @@ import { beats, landings } from "../timing.js";
 
 /** Glyphs spring up out of the blue columns, then strain toward the full stop before it pulls them in. */
 function lift(start: number): GlyphMotion {
-  const settle = springFrom(glyph.mul(2).add(start), 240, 15).oneMinus();
-  const strain = tween(0, 60, beats.gather - 18, 18, ease.inQuad);
+  const settle = springFrom(e.glyph.mul(2).add(start), 240, 15).oneMinus();
+  const strain = e.tween(0, 60, beats.gather - 18, 18, "in_quad");
   return {
-    glyph_offset: vec2(strain.mul(glyph).div(glyphCount), settle.mul(380)),
+    glyph_offset: e.vec2(strain.mul(e.glyph).div(e.glyph_count), settle.mul(380)),
     glyph_rotation: settle.mul(-28),
-    glyph_opacity: clamp(frame.sub(start).sub(glyph.mul(2)).div(3), 0, 1),
+    glyph_opacity: e.clamp(e.frame.sub(start).sub(e.glyph.mul(2)).div(3), 0, 1),
   };
 }
 

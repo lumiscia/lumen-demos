@@ -1,17 +1,4 @@
-import {
-  cos,
-  ease,
-  frame,
-  hex,
-  key,
-  keyframes,
-  nodes as n,
-  sin,
-  tween,
-  vec3,
-  type Expr,
-  type HexColor,
-} from "@lumiscia/lumen-sdk";
+import { expressions as e, nodes as n, type Expr, type HexColor } from "@lumiscia/lumen-shared";
 
 import { arcHeight, group, matt, pulse, sum, unshaded, type Scene } from "../lib/nodes.js";
 import { cylinder, sphere } from "../lib/solids.js";
@@ -26,7 +13,7 @@ const HEADING = 42;
 const MIDDLE = 0.85;
 
 /** How far through a jump the robot is, from 0 to 1. */
-const through = (jump: Jump): Expr<number> => frame.sub(jump.at).div(jump.frames).clamp(0, 1);
+const through = (jump: Jump): Expr<number> => e.frame.sub(jump.at).div(jump.frames).clamp(0, 1);
 
 /** Where the robot's feet are: on a waypoint, or on the arc of a jump. */
 function feet() {
@@ -36,7 +23,7 @@ function feet() {
   const rise = sum(JUMPS.map((jump) => arcHeight(through(jump), jump.height)));
   // A landing presses its waypoint down, and the robot with it.
   const dip = sum(JUMPS.map((jump) => pulse(jump.land, 5, 24).mul(PRESS)));
-  return vec3(along(0).add(x), rise.sub(dip).add(FLOOR + 0.02), along(1).add(z));
+  return e.vec3(along(0).add(x), rise.sub(dip).add(FLOOR + 0.02), along(1).add(z));
 }
 
 /** How far the robot is crouched: into each jump and out of each landing, less as it stretches. */
@@ -66,10 +53,10 @@ function lamp() {
     { at: ENCORE.at + 20, frames: 24, to: start },
   ];
   const keys = turns.flatMap(({ at, frames, to }, i) => [
-    key(at, hex(RAINBOW[turns[i - 1]?.to ?? start].face)),
-    key(at + frames, hex(RAINBOW[to].face)),
+    e.key(at, e.hex(RAINBOW[turns[i - 1]?.to ?? start].face)),
+    e.key(at + frames, e.hex(RAINBOW[to].face)),
   ]);
-  return keyframes(frame, "linear", key(0, hex(RAINBOW[start].face)), ...keys);
+  return e.keyframes(e.frame, "linear", e.key(0, e.hex(RAINBOW[start].face)), ...keys);
 }
 
 /** A rounded block facing +Z, centred on `position`. */
@@ -103,7 +90,7 @@ function eye(x: number): Scene {
     depth: 0.02,
     material: n.material_3d({ color: "#9DF3FF", unlit: true }),
     position: [x, 1.2, 0.335],
-    scale: vec3(1, blink.mul(-0.88).add(1), 1),
+    scale: e.vec3(1, blink.mul(-0.88).add(1), 1),
   });
 }
 
@@ -111,7 +98,7 @@ function eye(x: number): Scene {
 function arm(side: 1 | -1): Scene {
   return n.merge_3d({
     position: [side * 0.37, 0.82, 0],
-    rotation: vec3(arms.mul(-25), 0, arms.mul(128).add(14).mul(side)),
+    rotation: e.vec3(arms.mul(-25), 0, arms.mul(128).add(14).mul(side)),
     objects: [
       cylinder([0.12, 0.36, 0.12], [0, -0.18, 0], matt(STEEL)),
       sphere([0.2, 0.2, 0.2], [0, -0.4, 0], matt(WHITE)),
@@ -128,9 +115,9 @@ const leg = (side: 1 | -1): Scene =>
 /** The robot standing at the origin, facing +Z. */
 function body(): Scene {
   const glow = unshaded(lamp());
-  const turn = frame.mul((2 * Math.PI) / FRAMES);
+  const turn = e.frame.mul((2 * Math.PI) / FRAMES);
   const head = n.merge_3d({
-    rotation: vec3(0, sin(turn.mul(9)).mul(4.2), cos(turn.mul(6)).mul(1.6)),
+    rotation: e.vec3(0, e.sin(turn.mul(9)).mul(4.2), e.cos(turn.mul(6)).mul(1.6)),
     objects: [
       block([0.92, 0.66, 0.62], 0.2, [0, 1.2, 0], WHITE),
       block([0.72, 0.42, 0.06], 0.16, [0, 1.2, 0.3], INK),
@@ -156,22 +143,22 @@ function body(): Scene {
 
 /** The robot on its way: turned along the track, squashing into its jumps, over once in the last. */
 export function robot(): Scene {
-  const squash = vec3(crouch.mul(0.55).add(1), crouch.mul(-1).add(1), crouch.mul(0.55).add(1));
+  const squash = e.vec3(crouch.mul(0.55).add(1), crouch.mul(-1).add(1), crouch.mul(0.55).add(1));
   const lean = sum(JUMPS.map((jump) => pulse(jump.at, 12, jump.frames - 12))).mul(9);
-  const flip = tween(0, 360, ENCORE.at + 6, ENCORE.frames - 12, ease.inOutSine);
-  const standing = n.merge_3d({ scale: squash, position: vec3(0, cheer, 0), objects: [body()] });
+  const flip = e.tween(0, 360, ENCORE.at + 6, ENCORE.frames - 12, "in_out_sine");
+  const standing = n.merge_3d({ scale: squash, position: e.vec3(0, cheer, 0), objects: [body()] });
   const turned = n.merge_3d({
     position: [0, MIDDLE, 0],
-    rotation: vec3(lean.add(flip), 0, 0),
+    rotation: e.vec3(lean.add(flip), 0, 0),
     objects: [n.merge_3d({ position: [0, -MIDDLE, 0], objects: [standing] })],
   });
   // It turns to the camera for its cheer, and back along the track for the last jump.
-  const facing = tween(0, -30, DONE + 8, 22, ease.inOutSine).add(
-    tween(0, 30, ENCORE.at - 24, 20, ease.inOutSine),
-  );
+  const facing = e
+    .tween(0, -30, DONE + 8, 22, "in_out_sine")
+    .add(e.tween(0, 30, ENCORE.at - 24, 20, "in_out_sine"));
   return n.merge_3d({
     position: feet(),
-    rotation: vec3(0, facing.add(HEADING), 0),
+    rotation: e.vec3(0, facing.add(HEADING), 0),
     objects: [turned],
   });
 }

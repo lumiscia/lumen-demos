@@ -1,14 +1,4 @@
-import {
-  ease,
-  format,
-  frame,
-  literal,
-  nodes as n,
-  round,
-  tween,
-  vec2,
-  when,
-} from "@lumiscia/lumen-sdk";
+import { expressions as e, nodes as n } from "@lumiscia/lumen-shared";
 
 import { stack, type Raster } from "../lib/draw.js";
 import { CRATE, EQUATION, rankedX, stackY } from "../layout.js";
@@ -38,13 +28,13 @@ function factor(k: Place): Raster {
   return n.text({
     ...NUMBER_STYLE,
     content: String(id),
-    font_size: tween(CRATE.label, EQUATION.size, at, FLY, ease.inOutCubic),
+    font_size: e.tween(CRATE.label, EQUATION.size, at, FLY, "in_out_cubic"),
     color: faces(id).front,
-    position: vec2(
-      tween(rankedX(id), middle(k * 2), at, FLY, ease.inOutCubic),
-      tween(stackY(countOf(id) - 0.5), EQUATION.y, at, FLY, ease.inOutCubic),
+    position: e.vec2(
+      e.tween(rankedX(id), middle(k * 2), at, FLY, "in_out_cubic"),
+      e.tween(stackY(countOf(id) - 0.5), EQUATION.y, at, FLY, "in_out_cubic"),
     ),
-    opacity: when(frame.gte(at), 1, 0),
+    opacity: e.when(e.frame.gte(at), 1, 0),
   });
 }
 
@@ -52,27 +42,27 @@ function factor(k: Place): Raster {
 function operator(index: number, at: number): Raster {
   return n.text({
     ...NUMBER_STYLE,
-    content: literal(tokens[index] ?? ""),
+    content: e.literal(tokens[index] ?? ""),
     font_size: EQUATION.size,
     color: MUTED,
-    position: vec2(middle(index), tween(EQUATION.y + 24, EQUATION.y, at, 12, ease.outCubic)),
-    opacity: tween(0, 1, at, 8),
+    position: e.vec2(middle(index), e.tween(EQUATION.y + 24, EQUATION.y, at, 12, "out_cubic")),
+    opacity: e.tween(0, 1, at, 8),
   });
 }
 
 /** The running product, counting up with the box: the first side, then the face, then the volume. */
 function product(): Raster {
-  const value = tween(a, a * b, SIDES[1].at, SIDES[1].frames, ease.inOutCubic).add(
-    tween(0, ANSWER - a * b, SIDES[2].at, SIDES[2].frames, ease.inOutCubic),
-  );
+  const value = e
+    .tween(a, a * b, SIDES[1].at, SIDES[1].frames, "in_out_cubic")
+    .add(e.tween(0, ANSWER - a * b, SIDES[2].at, SIDES[2].frames, "in_out_cubic"));
   return n.text({
     ...NUMBER_STYLE,
-    content: format(round(value), 0),
+    content: e.format(e.round(value), 0),
     font_size: EQUATION.size,
     color: WHITE,
     alignment_horizontal: "left",
     position: [LEFT + start(tokens.length - 1) * ADVANCE, EQUATION.y],
-    opacity: tween(0, 1, SIDES[1].at, 6),
+    opacity: e.tween(0, 1, SIDES[1].at, 6),
   });
 }
 

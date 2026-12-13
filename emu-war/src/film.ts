@@ -1,5 +1,6 @@
-import { Composition, nodes as n } from "@lumiscia/lumen-sdk";
+import { composition, nodes as n } from "@lumiscia/lumen-shared";
 
+import { assets } from "./assets.js";
 import { captions } from "./components/captions.js";
 import { vignette } from "./components/vignette.js";
 import { stepped } from "./lib/tracks.js";
@@ -11,7 +12,7 @@ import { scatter } from "./shots/scatter.js";
 import { FPS, H, W } from "./theme.js";
 
 /** The four shots, cut on the sentences, under the vignette and captions. */
-export function createFilm(): Composition {
+export function createFilm() {
   const film = n.switch({
     layers: [flock(), army(), scatter(), retreat()],
     selected_layer: stepped([
@@ -22,13 +23,15 @@ export function createFilm(): Composition {
     ]),
   });
   const overlay = n.render_2d({ drawing: n.merge_2d({ drawings: [vignette(), captions()] }) });
-  return new Composition({
-    timeline: { fps: FPS, durationFrames: CUTS.end },
-    renderSettings: { width: W, height: H },
+  return composition({
+    assets,
+    timeline: { fps: FPS, duration_frames: CUTS.end },
+    render_settings: { width: W, height: H },
     metadata: {
       name: "The Great Emu War",
       description:
         "A stick-figure history short: in 1932 Australia's army fought the emus of Western Australia, and lost.",
     },
-  }).addOutput(n.multimerge({ layers: [film, overlay] }));
+    root: n.multimerge({ layers: [film, overlay] }),
+  });
 }

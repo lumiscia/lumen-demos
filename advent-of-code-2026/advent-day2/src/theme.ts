@@ -1,4 +1,4 @@
-import type { HexColor } from "@lumiscia/lumen-sdk";
+import { defineAssets, type HexColor } from "@lumiscia/lumen-shared";
 
 import type { Colour } from "./puzzle.js";
 
@@ -57,5 +57,6 @@ export const RAINBOW: Readonly<
   v: { face: "#A862FF", side: "#6420C9" },
 };
 
-export const SANS = "Inter";
-export const MONO = "Geist Mono";
+export const FONTS = defineAssets({ Inter: "font", "Geist Mono": "font" });
+export const SANS = FONTS.Inter;
+export const MONO = FONTS["Geist Mono"];

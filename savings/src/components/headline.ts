@@ -1,18 +1,4 @@
-import {
-  concat,
-  floor,
-  format,
-  frame,
-  max,
-  min,
-  mod,
-  nodes as n,
-  vec2,
-  when,
-  word,
-  type Expr,
-  type Vec2,
-} from "@lumiscia/lumen-sdk";
+import { expressions as e, nodes as n, type Expr, type Vec2 } from "@lumiscia/lumen-shared";
 
 import { YEAR_FIRST, YEAR_LAST } from "../beats.js";
 import { COPY, PLAN } from "../data.js";
@@ -24,15 +10,15 @@ const SIZE = 128;
 
 /** Frames per year while the counter runs. */
 const STEP = (YEAR_LAST - YEAR_FIRST) / (PLAN.years - 1);
-const year = max(1, min(PLAN.years, floor(frame.sub(YEAR_FIRST).div(STEP)).add(1)));
+const year = e.max(1, e.min(PLAN.years, e.floor(e.frame.sub(YEAR_FIRST).div(STEP)).add(1)));
 
 /** The year's number kicks up a touch each time it ticks over. */
 function tick(): Expr<Vec2> {
-  const since = mod(frame.sub(YEAR_FIRST), STEP);
-  const kick = max(0, since.div(-6).add(1));
-  const live = frame.gte(YEAR_FIRST + STEP).and(frame.lt(YEAR_LAST + 6));
-  const size = when(live.and(word.eq(1)), kick.mul(kick).mul(0.16).add(1), 1);
-  return vec2(size, size);
+  const since = e.mod(e.frame.sub(YEAR_FIRST), STEP);
+  const kick = e.max(0, since.div(-6).add(1));
+  const live = e.frame.gte(YEAR_FIRST + STEP).and(e.frame.lt(YEAR_LAST + 6));
+  const size = e.when(live.and(e.word.eq(1)), kick.mul(kick).mul(0.16).add(1), 1);
+  return e.vec2(size, size);
 }
 
 const line = {
@@ -49,7 +35,7 @@ export function headline(): Raster[] {
     n.text({ ...line, content: COPY.habit, position: [MARGIN, 355] }),
     n.text({
       ...line,
-      content: concat("for ", format(year), when(year.gte(2), " years.", " year.")),
+      content: e.concat("for ", e.format(year), e.when(year.gte(2), " years.", " year.")),
       font_style: "italic",
       position: [MARGIN, 499],
       glyph_scale: tick(),

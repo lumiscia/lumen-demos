@@ -1,4 +1,4 @@
-import { nodes as n } from "@lumiscia/lumen-sdk";
+import { nodes as n } from "@lumiscia/lumen-shared";
 
 import { H, W } from "../theme.js";
 import type { Drawing } from "./nodes.js";

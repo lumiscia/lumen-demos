@@ -1,4 +1,4 @@
-import { expr, nodes as n, vec2 } from "@lumiscia/lumen-sdk";
+import { expr, nodes as n, vec2 } from "@lumiscia/lumen-shared";
 import { expression, layers, spec } from "@lumen-demos/bench-workload/sections/motion";
 import type { Layer } from "@lumen-demos/bench-workload/sections/motion";
 import { composition } from "../composition.js";

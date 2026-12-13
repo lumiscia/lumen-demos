@@ -1,4 +1,4 @@
-import { ease, moves, nodes as n, vec2 } from "@lumiscia/lumen-sdk";
+import { expressions as e, nodes as n } from "@lumiscia/lumen-shared";
 
 import { RESET_AT } from "../beats.js";
 import { group, ink, type Drawing } from "../lib/draw.js";
@@ -14,14 +14,14 @@ const EMPTY = 20;
 export const PILE_TOP = Math.min(...DROPS.map((drop) => drop.level));
 
 /** The pile's top, in scene units: it steps up as each coin lands and drains away for the loop. */
-const level = moves(EMPTY, [
+const level = e.moves(EMPTY, [
   ...DROPS.map((drop, i) => ({
     by: drop.level - (DROPS[i - 1]?.level ?? EMPTY),
     start: drop.land + 1,
     duration: 8,
-    ease: ease.outBack,
+    ease: "out_back" as const,
   })),
-  { by: EMPTY - PILE_TOP, start: RESET_AT + 17, duration: 10, ease: ease.inOutCubic },
+  { by: EMPTY - PILE_TOP, start: RESET_AT + 17, duration: 10, ease: "in_out_cubic" },
 ]);
 
 /** Coins seen in the pile, loosely packed in staggered rows. */
@@ -51,7 +51,7 @@ export const mound = (): Drawing =>
   n.fill_2d({
     geometry: n.path_2d({
       data: "M -110 8 Q 0 -24 110 8 L 110 400 L -110 400 Z",
-      position: vec2(0, level),
+      position: e.vec2(0, level),
     }),
     paint: INK,
   });

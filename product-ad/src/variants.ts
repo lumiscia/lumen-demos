@@ -1,4 +1,4 @@
-import type { HexColor } from "@lumiscia/lumen-sdk";
+import type { HexColor } from "@lumiscia/lumen-shared";
 
 /** The data one template render takes: everything that differs between the ads. */
 export interface Variant {

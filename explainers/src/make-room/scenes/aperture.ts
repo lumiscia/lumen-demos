@@ -1,4 +1,4 @@
-import { ease, tween, vec2 } from "@lumiscia/lumen-sdk";
+import { expressions as e } from "@lumiscia/lumen-shared";
 import { between } from "../../lib/clock.js";
 import { ellipse, rect, type Drawing } from "../../lib/draw.js";
 import { palette } from "../../theme.js";
@@ -6,18 +6,18 @@ import { beats, half, square } from "../timing.js";
 
 /** The square at rest; it opens into the aperture and is rebuilt at the end. */
 export function hero(): Drawing {
-  const shrink = tween(1, 0, beats.aperture, 12, ease.inBack).add(
-    tween(0, 1, beats.rest - 1, 1, ease.linear),
-  );
-  const squash = tween(0, 0.14, 2, 4, ease.outQuad).mul(tween(1, 0, 6, 10, ease.outBack));
+  const shrink = e
+    .tween(1, 0, beats.aperture, 12, "in_back")
+    .add(e.tween(0, 1, beats.rest - 1, 1, "linear"));
+  const squash = e.tween(0, 0.14, 2, 4, "out_quad").mul(e.tween(1, 0, 6, 10, "out_back"));
   return rect(
     {
       width: square.size,
       height: square.size,
       position: [square.x - half, square.y - half],
       anchor: [half, half],
-      scale: vec2(squash.add(1).mul(shrink), squash.oneMinus().mul(shrink)),
-      rotation: tween(0, 90, beats.end - 22, 18, ease.inOutBack),
+      scale: e.vec2(squash.add(1).mul(shrink), squash.oneMinus().mul(shrink)),
+      rotation: e.tween(0, 90, beats.end - 22, 18, "in_out_back"),
     },
     {
       fill: palette.orange,
@@ -30,14 +30,14 @@ export function hero(): Drawing {
 export function aperture(): Drawing {
   const dips = Array.from({ length: 8 }, (_, index) => {
     const start = beats.dive + index * 2.5 + 12;
-    return tween(0, 18, start, 6, ease.outQuad).mul(tween(1, 0, start + 6, 8, ease.outCubic));
+    return e.tween(0, 18, start, 6, "out_quad").mul(e.tween(1, 0, start + 6, 8, "out_cubic"));
   });
   const size = dips
-    .reduce((total, dip) => total.add(dip), tween(0, 340, beats.aperture + 2, 16, ease.outBack))
-    .add(tween(0, 2400, beats.open, 20, ease.inOutCubic));
+    .reduce((total, dip) => total.add(dip), e.tween(0, 340, beats.aperture + 2, 16, "out_back"))
+    .add(e.tween(0, 2400, beats.open, 20, "in_out_cubic"));
   const corner = size.div(-2);
   return ellipse(
-    { width: size, height: size, position: vec2(corner.add(square.x), corner.add(square.y)) },
+    { width: size, height: size, position: e.vec2(corner.add(square.x), corner.add(square.y)) },
     { fill: palette.paper, opacity: between(beats.aperture, beats.end + 1) },
   );
 }
@@ -55,8 +55,8 @@ export function rebuild(): Drawing[] {
       y: square.y + Math.sin(angle) * 330 - half / 4,
     };
     const start = beats.scatter + index;
-    const burst = tween(0, 1, start, 10, ease.outExpo);
-    const lock = tween(0, 1, start + 12, 18, ease.inOutBack);
+    const burst = e.tween(0, 1, start, 10, "out_expo");
+    const lock = e.tween(0, 1, start + 12, 18, "in_out_back");
     const axis = (key: "x" | "y") =>
       burst
         .mul(far[key] - centre[key])
@@ -67,8 +67,8 @@ export function rebuild(): Drawing[] {
         width: half,
         height: half / 2,
         anchor: [half / 2, half / 4],
-        position: vec2(axis("x"), axis("y")),
-        rotation: tween(0, index % 2 ? 140 : -140, start, 10, ease.outCubic).mul(lock.oneMinus()),
+        position: e.vec2(axis("x"), axis("y")),
+        rotation: e.tween(0, index % 2 ? 140 : -140, start, 10, "out_cubic").mul(lock.oneMinus()),
       },
       { fill: palette.orange, opacity: between(start, beats.rest) },
     );

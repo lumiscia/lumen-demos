@@ -1,5 +1,5 @@
-import { nodes as n, vec2 } from "@lumiscia/lumen-sdk";
-import type { Num } from "@lumiscia/lumen-sdk";
+import { nodes as n, expressions as e } from "@lumiscia/lumen-shared";
+import type { Num } from "@lumiscia/lumen-shared";
 import { ramp } from "../../lib/clock.js";
 import type { Drawing } from "../../lib/draw.js";
 
@@ -25,8 +25,8 @@ export interface Group {
 /** Draws `drawings`, laid out in the group's local pixels, where the group is. */
 export function grouped(group: Group, drawings: Drawing[]): Drawing {
   return n.merge_2d({
-    position: vec2(group.x, group.y),
-    scale: vec2(group.scale, group.scale),
+    position: e.vec2(group.x, group.y),
+    scale: e.vec2(group.scale, group.scale),
     drawings,
   });
 }

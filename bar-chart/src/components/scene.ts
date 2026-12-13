@@ -1,4 +1,4 @@
-import { nodes as n, type NodeValue } from "@lumiscia/lumen-sdk";
+import { nodes as n, type NodeValue } from "@lumiscia/lumen-shared";
 
 import { sceneShader } from "../shaders/scene.js";
 import { H, SPLIT, W } from "../theme.js";

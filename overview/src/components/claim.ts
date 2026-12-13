@@ -1,4 +1,4 @@
-import { nodes as n } from "@lumiscia/lumen-sdk";
+import { nodes as n } from "@lumiscia/lumen-shared";
 
 import { BLACK, MONO, MONO_ADVANCE, SMALL, W, WHITE } from "../theme.js";
 import { stack, type Layer } from "./layers.js";

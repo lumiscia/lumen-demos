@@ -1,4 +1,4 @@
-import { frame, nodes as n } from "@lumiscia/lumen-sdk";
+import { expressions as e, nodes as n } from "@lumiscia/lumen-shared";
 
 import { group, type Raster, type Scene } from "../lib/nodes.js";
 import { DEPTH_FAR, atmosphereShader } from "../shaders/atmosphere.js";
@@ -33,7 +33,7 @@ export function stage(): Raster {
     scene: group(view, ...lights(), land(), strip(), trail(), robot()),
   });
   return {
-    ...atmosphereShader.node({ ...SKY, phase: frame.mul((2 * Math.PI) / FRAMES) }),
+    ...atmosphereShader.node({ ...SKY, phase: e.frame.mul((2 * Math.PI) / FRAMES) }),
     inputs: { source: [render.out.color, render.out.depth], camera: view },
   };
 }

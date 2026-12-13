@@ -1,4 +1,4 @@
-import { frame, random, vec2, type Expr } from "@lumiscia/lumen-sdk";
+import { expressions as e, type Expr } from "@lumiscia/lumen-shared";
 
 import { draw, filled, path, rect, stroked, type Drawing } from "../components/draw.js";
 import { headline } from "../components/headline.js";
@@ -20,22 +20,22 @@ const NAME = (seed: number): string => String(seed).padStart(4, "0");
 /** Ten variants of the picture in a sheet, each re-rolled on `step`. */
 function sheet(step: Expr<number>): Layer {
   // Every roll moves the light on, so each tile shows a different piece of it.
-  const { light } = field(190, 23, step.mul(3.7).add(frame.mul(0.03)));
+  const { light } = field(190, 23, step.mul(3.7).add(e.frame.mul(0.03)));
   const forms: Drawing[] = [];
   const lines: Drawing[] = [];
   const names: Layer[] = [];
   for (let i = 0; i < 10; i += 1) {
     const cx = MARGIN + (i % 5) * (TILE + TILE_GAP) + TILE / 2;
     const cy = TILES_TOP + Math.floor(i / 5) * (TILE + 20) + TILE / 2;
-    const size = random(i, step).mul(0.16).add(0.36);
+    const size = e.random(i, step).mul(0.16).add(0.36);
     const outline = path(form(i * 3 + 1), {
       position: [cx, cy],
-      scale: vec2(size, size),
-      rotation: random(i + 40, step).mul(360),
+      scale: e.vec2(size, size),
+      rotation: e.random(i + 40, step).mul(360),
     });
     // A tile is boxed and named when it lands, and filled two frames later.
-    const landed = flag(frame.gte(2 + i * 2));
-    const filledIn = flag(frame.gte(4 + i * 2));
+    const landed = flag(e.frame.gte(2 + i * 2));
+    const filledIn = flag(e.frame.gte(4 + i * 2));
     const corner = [cx - TILE / 2, cy - TILE / 2] as const;
     forms.push(filled(outline, WHITE, { opacity: filledIn }));
     lines.push(
@@ -96,6 +96,6 @@ export const generate: Shot = {
       split: 8,
       scan: 0.1,
     });
-    return pick(flag(frame.gte(over)), sheeted, flood);
+    return pick(flag(e.frame.gte(over)), sheeted, flood);
   },
 };

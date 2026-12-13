@@ -1,4 +1,4 @@
-import { nodes as n, type NodeValue, type Paint } from "@lumiscia/lumen-sdk";
+import { nodes as n, type NodeValue, type Paint } from "@lumiscia/lumen-shared";
 
 import { CLEAR } from "../theme.js";
 

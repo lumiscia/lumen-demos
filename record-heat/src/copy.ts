@@ -1,4 +1,4 @@
-import { nodes as n } from "@lumiscia/lumen-sdk";
+import { nodes as n } from "@lumiscia/lumen-shared";
 
 import type { Raster } from "./components/draw.js";
 import { LATEST, RECENT_RUN, RECORD } from "./facts.js";

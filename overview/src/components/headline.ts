@@ -1,4 +1,4 @@
-import { ease, tween } from "@lumiscia/lumen-sdk";
+import { expressions as e } from "@lumiscia/lumen-shared";
 
 import { textWidth } from "../lib/fonts.js";
 import { HEAVY, MARGIN, WHITE } from "../theme.js";
@@ -17,7 +17,7 @@ export function headline(to: string, from?: string): Layer {
     return text({ ...line, content: `${to} it.`, baseline: BASE });
   }
   const after = (word: string): number => MARGIN + textWidth(`${word} `, SIZE, HEAVY);
-  const up = tween(0, 1, 0, ROLL, ease.outExpo);
+  const up = e.tween(0, 1, 0, ROLL, "out_expo");
   const lift = SIZE * 1.2;
   const verbs = stack(
     text({ ...line, content: from, baseline: up.mul(-lift).add(BASE), motion_blur: 180 }),
@@ -35,7 +35,7 @@ export function headline(to: string, from?: string): Layer {
     text({
       ...line,
       content: "it.",
-      x: tween(after(from), after(to), 0, ROLL, ease.outExpo),
+      x: e.tween(after(from), after(to), 0, ROLL, "out_expo"),
       baseline: BASE,
     }),
   );

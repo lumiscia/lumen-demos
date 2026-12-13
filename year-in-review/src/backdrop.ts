@@ -1,4 +1,4 @@
-import { frame, pow, vec2, when } from "@lumiscia/lumen-sdk";
+import { expressions as e } from "@lumiscia/lumen-shared";
 
 import { TALLY, TOP, YEAR } from "./camera.js";
 import { clear, type Layer } from "./components/layers.js";
@@ -36,15 +36,15 @@ const GROUND = groundShader({ palettes: PALETTES, blobs: BLOBS, tint: MINT.accen
  * dive the list's cherry ground starts out in the tally's magenta.
  */
 export function backdrop(lens: Lens): Layer {
-  const before = frame.lt(CUT);
+  const before = e.frame.lt(CUT);
   return {
     ...GROUND.node({
-      cam: vec2(lens.x(frame).mul(DEPTH), lens.y(frame).mul(DEPTH)),
-      turn: lens.turn(frame).mul((0.7 * Math.PI) / 180),
-      zoom: pow(Math.E, lens.logZoom(frame).mul(0.6)),
-      base: when(before, 0, PALETTES.length - 1),
-      progress: when(before, eased(frame, at(1.5), 48), 0),
-      tint: when(before, 0, eased(frame, CUT, 30).oneMinus()),
+      cam: e.vec2(lens.x(e.frame).mul(DEPTH), lens.y(e.frame).mul(DEPTH)),
+      turn: lens.turn(e.frame).mul((0.7 * Math.PI) / 180),
+      zoom: e.pow(Math.E, lens.logZoom(e.frame).mul(0.6)),
+      base: e.when(before, 0, PALETTES.length - 1),
+      progress: e.when(before, eased(e.frame, at(1.5), 48), 0),
+      tint: e.when(before, 0, eased(e.frame, CUT, 30).oneMinus()),
     }),
     inputs: { source: clear() },
   };

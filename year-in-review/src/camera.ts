@@ -1,5 +1,5 @@
-import { when } from "@lumiscia/lumen-sdk";
-import type { Expr } from "@lumiscia/lumen-sdk";
+import { expressions as e } from "@lumiscia/lumen-shared";
+import type { Expr } from "@lumiscia/lumen-shared";
 
 import { lens, type Rig } from "./components/lens.js";
 import type { Point } from "./lib/geometry.js";
@@ -68,7 +68,7 @@ function overList(t: Expr<number>): Rig {
 
 export const LENS = lens((t) => {
   const [before, after] = [overTally(t), overList(t)];
-  const pick = (a: Expr<number>, b: Expr<number>) => when(t.lt(CUT), a, b);
+  const pick = (a: Expr<number>, b: Expr<number>) => e.when(t.lt(CUT), a, b);
   return {
     x: pick(before.x, after.x),
     y: pick(before.y, after.y),

@@ -1,4 +1,4 @@
-import { wgslShader } from "@lumiscia/lumen-sdk";
+import { wgslShader } from "@lumiscia/lumen-shared";
 
 /**
  * A cut-out sheet of `paint`: a vesica, a disc or a ring by `kind` 0, 1 or 2, with a hand-cut

@@ -1,4 +1,4 @@
-import { ease, sec, tween } from "@lumiscia/lumen-sdk";
+import { expressions as e } from "@lumiscia/lumen-shared";
 import { between } from "../../lib/clock.js";
 import type { Drawing } from "../../lib/draw.js";
 import { plus, times } from "../../lib/num.js";
@@ -32,23 +32,26 @@ function frame(index: number): Drawing[] {
   const stacked: Pose = { x: 70 + index * 14, y: 360 + index * 18, scale: 0.4 };
   const pose = render
     ? blend(
-        blend(targetPose, stacked, tween(0, 1, sec(born), sec(0.45), ease.inOutCubic)),
+        blend(targetPose, stacked, e.tween(0, 1, e.sec(born), e.sec(0.45), "in_out_cubic")),
         parked,
-        tween(0, 1, sec(drop(index)), sec(0.55), ease.inOutCubic),
+        e.tween(0, 1, e.sec(drop(index)), e.sec(0.55), "in_out_cubic"),
       )
     : parked;
   const moving: Pose = {
     x: plus(pose.x, conveyor()),
-    y: plus(pose.y, tween(0, lane - floor, sec(beats.encode - 0.6), sec(0.6), ease.inOutCubic)),
+    y: plus(
+      pose.y,
+      e.tween(0, lane - floor, e.sec(beats.encode - 0.6), e.sec(0.6), "in_out_cubic"),
+    ),
     scale: pose.scale,
   };
-  const visible = between(sec(born), sec(consumed(index) + 0.2));
+  const visible = between(e.sec(born), e.sec(consumed(index) + 0.2));
   const angle = angleAt(render ? born : 25 + index * 0.45);
   // Between keyframes only the square changes, so the rest of the frame thins out on its way in.
   const near = conveyed(encoderX - 420 - slot(index));
   const still = keyframe(index)
     ? visible
-    : times(visible, tween(0, 1, sec(near), sec(0.5), ease.outCubic).mul(-0.82).add(1));
+    : times(visible, e.tween(0, 1, e.sec(near), e.sec(0.5), "out_cubic").mul(-0.82).add(1));
   return [
     paper(moving, still),
     words(moving, { opacity: still }),

@@ -1,4 +1,4 @@
-import type { HexColor } from "@lumiscia/lumen-sdk";
+import { defineAssets, type HexColor } from "@lumiscia/lumen-shared";
 
 export const W = 1920;
 export const H = 1080;
@@ -39,8 +39,9 @@ export function faces(id: number): Faces {
 /** The box the three IDs measure out: its three faces as light falls on them. */
 export const BOX_FACES = { top: "#EEF2F8", right: "#BAC5DA", left: "#8693AE" } as const;
 
-export const SANS = "Inter";
-export const MONO = "Geist Mono";
+export const FONTS = defineAssets({ Inter: "font", "Geist Mono": "font" });
+export const SANS = FONTS.Inter;
+export const MONO = FONTS["Geist Mono"];
 
 /** Numbers set in the monospaced face, centred on their position. */
 export const NUMBER_STYLE = {

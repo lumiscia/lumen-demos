@@ -1,4 +1,4 @@
-import { nodes as n, vec3, type Expr } from "@lumiscia/lumen-sdk";
+import { expressions as e, nodes as n, type Expr } from "@lumiscia/lumen-shared";
 
 import type { Raster, Scene } from "../lib/nodes.js";
 import type { Point } from "../lib/space.js";
@@ -116,7 +116,7 @@ export function pictureFrame(f: PictureFrame, picture: Raster | "way out"): Scen
   const [pitch, yaw, roll] = f.rotation;
   return n.merge_3d({
     position: f.centre,
-    rotation: f.swing === undefined ? f.rotation : vec3(pitch, f.swing.add(yaw), roll),
+    rotation: f.swing === undefined ? f.rotation : e.vec3(pitch, f.swing.add(yaw), roll),
     objects: [moulding(f), mat(f), inside(f, picture)],
   });
 }

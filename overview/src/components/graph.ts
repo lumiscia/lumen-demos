@@ -1,14 +1,4 @@
-import {
-  ease,
-  frame,
-  hex,
-  mod,
-  nodes as n,
-  tween,
-  vec2,
-  when,
-  type Condition,
-} from "@lumiscia/lumen-sdk";
+import { expressions as e, nodes as n, type Condition } from "@lumiscia/lumen-shared";
 
 import { flag } from "../lib/signals.js";
 import { BLACK, DIM, MARGIN, MONO, MONO_ADVANCE, WHITE } from "../theme.js";
@@ -81,14 +71,14 @@ export function graph({ lit, land, feed }: GraphOptions): Layer {
       font_family: MONO,
       font_weight: 500,
       font_size: LABEL,
-      color: when(lit(i), hex(BLACK), hex(WHITE)),
-      position: vec2(x + PAD, tween(y + inset + 26, y + inset, at(i), 8, ease.outBack)),
+      color: e.when(lit(i), e.hex(BLACK), e.hex(WHITE)),
+      position: e.vec2(x + PAD, e.tween(y + inset + 26, y + inset, at(i), 8, "out_back")),
       highlight: {
-        paint: when(lit(i), hex(WHITE), hex("#242424")),
+        paint: e.when(lit(i), e.hex(WHITE), e.hex("#242424")),
         padding: [PAD, inset],
         radius: 12,
       },
-      opacity: flag(frame.gte(at(i))),
+      opacity: flag(e.frame.gte(at(i))),
       font_features: { liga: 0, calt: 0 },
     }),
   );
@@ -101,14 +91,14 @@ export function graph({ lit, land, feed }: GraphOptions): Layer {
         ? [a.x + boxWidth(a.type), a.y + BOX_H / 2, b.x, b.y + BOX_H / 2]
         : [down, a.y + BOX_H, down, b.y];
     const drawn = Math.max(at(from), at(to)) + 6;
-    const along = mod(frame.add(FLOW - i * 3), FLOW).div(FLOW);
+    const along = e.mod(e.frame.add(FLOW - i * 3), FLOW).div(FLOW);
     return [
       stroked(path(`M ${x1} ${y1} L ${x2} ${y2}`), DIM, 3, {
-        opacity: flag(frame.gte(drawn - 6)),
-        trim_end: tween(0, 1, drawn - 6, 6, ease.outCubic),
+        opacity: flag(e.frame.gte(drawn - 6)),
+        trim_end: e.tween(0, 1, drawn - 6, 6, "out_cubic"),
       }),
       filled(circle(along.mul(x2 - x1).add(x1), along.mul(y2 - y1).add(y1), 10), WHITE, {
-        opacity: flag(frame.gte(drawn)),
+        opacity: flag(e.frame.gte(drawn)),
       }),
     ];
   });
@@ -127,10 +117,10 @@ export function graph({ lit, land, feed }: GraphOptions): Layer {
                 [feed[0], feed[1] + 20],
               ],
               color: DIM,
-              trim: tween(0, 1, at(OUTPUT) + 2, 10, ease.outCubic),
-              march: frame.mul(1.5),
+              trim: e.tween(0, 1, at(OUTPUT) + 2, 10, "out_cubic"),
+              march: e.frame.mul(1.5),
             }),
-            flag(frame.gte(at(OUTPUT))),
+            flag(e.frame.gte(at(OUTPUT))),
           ),
         ];
   return stack(draw(...wires), ...boxes, ...lead);

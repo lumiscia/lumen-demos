@@ -1,4 +1,4 @@
-import { ease, key, type EasingArg, type Expr, type Vec2 } from "@lumiscia/lumen-sdk";
+import { expressions as e, type EasingArg, type Expr, type Vec2 } from "@lumiscia/lumen-shared";
 
 import { FIRST_RELEASE, FRAMES, RESET_AT, TOSSES } from "../beats.js";
 import { boil } from "../lib/boil.js";
@@ -77,8 +77,8 @@ interface PoseKey {
 
 /** The hand's quick flicks after the first coin: up to release, back down to the rim. */
 const tosses: PoseKey[] = TOSSES.flatMap((at) => [
-  { at: at - 3, pose: LEAN, ease: ease.inQuad },
-  { at, pose: TOSS, ease: ease.outCubic },
+  { at: at - 3, pose: LEAN, ease: "in_quad" },
+  { at, pose: TOSS, ease: "out_cubic" },
 ]);
 
 /**
@@ -86,31 +86,33 @@ const tosses: PoseKey[] = TOSSES.flatMap((at) => [
  * back to the jar for the loop.
  */
 const KEYS: readonly PoseKey[] = [
-  { at: 0, pose: HOLD, ease: ease.inOutSine },
-  { at: 6, pose: HOLD, ease: ease.inOutSine },
-  { at: 13, pose: WIND, ease: ease.inQuad },
-  { at: FIRST_RELEASE, pose: RELEASE, ease: ease.outCubic },
-  { at: 24, pose: FOLLOW, ease: ease.inOutSine },
-  { at: 32, pose: LEAN, ease: ease.inOutSine },
+  { at: 0, pose: HOLD, ease: "in_out_sine" },
+  { at: 6, pose: HOLD, ease: "in_out_sine" },
+  { at: 13, pose: WIND, ease: "in_quad" },
+  { at: FIRST_RELEASE, pose: RELEASE, ease: "out_cubic" },
+  { at: 24, pose: FOLLOW, ease: "in_out_sine" },
+  { at: 32, pose: LEAN, ease: "in_out_sine" },
   ...tosses,
-  { at: 63, pose: LEAN, ease: ease.inOutSine },
-  { at: 65, pose: LEAN, ease: ease.inOutSine },
-  { at: 75, pose: STEP_BACK, ease: ease.outCubic },
-  { at: 88, pose: WATCH, ease: ease.inOutSine },
-  { at: 136, pose: LOOK_UP, ease: ease.inOutCubic },
-  { at: 152, pose: PROUD_OVER, ease: ease.inOutSine },
-  { at: 162, pose: PROUD, ease: ease.inOutSine },
-  { at: 187, pose: PROUD_BREATH, ease: ease.inOutSine },
-  { at: RESET_AT, pose: PROUD, ease: ease.inOutSine },
-  { at: 227, pose: STEP_IN, ease: ease.inOutSine },
-  { at: FRAMES, pose: HOLD, ease: ease.linear },
+  { at: 63, pose: LEAN, ease: "in_out_sine" },
+  { at: 65, pose: LEAN, ease: "in_out_sine" },
+  { at: 75, pose: STEP_BACK, ease: "out_cubic" },
+  { at: 88, pose: WATCH, ease: "in_out_sine" },
+  { at: 136, pose: LOOK_UP, ease: "in_out_cubic" },
+  { at: 152, pose: PROUD_OVER, ease: "in_out_sine" },
+  { at: 162, pose: PROUD, ease: "in_out_sine" },
+  { at: 187, pose: PROUD_BREATH, ease: "in_out_sine" },
+  { at: RESET_AT, pose: PROUD, ease: "in_out_sine" },
+  { at: 227, pose: STEP_IN, ease: "in_out_sine" },
+  { at: FRAMES, pose: HOLD, ease: "linear" },
 ];
 
 /** Where the near hand is, in scene units. */
-export const hand: Expr<Vec2> = track(KEYS.map((k) => key(k.at, k.pose.nearHand, k.ease)));
+export const hand: Expr<Vec2> = track(KEYS.map((k) => e.key(k.at, k.pose.nearHand, k.ease)));
 
 /** The stick figure, morphing pose to pose point by point. */
 export const figure = (): Drawing =>
   ink(
-    boil((variant) => track(KEYS.map((k) => key(k.at, sketch(k.pose).data(variant, 11), k.ease)))),
+    boil((variant) =>
+      track(KEYS.map((k) => e.key(k.at, sketch(k.pose).data(variant, 11), k.ease))),
+    ),
   );

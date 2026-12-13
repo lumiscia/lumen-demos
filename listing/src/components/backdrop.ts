@@ -1,5 +1,3 @@
-import { ease } from "@lumiscia/lumen-sdk";
-
 import { fill, rect, render, type Raster } from "../lib/draw.js";
 import { enter } from "../lib/motion.js";
 import { H, SCRIM, SHADE, W } from "../theme.js";
@@ -12,9 +10,7 @@ import { CUE } from "../timing.js";
  */
 export function backdrop(): Raster {
   const top = H * 0.42;
-  const scrim = enter(CUE.scrim, 22, ease.inOutSine).sub(
-    enter(CUE.agentOut + 4, 13, ease.inOutSine),
-  );
+  const scrim = enter(CUE.scrim, 22, "in_out_sine").sub(enter(CUE.agentOut + 4, 13, "in_out_sine"));
   return render(
     fill(rect(0, top, W, H - top), SHADE),
     fill(rect(0, 0, W, H), SCRIM, { opacity: scrim.mul(0.5) }),

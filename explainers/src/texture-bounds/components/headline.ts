@@ -1,4 +1,4 @@
-import { inCubic, outBack, vec2 } from "@lumiscia/lumen-sdk";
+import { expressions as e } from "@lumiscia/lumen-shared";
 import { ramp } from "../../lib/clock.js";
 import { typeset, type Drawing } from "../../lib/draw.js";
 import { plus, times } from "../../lib/num.js";
@@ -23,8 +23,8 @@ const lines: readonly Line[] = [
 /** Lines rise in with overshoot and lift out together, clearing before the next pair arrives. */
 export function headline(): Drawing[] {
   return lines.map((line) => {
-    const rise = outBack(ramp(line.enter, 0.5));
-    const lift = line.exit === undefined ? 0 : inCubic(ramp(line.exit, 0.22));
+    const rise = e.out_back(ramp(line.enter, 0.5));
+    const lift = line.exit === undefined ? 0 : e.in_cubic(ramp(line.exit, 0.22));
     return typeset(
       {
         content: line.content,
@@ -32,7 +32,7 @@ export function headline(): Drawing[] {
         font_size: line.serif ? 124 : 104,
         font_weight: line.serif ? 400 : 600,
         letter_spacing: line.serif ? 0 : -4,
-        position: vec2(
+        position: e.vec2(
           line.x,
           plus(line.serif ? 70 : 84, rise.oneMinus().mul(60), times(lift, -50)),
         ),

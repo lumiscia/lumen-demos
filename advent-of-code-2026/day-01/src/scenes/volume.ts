@@ -1,14 +1,10 @@
 import {
-  ease,
-  frame,
+  expressions as e,
   nodes as n,
-  tween,
-  vec2,
-  when,
   type Expr,
   type HexColor,
   type Num,
-} from "@lumiscia/lumen-sdk";
+} from "@lumiscia/lumen-shared";
 
 import {
   during,
@@ -43,7 +39,7 @@ const at = (a: Num, b: Num, c: Num): Point => [
 
 /** Each winner's side in pixels, growing from 0 over its turn. */
 const grown = (k: Place): Expr<number> =>
-  tween(0, WINNERS[k] * UNIT, SIDES[k].at, SIDES[k].frames, ease.inOutCubic);
+  e.tween(0, WINNERS[k] * UNIT, SIDES[k].at, SIDES[k].frames, "in_out_cubic");
 const A = grown(0);
 const B = grown(1);
 const C = grown(2);
@@ -70,7 +66,7 @@ const rule = (k: Place, draw: (u: number) => [Point, Point]): Drawing[] =>
   Array.from({ length: Math.floor((WINNERS[k] - 1) / GRID) }, (_, j) => {
     const u = (j + 1) * GRID * UNIT;
     const [from, to] = draw(u);
-    return line(from, to, OUTLINE, 1.5, when(grown(k).gte(u), 0.28, 0));
+    return line(from, to, OUTLINE, 1.5, e.when(grown(k).gte(u), 0.28, 0));
   });
 
 /** Where each side's edge runs, and where its label sits beside it. */
@@ -89,8 +85,8 @@ const label = (k: Place): Raster => {
     content: String(WINNERS[k]),
     font_size: 40,
     color: faces(WINNERS[k]).front,
-    position: vec2(num(x).add(dx), num(y).add(dy)),
-    opacity: tween(0, 1, SIDES[k].at, 10),
+    position: e.vec2(num(x).add(dx), num(y).add(dy)),
+    opacity: e.tween(0, 1, SIDES[k].at, 10),
   });
 };
 
@@ -115,7 +111,7 @@ export function volume(): Raster {
           EDGES[k].to,
           faces(WINNERS[k]).front,
           9,
-          when(frame.gte(SIDES[k].at), 1, 0),
+          e.when(e.frame.gte(SIDES[k].at), 1, 0),
         ),
       ),
     ),

@@ -1,4 +1,4 @@
-import { ease, nodes as n, round, vec2 } from "@lumiscia/lumen-sdk";
+import { nodes as n, expressions as e } from "@lumiscia/lumen-shared";
 import { ramp } from "../../lib/clock.js";
 import { rect, typeset, type Layer } from "../../lib/draw.js";
 import { times } from "../../lib/num.js";
@@ -23,14 +23,14 @@ export function meter(): Layer[] {
         position: [track.x, track.y],
         width: track.width,
         height: 14,
-        scale: vec2(times(value, ease(ease.outCubic, ramp(0, 0.8))), 1),
+        scale: e.vec2(times(value, e.ease("out_cubic", ramp(0, 0.8))), 1),
       },
       { fill: palette.ink },
     ),
     // A `text` node, since the figure changes every frame; it is placed by its right edge.
     n.text({
       ...label,
-      content: round(times(value, 100)),
+      content: e.round(times(value, 100)),
       color: palette.ink,
       position: [380, 988],
       alignment_horizontal: "right",

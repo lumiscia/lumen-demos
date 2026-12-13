@@ -1,4 +1,4 @@
-import { nodes as n, type HexColor } from "@lumiscia/lumen-sdk";
+import { nodes as n, type HexColor } from "@lumiscia/lumen-shared";
 
 import { group, leafy, type Scene } from "../lib/nodes.js";
 import { pick, spread } from "../lib/random.js";

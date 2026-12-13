@@ -1,4 +1,4 @@
-import { nodes as n, type Num } from "@lumiscia/lumen-sdk";
+import { nodes as n, type Num } from "@lumiscia/lumen-shared";
 
 import type { Raster, Scene } from "../lib/nodes.js";
 import type { Point } from "../lib/space.js";

@@ -1,12 +1,12 @@
 import {
+  expressions as e,
   nodes as n,
-  vec2,
   type Arg,
   type Expr,
   type NodeValue,
   type Num,
   type Vec2,
-} from "@lumiscia/lumen-sdk";
+} from "@lumiscia/lumen-shared";
 
 import { INK, LINE, type Hex } from "../theme.js";
 
@@ -17,7 +17,7 @@ export const group = (...drawings: Drawing[]): Drawing => n.merge_2d({ drawings 
 
 /** `drawings` with their origin at `position`, scaled about it by `size`. */
 export const placed = (position: Vec2 | Expr<Vec2>, size: Num, ...drawings: Drawing[]): Drawing =>
-  n.merge_2d({ position, scale: vec2(size, size), drawings });
+  n.merge_2d({ position, scale: e.vec2(size, size), drawings });
 
 export interface InkOptions {
   readonly width?: number;

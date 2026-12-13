@@ -1,15 +1,13 @@
 import {
   Expr,
-  frame,
+  expressions as e,
   nodes as n,
-  when,
   type NodeProps,
   type NodeValue,
   type Num,
   type Paint,
   type Vec2,
-  vec2,
-} from "@lumiscia/lumen-sdk";
+} from "@lumiscia/lumen-shared";
 
 export type Raster = NodeValue<"raster">;
 export type Drawing = NodeValue<"drawing">;
@@ -19,7 +17,7 @@ type FillProps = Omit<NodeProps<"fill_2d">, "geometry" | "paint">;
 
 /** A rectangle's outline from its top left corner. */
 export const rect = (x: Num, y: Num, width: Num, height: Num, radius = 0): Geometry =>
-  n.shape_2d({ position: vec2(x, y), width, height, border_radius: radius });
+  n.shape_2d({ position: e.vec2(x, y), width, height, border_radius: radius });
 
 /** A circle's outline around `centre`. */
 export function circle(centre: Vec2 | Expr<Vec2>, diameter: number): Geometry {
@@ -45,6 +43,6 @@ export const stack = (...layers: Raster[]): Raster => n.multimerge({ layers });
 /** `layer` from frame `from` until `to`, and nothing evaluated outside them. */
 export const during = (from: number, to: number, layer: Raster): Raster =>
   n.switch({
-    selected_layer: when(frame.gte(from).and(frame.lt(to)), 1, 0),
+    selected_layer: e.when(e.frame.gte(from).and(e.frame.lt(to)), 1, 0),
     layers: [n.background({ paint: "#00000000" }), layer],
   });

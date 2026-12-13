@@ -1,4 +1,4 @@
-import { nodes as n, type Expr } from "@lumiscia/lumen-sdk";
+import { nodes as n, type Expr } from "@lumiscia/lumen-shared";
 
 import { pictureFrame, pictureSize, type PictureFrame } from "../components/frame.js";
 import { contours, dots, rays, STILL } from "../components/sky.js";

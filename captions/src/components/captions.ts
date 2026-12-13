@@ -1,14 +1,9 @@
 import {
-  ease,
-  frame,
-  hex,
+  expressions as e,
   nodes as n,
-  tween,
-  vec2,
-  when,
   type ExpressionInput,
   type TextSpan,
-} from "@lumiscia/lumen-sdk";
+} from "@lumiscia/lumen-shared";
 
 import { stack, type Raster } from "../lib/raster.js";
 import { ACCENT, CAPTION_FONT, CLEAR, HOT, INK, W, WHITE } from "../theme.js";
@@ -25,16 +20,16 @@ const STROKE = 8;
 
 /** A word outlined in ink, or on a pill while it is being said; `from` is the chunk's start. */
 function wordSpan(word: CaptionWord, from: number): ExpressionInput<TextSpan> {
-  const said = frame.gte(word.start - from).and(frame.lt(word.end - from));
+  const said = e.frame.gte(word.start - from).and(e.frame.lt(word.end - from));
   return {
     text: word.text,
     font_size: word.emphasis ? EMPHASIS_SIZE : SIZE,
     highlight: {
-      paint: when(said, hex(word.emphasis ? HOT : ACCENT), hex(CLEAR)),
+      paint: e.when(said, e.hex(word.emphasis ? HOT : ACCENT), e.hex(CLEAR)),
       padding: [18, 0],
       radius: 24,
     },
-    stroke: { paint: INK, width: when(said, 0, STROKE) },
+    stroke: { paint: INK, width: e.when(said, 0, STROKE) },
   };
 }
 
@@ -45,7 +40,7 @@ function chunkLine(chunk: CaptionChunk): Raster {
     return i === 0 ? [span] : [{ text: " ", letter_spacing: GAP }, span];
   });
   // Inside the clip, frames count from the chunk's start.
-  const pop = tween(0.7, 1, 0, 7, ease.outBack);
+  const pop = e.tween(0.7, 1, 0, 7, "out_back");
   const line = n.text({
     content,
     font_family: CAPTION_FONT,
@@ -60,9 +55,13 @@ function chunkLine(chunk: CaptionChunk): Raster {
     max_lines: 1,
     fit: "shrink",
     position: [W / 2, LINE_Y],
-    scale: vec2(pop, pop),
+    scale: e.vec2(pop, pop),
   });
-  return n.clip({ start: chunk.start, duration: chunk.end - chunk.start, source: line });
+  return n.clip({
+    start_frame: chunk.start,
+    range_end_frame: chunk.end - chunk.start,
+    source: line,
+  });
 }
 
 /** Every chunk, with a soft shadow under the lot so white text holds on bright footage. */

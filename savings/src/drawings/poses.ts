@@ -1,4 +1,4 @@
-import type { Vec2 } from "@lumiscia/lumen-sdk";
+import type { Vec2 } from "@lumiscia/lumen-shared";
 
 /** A stick figure's joints in scene units, facing right toward the jar. */
 export interface Pose {

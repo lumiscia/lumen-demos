@@ -1,5 +1,5 @@
-import { ease, expr, nodes as n, tween, vec2 } from "@lumiscia/lumen-sdk";
-import type { Num } from "@lumiscia/lumen-sdk";
+import { defineAssets, ease, expr, frame, nodes as n, tween, vec2 } from "@lumiscia/lumen-shared";
+import type { Num } from "@lumiscia/lumen-shared";
 import {
   background,
   colors,
@@ -13,6 +13,12 @@ import { disc, rectangle, render } from "../draw.js";
 import type { Box, Raster } from "../draw.js";
 import { animate } from "../track.js";
 
+const assets = defineAssets({
+  "media/veo-rain-street.mp4": "video",
+  "media/veo-serum.mp4": "video",
+  "media/veo-trail.mp4": "video",
+});
+
 const screen: Box = { x: 0, y: 0, width: spec.width, height: spec.height };
 
 const fadeIn = ({ start }: Run) => tween(0, 1, start, background.crossfade);
@@ -24,21 +30,21 @@ const coverage = (index: number): Num => {
 };
 
 /** One run of a source covering `box`, its time starting from the run's first frame. */
-const run = ({ file, start, frames, from, rate }: Run, box: Box): Raster =>
-  n.clip({
-    start,
-    duration: frames,
+const run = ({ file, start, frames, from, rate }: Run, box: Box): Raster => {
+  const video = n.media_in({
+    source: assets[`media/${file}` as keyof typeof assets],
+    range_start_frame: Math.round(from * 24),
+  });
+  return n.clip({
+    start_frame: start,
+    range_end_frame: frames,
     source: n.resize({
-      source: n.media_in({
-        kind: "video",
-        source: `media/${file}`,
-        range_start: Math.round(from * 24),
-        speed: rate,
-      }),
+      source: rate === 1 ? video : n.time_remap({ source: video, frame: frame.mul(rate) }),
       mode: "fill",
       ...box,
     }),
   });
+};
 
 /** Each run after the first fades in above the footage so far. */
 const footage = (): Raster => {
@@ -107,7 +113,7 @@ function overlayLayers(): Raster[] {
 
 /** Decoded footage, crossfaded and cropped natively, with flat layers composited over it. */
 export const create = () =>
-  composition(spec).addOutput(
+  composition(spec, assets).addOutput(
     n.multimerge({
       layers: [
         backdrop(spec, colors.ink),

@@ -1,4 +1,4 @@
-import { ease, sec, tween, vec2 } from "@lumiscia/lumen-sdk";
+import { expressions as e } from "@lumiscia/lumen-shared";
 import { between } from "../../lib/clock.js";
 import { path, rect, type Drawing } from "../../lib/draw.js";
 import { plus, times } from "../../lib/num.js";
@@ -18,11 +18,11 @@ import { beats, frameCount, seconds } from "../timing.js";
 /** The file card as it lands, and the square it folds back into. */
 const file = { x: 720, y: 405, width: 480, height: 270 } as const;
 const folded = { x: square.x * 2, y: square.y * 2, size: square.size * 2 } as const;
-const unfolding = tween(0, 1, sec(beats.unfold), sec(1), ease.inOutCubic);
+const unfolding = e.tween(0, 1, e.sec(beats.unfold), e.sec(1), "in_out_cubic");
 
 /** The file card unfolds into the playing film, then folds back into the square. */
 function cardShape() {
-  const fold = tween(0, 1, sec(beats.collapse + 1), sec(1.1), ease.inOutBack);
+  const fold = e.tween(0, 1, e.sec(beats.collapse + 1), e.sec(1.1), "in_out_back");
   const track = (small: number, full: number, end: number) =>
     unfolding
       .mul(full - small)
@@ -33,32 +33,32 @@ function cardShape() {
     y: track(file.y, 0, folded.y),
     width: track(file.width, canvas.width, folded.size),
     height: track(file.height, canvas.height, folded.size),
-    edge: tween(1, 0, sec(beats.unfold + 0.35), sec(0.65), ease.inCubic).add(
-      tween(0, 1, sec(beats.collapse + 1), sec(0.4), ease.outCubic),
-    ),
+    edge: e
+      .tween(1, 0, e.sec(beats.unfold + 0.35), e.sec(0.65), "in_cubic")
+      .add(e.tween(0, 1, e.sec(beats.collapse + 1), e.sec(0.4), "out_cubic")),
   };
 }
 
 export function fileCard(): Drawing[] {
   const card = cardShape();
-  const pop = tween(0, 1, sec(beats.file + 0.6), sec(0.5), ease.outBack);
-  const visible = between(sec(beats.file + 0.6), sec(beats.collapse + 2.2));
+  const pop = e.tween(0, 1, e.sec(beats.file + 0.6), e.sec(0.5), "out_back");
+  const visible = between(e.sec(beats.file + 0.6), e.sec(beats.collapse + 2.2));
   const outline = {
     width: card.width,
     height: card.height,
-    anchor: vec2(card.width.mul(0.5), card.height.mul(0.5)),
-    scale: vec2(pop, pop),
+    anchor: e.vec2(card.width.mul(0.5), card.height.mul(0.5)),
+    scale: e.vec2(pop, pop),
   };
-  const named = between(sec(beats.file + 0.9), sec(beats.unfold + 0.3))
-    .mul(tween(0, 1, sec(beats.file + 0.9), sec(0.3), ease.outCubic))
-    .mul(tween(1, 0, sec(beats.unfold), sec(0.3), ease.inCubic));
+  const named = between(e.sec(beats.file + 0.9), e.sec(beats.unfold + 0.3))
+    .mul(e.tween(0, 1, e.sec(beats.file + 0.9), e.sec(0.3), "out_cubic"))
+    .mul(e.tween(1, 0, e.sec(beats.unfold), e.sec(0.3), "in_cubic"));
   return [
     rect(
-      { ...outline, position: vec2(card.x.add(14), card.y.add(14)) },
+      { ...outline, position: e.vec2(card.x.add(14), card.y.add(14)) },
       { fill: palette.ink, opacity: visible.mul(card.edge) },
     ),
     rect(
-      { ...outline, position: vec2(card.x, card.y) },
+      { ...outline, position: e.vec2(card.x, card.y) },
       { fill: palette.paper, stroke: palette.ink, width: card.edge.mul(2), opacity: visible },
     ),
     path(
@@ -71,17 +71,17 @@ export function fileCard(): Drawing[] {
 
 /** A timeline along the bottom edge, ticking off each frame as it plays. */
 function scrubber(): Drawing[] {
-  const ending = tween(1, 0, sec(beats.collapse), sec(0.4), ease.inCubic);
+  const ending = e.tween(1, 0, e.sec(beats.collapse), e.sec(0.4), "in_cubic");
   return [
     rect(
       {
         position: [0, 1068],
-        width: tween(0, canvas.width, sec(beats.play), sec(streamEnd - beats.play), ease.linear),
+        width: e.tween(0, canvas.width, e.sec(beats.play), e.sec(streamEnd - beats.play), "linear"),
         height: 6,
       },
       {
         fill: palette.ink,
-        opacity: between(sec(beats.play), sec(beats.collapse + 0.4)).mul(ending),
+        opacity: between(e.sec(beats.play), e.sec(beats.collapse + 0.4)).mul(ending),
       },
     ),
     ...Array.from({ length: frameCount }, (_, index) => {
@@ -90,7 +90,7 @@ function scrubber(): Drawing[] {
         { position: [index * 120 + 4, tall ? 1040 : 1052], width: 6, height: tall ? 28 : 16 },
         {
           fill: tall ? palette.orange : palette.ink,
-          opacity: between(sec(playbackTime(index)), sec(beats.collapse + 0.4)).mul(ending),
+          opacity: between(e.sec(playbackTime(index)), e.sec(beats.collapse + 0.4)).mul(ending),
         },
       );
     }),
@@ -99,7 +99,7 @@ function scrubber(): Drawing[] {
 
 /** The encoded film plays full frame; then everything folds back into the square that started it. */
 export function playback(): Drawing[] {
-  const playing = between(sec(beats.unfold + 0.35), sec(beats.collapse + 2.2));
+  const playing = between(e.sec(beats.unfold + 0.35), e.sec(beats.collapse + 2.2));
   // The artwork rides the card as it unfolds, then holds full frame while the card folds away.
   const view: Pose = {
     x: unfolding.oneMinus().mul(file.x),
@@ -109,42 +109,45 @@ export function playback(): Drawing[] {
   const half = square.size / 2;
   const home = { x: hero.x + square.x + half, y: hero.y + square.y + half };
   const settled = { x: folded.x + folded.size / 2, y: folded.y + folded.size / 2 };
-  const returning = tween(
+  const returning = e.tween(
     0,
     1,
-    sec(beats.collapse + 2.1),
-    sec(beats.lift - beats.collapse - 2.1),
-    ease.inOutCubic,
+    e.sec(beats.collapse + 2.1),
+    e.sec(beats.lift - beats.collapse - 2.1),
+    "in_out_cubic",
   );
   return [
     words(view, {
       opacity: playing
-        .mul(tween(0, 1, sec(beats.unfold + 0.35), sec(0.65), ease.outCubic))
-        .mul(tween(1, 0, sec(beats.collapse + 0.3), sec(0.7), ease.inCubic)),
-      shift: tween(-80, 0, sec(beats.unfold + 0.35), sec(0.5), ease.outCubic).add(
-        tween(0, 560, sec(beats.collapse + 0.3), sec(0.8), ease.inCubic),
-      ),
+        .mul(e.tween(0, 1, e.sec(beats.unfold + 0.35), e.sec(0.65), "out_cubic"))
+        .mul(e.tween(1, 0, e.sec(beats.collapse + 0.3), e.sec(0.7), "in_cubic")),
+      shift: e
+        .tween(-80, 0, e.sec(beats.unfold + 0.35), e.sec(0.5), "out_cubic")
+        .add(e.tween(0, 560, e.sec(beats.collapse + 0.3), e.sec(0.8), "in_cubic")),
     }),
     imprint(view, {
       opacity: playing,
-      reveal: tween(0, 1, sec(beats.unfold + 0.9), sec(0.6), ease.outCubic).mul(
-        tween(1, 0, sec(beats.collapse), sec(0.5), ease.inOutCubic),
-      ),
+      reveal: e
+        .tween(0, 1, e.sec(beats.unfold + 0.9), e.sec(0.6), "out_cubic")
+        .mul(e.tween(1, 0, e.sec(beats.collapse), e.sec(0.5), "in_out_cubic")),
     }),
     heroSquare(view, {
-      opacity: between(sec(beats.unfold + 0.35), sec(beats.collapse + 2.1)),
-      grow: times(tween(0, 1, sec(beats.unfold + 0.35), sec(0.5), ease.outBack), playbackPulse()),
+      opacity: between(e.sec(beats.unfold + 0.35), e.sec(beats.collapse + 2.1)),
+      grow: times(
+        e.tween(0, 1, e.sec(beats.unfold + 0.35), e.sec(0.5), "out_back"),
+        playbackPulse(),
+      ),
     }),
     // The square settles back where the film began, then lifts away as the reel moves on.
     block(
       returning.mul(home.x - settled.x).add(settled.x),
       plus(
         returning.mul(home.y - settled.y),
-        tween(0, -300 - home.y, sec(beats.lift), sec(seconds - beats.lift), ease.inBack),
+        e.tween(0, -300 - home.y, e.sec(beats.lift), e.sec(seconds - beats.lift), "in_back"),
         settled.y,
       ),
       returning.mul(-square.size).add(folded.size),
-      { opacity: between(sec(beats.collapse + 2.1), sec(seconds + 0.1)) },
+      { opacity: between(e.sec(beats.collapse + 2.1), e.sec(seconds + 0.1)) },
     ),
     ...scrubber(),
     ...playbackStream(),

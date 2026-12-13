@@ -1,3 +1,5 @@
+import { defineAssets } from "@lumiscia/lumen-shared";
+
 export const W = 1920;
 export const H = 1080;
 export const FPS = 60;
@@ -16,9 +18,15 @@ export const PINK = "#f6456a";
 export const BLUE = "#7d9bff";
 export const CLEAR = "#00000000";
 
-export const SANS = "Geist";
-export const MONO = "Geist Mono";
-export const SERIF = "Instrument Serif";
+export const FONTS = defineAssets({
+  Geist: "font",
+  "Geist Mono": "font",
+  "Instrument Serif": "font",
+});
+export type Font = (typeof FONTS)[keyof typeof FONTS];
+export const SANS = FONTS.Geist;
+export const MONO = FONTS["Geist Mono"];
+export const SERIF = FONTS["Instrument Serif"];
 /** Weight of the big lines. */
 export const HEAVY = 600;
 /** A Geist Mono character is this share of its font size wide. */

@@ -1,13 +1,4 @@
-import {
-  ease,
-  frame,
-  key,
-  keyframes,
-  nodes as n,
-  tween,
-  type Expr,
-  type Num,
-} from "@lumiscia/lumen-sdk";
+import { expressions as e, nodes as n, type Expr, type Num } from "@lumiscia/lumen-shared";
 
 import { between, flag, pulse } from "../lib/signals.js";
 import { H, W } from "../theme.js";
@@ -43,7 +34,7 @@ export function move(source: Raster, options: MoveOptions): Layer {
 
 /** `source` flying in from `from`, in frame widths and heights, over `frames` from frame 0. */
 export function arrive(source: Raster, from: readonly [number, number], frames: number): Layer {
-  const left = tween(1, 0, 0, frames, ease.outExpo);
+  const left = e.tween(1, 0, 0, frames, "out_expo");
   return move(source, { x: left.mul(from[0] * W), y: left.mul(from[1] * H), blur: 200 });
 }
 
@@ -66,9 +57,9 @@ export function slam(source: Raster, at: number, options: SlamOptions = {}): Lay
   const frames = options.frames ?? 8;
   const moved = move(source, {
     ...(options.pivot === undefined ? {} : { pivot: options.pivot }),
-    scale: tween(options.from ?? 1.2, 1, at, frames, ease.outExpo),
+    scale: e.tween(options.from ?? 1.2, 1, at, frames, "out_expo"),
   });
-  return zoom(moved, tween(options.blur ?? 0.3, 0, at, frames, ease.outCubic), options.pivot);
+  return zoom(moved, e.tween(options.blur ?? 0.3, 0, at, frames, "out_cubic"), options.pivot);
 }
 
 /** `source` kicked toward the camera on each of `hits`, by `amount` of its size. */
@@ -102,13 +93,13 @@ export function snaps(rest: number, steps: readonly Step[], end = 0, move = SNAP
   let from = rest;
   const keys = steps.flatMap(([hit, value, creep = 0], i) => {
     const next = steps[i + 1]?.[0] ?? Math.max(end, hit + move);
-    const leave = key(hit, from, ease.outExpo);
+    const leave = e.key(hit, from, "out_expo");
     from = value + creep * (next - hit - move);
-    return [leave, key(hit + move, value, creep === 0 ? "hold" : "linear")];
+    return [leave, e.key(hit + move, value, creep === 0 ? "hold" : "linear")];
   });
   const last = steps.at(-1);
-  const rested = last === undefined ? [] : [key(Math.max(end, last[0] + move) + 1, from, "hold")];
-  return keyframes(frame, key(-1, rest, "hold"), ...keys, ...rested);
+  const rested = last === undefined ? [] : [e.key(Math.max(end, last[0] + move) + 1, from, "hold")];
+  return e.keyframes(e.frame, e.key(-1, rest, "hold"), ...keys, ...rested);
 }
 
 /** Frames of a snap that move far enough to smear: it eases out, so the rest are all but still. */

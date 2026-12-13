@@ -46,7 +46,7 @@ pnpm install
 pnpm --filter ./launch render
 ```
 
-Each composition package is a script: `src/main.ts` builds the film with [`@lumiscia/lumen-sdk`](https://github.com/lumiscia/lumen-oss/tree/main/packages/lumen-sdk) and renders it with `@lumiscia/lumen-cli`, which runs the `lumen` binary with FFmpeg linked in. Rendering needs a GPU with Vulkan on Linux or Metal on macOS.
+Each composition package is a script: `src/main.ts` builds the film with [`@lumiscia/lumen-shared`](https://github.com/lumiscia/lumen-oss/tree/main/packages/lumen-shared) and renders it with `@lumiscia/lumen-cli`, which runs the `lumen` binary with FFmpeg linked in. Rendering needs a GPU with Vulkan on Linux or Metal on macOS.
 
 From a composition's directory, or with `pnpm --filter ./<dir>`:
 

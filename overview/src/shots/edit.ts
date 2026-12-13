@@ -1,4 +1,4 @@
-import { ease, frame, hex, nodes as n, tween, when } from "@lumiscia/lumen-sdk";
+import { expressions as e, nodes as n } from "@lumiscia/lumen-shared";
 
 import { black, pick, stack, type Layer } from "../components/layers.js";
 import { arrow } from "../components/marks.js";
@@ -18,13 +18,14 @@ import {
   SERIF,
   W,
   WHITE,
+  type Font,
   type Hex,
 } from "../theme.js";
 import { beat } from "../track.js";
 import type { Shot } from "./shot.js";
 
 interface Look {
-  readonly family: string;
+  readonly family: Font;
   readonly weight: number;
   readonly size: number;
   readonly color: Hex;
@@ -110,7 +111,7 @@ export const edit: Shot = {
       position: [x + 4 * size * MONO_ADVANCE, first + 3 * pitch],
       alignment_vertical: "baseline",
       highlight: {
-        paint: when(pulse(changes, 3).gt(0.01), hex(ORANGE), hex(WHITE)),
+        paint: e.when(pulse(changes, 3).gt(0.01), e.hex(ORANGE), e.hex(WHITE)),
         padding: [16, 8],
       },
       font_features: { liga: 0, calt: 0 },
@@ -122,8 +123,8 @@ export const edit: Shot = {
         [W / 2 + 760, BASE + 200],
         [W / 2 + 560, BASE + 80],
       ],
-      trim: tween(0, 1, 2, 12, ease.outCubic),
-      march: frame.mul(1.5),
+      trim: e.tween(0, 1, 2, 12, "out_cubic"),
+      march: e.frame.mul(1.5),
     });
     const whole = stack(
       black(),

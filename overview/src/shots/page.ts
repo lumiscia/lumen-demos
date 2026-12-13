@@ -1,4 +1,4 @@
-import { ease, floor, frame, tween, vec2 } from "@lumiscia/lumen-sdk";
+import { expressions as e } from "@lumiscia/lumen-shared";
 
 import { cells } from "../components/cells.js";
 import { FRAGMENT, HELD, PIVOT, X, Y, claimOnPage } from "../components/claim.js";
@@ -25,7 +25,7 @@ export const page: Shot = {
         cy: H / 2,
         form: morph([3, 6, 2], 22, 8),
         scale: 2.3,
-        rotation: frame.mul(1.6),
+        rotation: e.frame.mul(1.6),
         echoes: 6,
         flow: 0.04,
       }),
@@ -37,20 +37,20 @@ export const page: Shot = {
         source,
         size: SMALL,
         offset: offsetOf(source, '"type":"fractal_noise"'),
-        scroll: vec2(0, floor(frame.mul(14))),
+        scroll: e.vec2(0, e.floor(e.frame.mul(14))),
       }),
       cells(light, {
         source,
         size: LARGE,
         offset: offsetOf(source, '"type":"path_2d"'),
-        scroll: vec2(floor(frame.mul(38)), 0),
+        scroll: e.vec2(e.floor(e.frame.mul(38)), 0),
         gain: 1.7,
       }),
       cells(light, {
         source,
         size: MEDIUM,
         offset: offsetOf(source, '"type":"color_grade"'),
-        scroll: vec2(0, floor(frame.mul(24))),
+        scroll: e.vec2(0, e.floor(e.frame.mul(24))),
         gain: 1.3,
       }),
       cells(light, {
@@ -58,13 +58,13 @@ export const page: Shot = {
         size: SMALL,
         offset: offsetAt(source, FRAGMENT, X, Y, SMALL),
         gain: 1.4,
-        drop: tween(0, 1, alone, t.frames - alone - 4),
+        drop: e.tween(0, 1, alone, t.frames - alone - 4),
         seed: stepped(2),
       }),
     ];
     const mirrors = steps([0, beat(t, 8), beat(t, 9), seen], [1, 2, 3, 1]);
     const back = screen(stack(black(), pick(count([beat(t, 4), beat(t, 8), seen]), ...views)), {
-      tile: vec2(mirrors, mirrors),
+      tile: e.vec2(mirrors, mirrors),
       block: [192, 54],
       mosh: pulse([beat(t, 4), beat(t, 9)], 3, 0.25),
       melt: pulse([beat(t, 9)], 8, 0.5),
@@ -77,10 +77,10 @@ export const page: Shot = {
     const kept = show(
       move(claimOnPage(), {
         pivot: PIVOT,
-        scale: tween(1, HELD.scale, alone, t.frames - alone, ease.inOutCubic),
-        y: tween(0, HELD.y + HELD.size / 2 - PIVOT[1], alone, t.frames - alone, ease.inOutCubic),
+        scale: e.tween(1, HELD.scale, alone, t.frames - alone, "in_out_cubic"),
+        y: e.tween(0, HELD.y + HELD.size / 2 - PIVOT[1], alone, t.frames - alone, "in_out_cubic"),
       }),
-      flag(frame.gte(seen)),
+      flag(e.frame.gte(seen)),
     );
     return stack(back, kept);
   },

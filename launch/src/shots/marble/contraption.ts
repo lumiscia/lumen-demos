@@ -1,4 +1,4 @@
-import { cos, nodes as n, pow, sin, vec2 } from "@lumiscia/lumen-sdk";
+import { expressions as e, nodes as n } from "@lumiscia/lumen-shared";
 import { circle, fill, group, outline, rect, stroke, type Drawing } from "../../components/draw.js";
 import { RUN } from "../../lib/marble/run.js";
 import { BALL_R, RAIL } from "../../lib/marble/track.js";
@@ -51,9 +51,10 @@ export function contraption(): Contraption {
   const ring = since(pad.frame);
   const dip = after(
     pad.frame,
-    pow(0.88, ring)
+    e
+      .pow(0.88, ring)
       .mul(30)
-      .mul(cos(ring.mul(0.62))),
+      .mul(e.cos(ring.mul(0.62))),
   );
   const zigzag = Array.from(
     { length: 8 },
@@ -62,10 +63,10 @@ export function contraption(): Contraption {
   const top = pad.y + BALL_R + 13;
   const coil = outline(`M 0 0 ${zigzag.join(" ")} L 0 ${-COIL}`, {
     position: [pad.x + 10, top + COIL],
-    scale: vec2(1, dip.div(COIL).oneMinus()),
+    scale: e.vec2(1, dip.div(COIL).oneMinus()),
   });
   const plate = n.shape_2d({
-    position: vec2(pad.x - 85, dip.add(top - 13)),
+    position: e.vec2(pad.x - 85, dip.add(top - 13)),
     width: 190,
     height: 26,
     border_radius: 13,
@@ -85,7 +86,7 @@ export function contraption(): Contraption {
       height: 132,
       border_radius: 11,
       anchor: [11, 8],
-      rotation: after(frame, sin(swing.mul(0.42)).mul(58).mul(pow(0.95, swing))),
+      rotation: after(frame, e.sin(swing.mul(0.42)).mul(58).mul(e.pow(0.95, swing))),
     });
     return fill(chime, CHIME_COLORS[k % CHIME_COLORS.length]!);
   });

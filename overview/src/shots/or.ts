@@ -1,4 +1,4 @@
-import { ease, floor, frame, max, moves, tween, vec2 } from "@lumiscia/lumen-sdk";
+import { expressions as e } from "@lumiscia/lumen-shared";
 
 import { cells } from "../components/cells.js";
 import { black, pick, stack } from "../components/layers.js";
@@ -23,10 +23,10 @@ export const or: Shot = {
     // It lands hard and holds; on the last beat the shot dives into the stroke of the O, so that
     // the frame ends as a full page of the file.
     const dive = beat(t, 12);
-    const scale = moves(1.14, [
-      { by: -0.14, start: 0, duration: 10, ease: ease.outExpo },
+    const scale = e.moves(1.14, [
+      { by: -0.14, start: 0, duration: 10, ease: "out_expo" },
       { by: 0.06, start: 10, duration: dive - 10 },
-      { by: 26, start: dive, duration: t.frames - dive, ease: ease.inExpo },
+      { by: 26, start: dive, duration: t.frames - dive, ease: "in_expo" },
     ]);
     const flown = move(word, {
       pivot: [left + 0.115 * size, base - 0.355 * size],
@@ -43,12 +43,12 @@ export const or: Shot = {
         source,
         size: SMALL,
         mono: 1,
-        scroll: vec2(0, floor(max(0, frame.sub(dive)).mul(9))),
+        scroll: e.vec2(0, e.floor(e.max(0, e.frame.sub(dive)).mul(9))),
       }),
     );
     const landed = zoom(
       punch(printed, [beat(t, 2)], 0.03, [W / 2, H / 2]),
-      tween(0.2, 0, 0, 6, ease.outCubic),
+      e.tween(0.2, 0, 0, 6, "out_cubic"),
     );
     return screen(stack(black(), landed), {
       block: [192, 54],

@@ -1,5 +1,5 @@
-import { ease, tween, vec2 } from "@lumiscia/lumen-sdk";
-import type { HexColor } from "@lumiscia/lumen-sdk";
+import { expressions as e } from "@lumiscia/lumen-shared";
+import type { HexColor } from "@lumiscia/lumen-shared";
 import { between } from "../../lib/clock.js";
 import { ellipse, type Drawing } from "../../lib/draw.js";
 
@@ -19,15 +19,15 @@ interface Ring {
 }
 
 function ring({ at, start, color, radius, weight, fade }: Ring): Drawing {
-  const growth = radius[0] < radius[1] ? ease.outCubic : ease.inCubic;
-  const size = tween(radius[0] * 2, radius[1] * 2, start, life, growth);
+  const growth = radius[0] < radius[1] ? "out_cubic" : "in_cubic";
+  const size = e.tween(radius[0] * 2, radius[1] * 2, start, life, growth);
   const corner = size.div(-2);
   return ellipse(
-    { width: size, height: size, position: vec2(corner.add(at[0]), corner.add(at[1])) },
+    { width: size, height: size, position: e.vec2(corner.add(at[0]), corner.add(at[1])) },
     {
       stroke: color,
-      width: tween(weight[0], weight[1], start, life, ease.outQuad),
-      opacity: between(start, start + life).mul(tween(fade[0], fade[1], start, life, ease.inQuad)),
+      width: e.tween(weight[0], weight[1], start, life, "out_quad"),
+      opacity: between(start, start + life).mul(e.tween(fade[0], fade[1], start, life, "in_quad")),
     },
   );
 }

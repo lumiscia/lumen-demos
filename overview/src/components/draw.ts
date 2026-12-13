@@ -1,4 +1,10 @@
-import { nodes as n, vec2, type NodeSource, type NodeValue, type Num } from "@lumiscia/lumen-sdk";
+import {
+  expressions as e,
+  nodes as n,
+  type NodeSource,
+  type NodeValue,
+  type Num,
+} from "@lumiscia/lumen-shared";
 
 import type { Layer, Params } from "./layers.js";
 
@@ -19,13 +25,13 @@ export function path(data: NonNullable<Params<"path_2d">["data"]>, pose: Pose = 
 }
 
 export function rect({ x, y, width, height }: Box): Geometry {
-  return n.shape_2d({ geometry_kind: "rectangle", position: vec2(x, y), width, height });
+  return n.shape_2d({ geometry_kind: "rectangle", position: e.vec2(x, y), width, height });
 }
 
 export function circle(cx: Num, cy: Num, diameter: Num): Geometry {
   return n.shape_2d({
     geometry_kind: "ellipse",
-    position: vec2(cx, cy).sub(vec2(diameter, diameter).mul(0.5)),
+    position: e.vec2(cx, cy).sub(e.vec2(diameter, diameter).mul(0.5)),
     width: diameter,
     height: diameter,
   });

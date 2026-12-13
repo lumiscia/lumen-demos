@@ -1,4 +1,4 @@
-import type { CompositionDefinition } from "@lumiscia/lumen-sdk";
+import type { CompositionDefinition } from "@lumiscia/lumen-shared";
 import { RUN } from "./lib/marble/run.js";
 import { bounce } from "./shots/bounce.js";
 import { burst } from "./shots/burst.js";
@@ -82,3 +82,6 @@ export const EDIT: readonly Cut[] = CUTS.map(([shot, length, from = 0]) => {
 });
 
 export const FRAMES = start;
+
+/** Each shot the film cuts to, once. */
+export const SHOTS: readonly Shot[] = [...new Set(EDIT.map(({ shot }) => shot))];

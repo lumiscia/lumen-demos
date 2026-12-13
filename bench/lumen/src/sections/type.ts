@@ -1,5 +1,5 @@
-import { expr, nodes as n, vec2 } from "@lumiscia/lumen-sdk";
-import type { Expr } from "@lumiscia/lumen-sdk";
+import { expr, nodes as n, vec2 } from "@lumiscia/lumen-shared";
+import type { Expr } from "@lumiscia/lumen-shared";
 import {
   band,
   colors,

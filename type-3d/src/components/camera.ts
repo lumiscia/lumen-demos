@@ -1,4 +1,4 @@
-import { frame, key, keyframes, nodes as n, sampledKeys, vec3 } from "@lumiscia/lumen-sdk";
+import { expressions as e, nodes as n } from "@lumiscia/lumen-shared";
 
 import { add, length, type Point } from "../lib/space.js";
 import { arrival, glide, type Mark } from "../lib/travel.js";
@@ -92,14 +92,18 @@ export function camera(path: Path): Scene {
     });
   }
   const [firstPlace, ...restPlaces] = places.map(({ distance, eye }) =>
-    key(distance, vec3(...eye)),
+    e.key(distance, e.vec3(...eye)),
   );
   if (!firstPlace) throw new Error("The path needs a pose.");
 
-  const distance = sampledKeys(travelled, { start: 0, end: FRAMES, step: STEP });
+  const distance = e.sampled_keys(travelled, { start: 0, end: FRAMES, step: STEP });
   return n.camera_3d({
-    position: keyframes(distance, "smooth", firstPlace, ...restPlaces),
-    rotation: vec3(smooth(frame, turns.pitch), smooth(frame, turns.yaw), smooth(frame, turns.roll)),
+    position: e.keyframes(distance, "smooth", firstPlace, ...restPlaces),
+    rotation: e.vec3(
+      smooth(e.frame, turns.pitch),
+      smooth(e.frame, turns.yaw),
+      smooth(e.frame, turns.roll),
+    ),
     fov: FOV,
     near: 0.02,
     far: 400,

@@ -1,4 +1,4 @@
-import { nodes as n, type NodeValue } from "@lumiscia/lumen-sdk";
+import { nodes as n, type NodeValue } from "@lumiscia/lumen-shared";
 
 /** A slight barrel lens with the colours split a little toward the corners, then sharpened. */
 export function lens(source: NodeValue<"raster">): NodeValue<"raster"> {

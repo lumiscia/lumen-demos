@@ -1,18 +1,4 @@
-import {
-  ceil,
-  ease,
-  frame,
-  hex,
-  instance,
-  key,
-  keyframes,
-  lerp,
-  nodes as n,
-  sin,
-  tween,
-  vec3,
-  type Expr,
-} from "@lumiscia/lumen-sdk";
+import { expressions as e, nodes as n, type Expr } from "@lumiscia/lumen-shared";
 
 import { ball, during, group, matt, pulse, unshaded, type Scene } from "../lib/nodes.js";
 import { ground, type Point } from "../layout.js";
@@ -56,15 +42,15 @@ function round(points: ReturnType<typeof loop>, perSide: number): Point[] {
 
 /** Each instance's place, in order. */
 const placed = ([first, ...rest]: readonly Point[]) =>
-  keyframes(
-    instance,
+  e.keyframes(
+    e.instance,
     "hold",
-    key(0, vec3(...(first ?? [0, 0, 0]))),
-    ...rest.map((point, i) => key(i + 1, vec3(...point))),
+    e.key(0, e.vec3(...(first ?? [0, 0, 0]))),
+    ...rest.map((point, i) => e.key(i + 1, e.vec3(...point))),
   );
 
 /** How far round its square the string has run. */
-const run = (k: number): Expr<number> => tween(0, 1, runs(k), runFrames(k), ease.inOutSine);
+const run = (k: number): Expr<number> => e.tween(0, 1, runs(k), runFrames(k), "in_out_sine");
 
 const shining = (k: number): Expr<number> => pulse(shines(k), 8, 36);
 
@@ -76,8 +62,8 @@ function cable(k: number, points: ReturnType<typeof loop>): Scene[] {
     const [w, d] = [Math.abs(along[0]), Math.abs(along[1])];
     return n.shape_3d({
       size: [1, 0.035, 1],
-      position: vec3(u.mul(along[0] / 2).add(from[0]), 0.06, u.mul(along[1] / 2).add(from[1])),
-      scale: vec3(
+      position: e.vec3(u.mul(along[0] / 2).add(from[0]), 0.06, u.mul(along[1] / 2).add(from[1])),
+      scale: e.vec3(
         w > 0 ? u.mul(w).add(0.045) : 0.045,
         u.mul(50).clamp(0, 1),
         d > 0 ? u.mul(d).add(0.045) : 0.045,
@@ -94,15 +80,18 @@ function bulbs(k: number, points: ReturnType<typeof loop>): Scene[] {
   const size = big ? 0.17 : 0.135;
   return ([RED, GOLD] as const).map((color, c) => {
     const own = spots.filter((_, i) => (i + k) % 2 === c);
-    const beat = sin(frame.mul(0.11).add(c * Math.PI + k))
+    const beat = e
+      .sin(e.frame.mul(0.11).add(c * Math.PI + k))
       .mul(0.5)
       .add(0.5);
     const swell = shining(k).mul(0.45).add(beat.mul(0.16)).add(0.94).mul(size);
     return n.instance_3d({
       position: placed(own),
-      count: ceil(run(k).mul(own.length)),
-      scale: vec3(swell, swell, swell),
-      scene: ball(unshaded(lerp(hex(color), hex(WHITE), shining(k).mul(0.3).add(beat.mul(0.1))))),
+      count: e.ceil(run(k).mul(own.length)),
+      scale: e.vec3(swell, swell, swell),
+      scene: ball(
+        unshaded(e.lerp(e.hex(color), e.hex(WHITE), shining(k).mul(0.3).add(beat.mul(0.1)))),
+      ),
     });
   });
 }
@@ -111,7 +100,7 @@ function bulbs(k: number, points: ReturnType<typeof loop>): Scene[] {
 function warmth(square: Square, k: number): Scene[] {
   const [x, z] = ground(square);
   const half = square.side / 2;
-  const on = tween(0, 1, counted(k) - 4, 10, ease.outQuad);
+  const on = e.tween(0, 1, counted(k) - 4, 10, "out_quad");
   const flash = pulse(counted(k), 6, 34);
   const color = k % 3 === 0 ? RED : GOLD;
   const centre = [x + half, z + half] as const;
@@ -135,7 +124,7 @@ function warmth(square: Square, k: number): Scene[] {
 
 /** The biggest square's band of light outside the small ones, drawn under its string. */
 function band(k: number, points: ReturnType<typeof loop>): Scene[] {
-  const on = tween(0, 1, counted(k) - 6, 12, ease.outQuad);
+  const on = e.tween(0, 1, counted(k) - 6, 12, "out_quad");
   const bright = pulse(counted(k), 6, 40).add(shining(k));
   return sides(points).map(({ from, to }) => {
     const [w, d] = [Math.abs(to[0] - from[0]), Math.abs(to[1] - from[1])];
@@ -161,14 +150,14 @@ function sample(): Scene {
     at,
     runs(0) + runFrames(0),
     ...dashes.map(({ from, to, u }, i) => {
-      const grown = tween(0, 1, at + (i * frames) / dashes.length, 10, ease.outBack).mul(
-        tween(1, 0, runs(0) + (i * runFrames(0)) / dashes.length, 6),
-      );
+      const grown = e
+        .tween(0, 1, at + (i * frames) / dashes.length, 10, "out_back")
+        .mul(e.tween(1, 0, runs(0) + (i * runFrames(0)) / dashes.length, 6));
       const flat = from[1] === to[1];
       return n.shape_3d({
         size: flat ? [0.17, 0.05, 0.075] : [0.075, 0.05, 0.17],
         position: [from[0] + (to[0] - from[0]) * u, 0.06, from[1] + (to[1] - from[1]) * u],
-        scale: vec3(grown, grown, grown),
+        scale: e.vec3(grown, grown, grown),
         material: unshaded(RED),
       });
     }),

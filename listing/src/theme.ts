@@ -1,4 +1,6 @@
-import type { GradientPaint, HexColor } from "@lumiscia/lumen-sdk";
+import type { AssetRef, GradientPaint, HexColor } from "@lumiscia/lumen-shared";
+
+import { assets } from "./assets.js";
 
 export const W = 1920;
 export const H = 1080;
@@ -25,10 +27,10 @@ export const SHADE: GradientPaint = {
 };
 
 export interface Face {
-  readonly family: string;
+  readonly family: AssetRef<string, "font">;
   /** How tall the capitals stand above the baseline, in font sizes. */
   readonly cap: number;
 }
 
-export const SERIF: Face = { family: "Instrument Serif", cap: 0.72 };
-export const SANS: Face = { family: "Inter", cap: 0.727 };
+export const SERIF: Face = { family: assets["Instrument Serif"], cap: 0.72 };
+export const SANS: Face = { family: assets.Inter, cap: 0.727 };

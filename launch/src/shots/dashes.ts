@@ -1,13 +1,10 @@
 import {
   defineComposition,
-  frame,
+  expressions as e,
   nodes as n,
-  outBack,
-  progress,
-  vec2,
   type HexColor,
-} from "@lumiscia/lumen-sdk";
-import { group, outline, render, shadowed, stroke } from "../components/draw.js";
+} from "@lumiscia/lumen-shared";
+import { group, outline, render, shadowed, stroke, type Raster } from "../components/draw.js";
 import { bg, stack } from "../components/raster.js";
 import { CY, GREEN, INK, ORANGE, PAPER, PINK, RED, W, YELLOW } from "../theme.js";
 
@@ -32,34 +29,20 @@ const ROWS: readonly Row[] = [
 ];
 const SPACING = 138;
 
-/** The line splits into rows of marching dashes. */
-export const dashes = defineComposition({
-  name: "dashes",
-  build: () => {
-    const rows = ROWS.map(({ row, dash, speed, color, width }) => {
-      const at = Math.abs(row) * 1.5 - 2;
-      const line = outline(`M -400 0 L ${W + 400} 0`, {
-        position: vec2(
-          0,
-          outBack(progress(at, at + 22))
-            .mul(row * SPACING)
-            .add(CY),
-        ),
-      });
-      return stroke(
-        line,
-        color,
-        outBack(progress(at, at + 18))
-          .mul(0.8)
-          .add(0.2)
-          .mul(width),
-        {
-          dash,
-          dash_offset: frame.mul(speed).add(row * 37),
-        },
-      );
+function scene(): Raster {
+  const rows = ROWS.map(({ row, dash, speed, color, width }) => {
+    const at = Math.abs(row) * 1.5 - 2;
+    const line = outline(`M -400 0 L ${W + 400} 0`, {
+      position: e.vec2(0, e.tween(CY, CY + row * SPACING, at, 22, "out_back")),
     });
-    const drawn = render(shadowed(group(...rows), { dx: 5, dy: 8, radius: 9, opacity: 0.22 }));
-    return stack(bg(PAPER), n.motion_blur({ samples: 12, source: drawn }));
-  },
-});
+    return stroke(line, color, e.tween(0.2 * width, width, at, 18, "out_back"), {
+      dash,
+      dash_offset: e.frame.mul(speed).add(row * 37),
+    });
+  });
+  const drawn = render(shadowed(group(...rows), { dx: 5, dy: 8, radius: 9, opacity: 0.22 }));
+  return stack(bg(PAPER), n.motion_blur({ samples: 12, source: drawn }));
+}
+
+/** The line splits into rows of marching dashes. */
+export const dashes = defineComposition({ name: "dashes", root: scene() });

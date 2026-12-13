@@ -1,4 +1,4 @@
-import type { HexColor } from "@lumiscia/lumen-sdk";
+import type { HexColor } from "@lumiscia/lumen-shared";
 import { ellipse, rect, typeset, type Drawing } from "../../lib/draw.js";
 import { fonts, palette } from "../../theme.js";
 import { plan, planGroup } from "../lib/layout.js";

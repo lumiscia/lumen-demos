@@ -1,4 +1,4 @@
-import { nodes as n, type Color, type Expr } from "@lumiscia/lumen-sdk";
+import { nodes as n, type Color, type Expr } from "@lumiscia/lumen-shared";
 
 import { fitSize } from "../lib/fonts.js";
 import { steps, words } from "../lib/signals.js";

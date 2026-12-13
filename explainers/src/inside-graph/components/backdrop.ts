@@ -1,4 +1,4 @@
-import type { HexColor, Num } from "@lumiscia/lumen-sdk";
+import type { HexColor, Num } from "@lumiscia/lumen-shared";
 import { path, type Drawing } from "../../lib/draw.js";
 import { canvas } from "../../theme.js";
 

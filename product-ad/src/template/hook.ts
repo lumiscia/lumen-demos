@@ -1,4 +1,4 @@
-import { nodes as n, vec2 } from "@lumiscia/lumen-sdk";
+import { expressions as e, nodes as n } from "@lumiscia/lumen-shared";
 
 import type { Raster } from "../components/draw.js";
 import { pop, shown } from "../components/motion.js";
@@ -27,7 +27,7 @@ export function hook({ hook }: AdProps): Raster {
     alignment_horizontal: "center",
     position: [AD.width / 2, TOP],
     anchor: [0, LINE],
-    scale: vec2(scale, scale),
+    scale: e.vec2(scale, scale),
     opacity: shown(CUE.hook, 4),
   });
 }

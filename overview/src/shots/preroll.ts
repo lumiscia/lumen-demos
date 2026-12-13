@@ -1,4 +1,4 @@
-import { ease, moves, tween } from "@lumiscia/lumen-sdk";
+import { expressions as e } from "@lumiscia/lumen-shared";
 
 import { cells } from "../components/cells.js";
 import { black, stack } from "../components/layers.js";
@@ -47,7 +47,7 @@ export const preroll: Shot = {
       source,
       size: SMALL,
       offset: offsetOf(source, FRAGMENT),
-      reveal: tween(0, 3400, 0, t.frames),
+      reveal: e.tween(0, 3400, 0, t.frames),
     });
     // The picture shudders harder as the bar runs out.
     const ticks = [second, third, beat(t, 12), beat(t, 13), beat(t, 14), beat(t, 15)];
@@ -60,9 +60,9 @@ export const preroll: Shot = {
       seed: stepped(2),
     });
     return move(whole, {
-      scale: moves(1, [
+      scale: e.moves(1, [
         { by: 0.03, start: 0, duration: t.frames },
-        { by: 0.12, start: t.frames - 6, duration: 6, ease: ease.inExpo },
+        { by: 0.12, start: t.frames - 6, duration: 6, ease: "in_expo" },
       ]),
     });
   },

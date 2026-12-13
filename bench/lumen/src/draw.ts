@@ -1,5 +1,5 @@
-import { nodes as n, vec2 } from "@lumiscia/lumen-sdk";
-import type { Num, NodeValue } from "@lumiscia/lumen-sdk";
+import { nodes as n, vec2 } from "@lumiscia/lumen-shared";
+import type { Num, NodeValue } from "@lumiscia/lumen-shared";
 
 export type Raster = NodeValue<"raster">;
 export type Drawing = NodeValue<"drawing">;

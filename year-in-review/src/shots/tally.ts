@@ -17,7 +17,7 @@ const TILT = -6;
 const LABEL = 86;
 
 /** The big number counting up as the camera lands on it, then its label and two more facts on tags. */
-export function tally({ lens, measure, recap }: Context): Shot {
+export function tally({ lens, recap }: Context): Shot {
   const [cx, cy] = TALLY;
   const big = counter({
     lens,
@@ -78,7 +78,6 @@ export function tally({ lens, measure, recap }: Context): Shot {
     }),
     ...tag({
       lens,
-      measure,
       content: [
         { text: `${grouped(recap.hours)} `, face: HEAVY },
         { text: COPY.hours, face: BOLD },
@@ -94,7 +93,6 @@ export function tally({ lens, measure, recap }: Context): Shot {
     }),
     ...tag({
       lens,
-      measure,
       content: [
         { text: `${COPY.busiest} `, face: BOLD },
         { text: recap.busiest, face: ITALIC },

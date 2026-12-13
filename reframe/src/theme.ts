@@ -1,4 +1,6 @@
-import type { HexColor } from "@lumiscia/lumen-sdk";
+import type { HexColor } from "@lumiscia/lumen-shared";
+
+import { assets } from "./assets.js";
 
 export const W = 1920;
 export const H = 1080;
@@ -14,7 +16,7 @@ export const CLEAR: HexColor = "#00000000";
 /** The word being said in the reels captions. */
 export const CAPTION: HexColor = "#FFE14D";
 
-export const SANS = "Geist";
-export const MONO = "Geist Mono";
-export const SERIF = "Instrument Serif";
-export const DISPLAY = "Anton";
+export const SANS = assets.Geist;
+export const MONO = assets["Geist Mono"];
+export const SERIF = assets["Instrument Serif"];
+export const DISPLAY = assets.Anton;

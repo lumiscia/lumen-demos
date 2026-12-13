@@ -1,4 +1,4 @@
-import { nodes as n } from "@lumiscia/lumen-sdk";
+import { nodes as n } from "@lumiscia/lumen-shared";
 
 import { GROTESK, MARGIN, type Palette } from "../theme.js";
 import { fill, render, type Raster } from "./draw.js";

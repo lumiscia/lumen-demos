@@ -1,4 +1,4 @@
-import { nodes as n, type HexColor, type NodeProps, type NodeValue } from "@lumiscia/lumen-sdk";
+import { nodes as n, type HexColor, type NodeProps, type NodeValue } from "@lumiscia/lumen-shared";
 
 export type Raster = NodeValue<"raster">;
 export type Drawing = NodeValue<"drawing">;

@@ -1,5 +1,5 @@
-import { vec2 } from "@lumiscia/lumen-sdk";
-import type { HexColor, Num } from "@lumiscia/lumen-sdk";
+import { expressions as e } from "@lumiscia/lumen-shared";
+import type { HexColor, Num } from "@lumiscia/lumen-shared";
 import { typeset, type Drawing } from "../../lib/draw.js";
 import { fonts, palette } from "../../theme.js";
 
@@ -18,7 +18,7 @@ export function label(content: string, x: Num, y: Num, options: LabelOptions = {
       font_family: fonts.mono,
       font_size: options.size ?? 22,
       letter_spacing: options.tracking ?? 0,
-      position: vec2(x, y),
+      position: e.vec2(x, y),
     },
     { fill: options.color ?? palette.ink, opacity: options.opacity ?? 1 },
   );

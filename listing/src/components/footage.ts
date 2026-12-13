@@ -1,4 +1,4 @@
-import { ease, lerp, nodes as n, tween } from "@lumiscia/lumen-sdk";
+import { expressions as e, nodes as n } from "@lumiscia/lumen-shared";
 
 import type { Raster } from "../lib/draw.js";
 import type { Shot } from "../shots.js";
@@ -9,21 +9,21 @@ import type { Shot } from "../shots.js";
  */
 export function footage(shot: Shot, end: number): Raster {
   const frames = end - shot.start;
-  const video = n.media_in({ kind: "video", source: shot.footage });
+  const video = n.media_in({ source: shot.footage });
   const graded = shot.exposure ? n.exposure({ exposure: shot.exposure, source: video }) : video;
   // Inside the clip, frames count from the shot's start.
-  const t = tween(0, 1, 0, frames, ease.inOutSine);
-  const scale = lerp(shot.scale[0], shot.scale[1], t);
+  const t = e.tween(0, 1, 0, frames, "in_out_sine");
+  const scale = e.lerp(shot.scale[0], shot.scale[1], t);
   return n.clip({
-    start: shot.start,
-    duration: frames,
+    start_frame: shot.start,
+    range_end_frame: frames,
     source: n.transform({
       custom_pivot: true,
       pivot_x: shot.pivot[0],
       pivot_y: shot.pivot[1],
       scale_x: scale,
       scale_y: scale,
-      translate_x: shot.drift ? lerp(shot.drift[0], shot.drift[1], t) : 0,
+      translate_x: shot.drift ? e.lerp(shot.drift[0], shot.drift[1], t) : 0,
       source: graded,
     }),
   });

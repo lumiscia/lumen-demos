@@ -1,4 +1,4 @@
-import type { Vec2 } from "@lumiscia/lumen-sdk";
+import { defineAssets, type Vec2 } from "@lumiscia/lumen-shared";
 
 export const W = 1920;
 export const H = 1080;
@@ -15,8 +15,9 @@ export const GOLD: Hex = "#F2C24F";
 /** Where the copy's lines start. */
 export const MARGIN = 150;
 
-export const SERIF = "Fraunces";
-export const SANS = "Inter";
+export const fonts = defineAssets({ Fraunces: "font", Inter: "font" });
+export const SERIF = fonts.Fraunces;
+export const SANS = fonts.Inter;
 
 /** Line weights at 1920 wide. */
 export const LINE = 7;

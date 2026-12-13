@@ -1,4 +1,4 @@
-import { wgslShader } from "@lumiscia/lumen-sdk";
+import { wgslShader } from "@lumiscia/lumen-shared";
 
 /**
  * The 3D scene, `input0`, in its air. Behind it is a winter sky, deep blue overhead and pale at the

@@ -1,13 +1,10 @@
 import {
-  concat,
-  expr,
-  frame,
+  expressions as e,
   nodes as n,
-  when,
   type Expr,
   type NodeValue,
   type Num,
-} from "@lumiscia/lumen-sdk";
+} from "@lumiscia/lumen-shared";
 
 export type Raster = NodeValue<"raster">;
 export type Drawing = NodeValue<"drawing">;
@@ -23,13 +20,13 @@ export const render = (...drawings: Drawing[]): Raster =>
 /** `drawings` from frame `from` until `to`, and nothing evaluated outside them. */
 export const during = (from: number, to: number, ...drawings: Drawing[]): Drawing =>
   n.switch_2d({
-    selected_layer: when(frame.gte(from).and(frame.lt(to)), 0, -1),
+    selected_layer: e.when(e.frame.gte(from).and(e.frame.lt(to)), 0, -1),
     drawings: [n.merge_2d({ drawings })],
   });
 
 /** A number as an expression, so constants and animated values do arithmetic alike. */
 export const num = (value: Num): Expr<number> =>
-  typeof value === "number" ? expr<number>(String(value)) : value;
+  typeof value === "number" ? e.expr<number>(String(value)) : value;
 
 /** SVG path data through `points`: a plain string when every point is fixed. */
 export function pathData(points: readonly Point[], closed = true): string | Expr<string> {
@@ -37,7 +34,7 @@ export function pathData(points: readonly Point[], closed = true): string | Expr
   if (closed) parts.push(" Z");
   return parts.every((part) => typeof part !== "object")
     ? parts.join("")
-    : concat(parts[0] ?? "", ...parts.slice(1));
+    : e.concat(parts[0] ?? "", ...parts.slice(1));
 }
 
 /** A repeatable spread of numbers in [0, 1). */

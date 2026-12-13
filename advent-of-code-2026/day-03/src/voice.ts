@@ -1,8 +1,12 @@
+import { defineAssets } from "@lumiscia/lumen-shared";
+
+export const SOUNDS = defineAssets({ "audio/voice-elevenlabs.wav": "audio" });
+
 /**
  * The voiceover. To swap it, replace the file and set its length, cues and captions here: every beat of the
  * film is timed from these.
  */
-export const VOICE = { source: "audio/voice-elevenlabs.wav", seconds: 16.1 } as const;
+export const VOICE = { source: SOUNDS["audio/voice-elevenlabs.wav"], seconds: 16.1 } as const;
 
 /** When each phrase starts, in seconds. */
 export const CUES = {
