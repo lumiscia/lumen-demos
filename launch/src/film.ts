@@ -6,7 +6,6 @@ import {
 } from "@lumiscia/lumen-shared";
 import { paperFinish } from "./components/paper.js";
 import { CLEAN, EDIT, FRAMES, SHOTS } from "./edit.js";
-import { nonEmpty } from "./lib/keys.js";
 import { FPS, H, RELEASE, W } from "./theme.js";
 
 /**
@@ -20,12 +19,12 @@ export function createFilm(): Composition {
   const onScreen = e.keyframes(
     e.frame,
     "hold",
-    ...nonEmpty(EDIT.map(({ start }, k) => e.key(start, k))),
+    EDIT.map(({ start }, k) => e.key(start, k)),
   );
   const paper = e.keyframes(
     e.frame,
     "hold",
-    ...nonEmpty(EDIT.map(({ start, shot }) => e.key(start, CLEAN.has(shot) ? 0 : 1))),
+    EDIT.map(({ start, shot }) => e.key(start, CLEAN.has(shot) ? 0 : 1)),
   );
   const film = n.switch({ layers: cuts, selected_layer: onScreen });
   return composition({

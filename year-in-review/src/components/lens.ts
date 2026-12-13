@@ -1,7 +1,6 @@
 import { expressions as e } from "@lumiscia/lumen-shared";
 import type { Expr, FunctionDefinition, Num, Vec2 } from "@lumiscia/lumen-shared";
 
-import { lift } from "../lib/motion.js";
 import type { Spot } from "../lib/spot.js";
 import { H, W } from "../theme.js";
 
@@ -50,25 +49,25 @@ export interface Lens {
 const REACH = Math.hypot(W, H) / 2;
 
 export function lens(rig: (t: Expr<number>) => Rig): Lens {
-  const camX = e.fn("cam_x(t)", (t: Num) => rig(lift(t)).x);
-  const camY = e.fn("cam_y(t)", (t: Num) => rig(lift(t)).y);
-  const camTurn = e.fn("cam_turn(t)", (t: Num) => rig(lift(t)).turn);
-  const camLogZoom = e.fn("cam_log_zoom(t)", (t: Num) => rig(lift(t)).logZoom);
+  const camX = e.fn("cam_x(t)", (t: Num) => rig(e.num(t)).x);
+  const camY = e.fn("cam_y(t)", (t: Num) => rig(e.num(t)).y);
+  const camTurn = e.fn("cam_turn(t)", (t: Num) => rig(e.num(t)).turn);
+  const camLogZoom = e.fn("cam_log_zoom(t)", (t: Num) => rig(e.num(t)).logZoom);
   const camZoom = e.fn("cam_zoom(t)", (t: Num) => e.pow(Math.E, camLogZoom(t)));
   const radians = (t: Num) => camTurn(t).mul(Math.PI / 180);
   const screenX = e.fn("screen_x(x, y, t)", (x: Num, y: Num, t: Num) =>
     e
       .cos(radians(t))
-      .mul(lift(x).sub(camX(t)))
-      .sub(e.sin(radians(t)).mul(lift(y).sub(camY(t))))
+      .mul(e.num(x).sub(camX(t)))
+      .sub(e.sin(radians(t)).mul(e.num(y).sub(camY(t))))
       .mul(camZoom(t))
       .add(W / 2),
   );
   const screenY = e.fn("screen_y(x, y, t)", (x: Num, y: Num, t: Num) =>
     e
       .sin(radians(t))
-      .mul(lift(x).sub(camX(t)))
-      .add(e.cos(radians(t)).mul(lift(y).sub(camY(t))))
+      .mul(e.num(x).sub(camX(t)))
+      .add(e.cos(radians(t)).mul(e.num(y).sub(camY(t))))
       .mul(camZoom(t))
       .add(H / 2),
   );

@@ -5,7 +5,6 @@ import { draw } from "../components/layers.js";
 import { paper } from "../components/paper.js";
 import { text } from "../components/text.js";
 import { COPY } from "../data.js";
-import { lift } from "../lib/motion.js";
 import { filmStrip, petal, pictureFrame, rectangle, star } from "../lib/outlines.js";
 import { sheet } from "../lib/sheet.js";
 import { at, CUT, DISPLAY, HEAVY, ITALIC, MINT, ULTRAMARINE as P } from "../theme.js";
@@ -19,7 +18,7 @@ const HANDLE = 92;
 export function year({ lens, recap }: Context): Shot {
   const [cx, cy] = YEAR;
   const digits = String(recap.year);
-  const size = lift(YEAR_WIDTH * 100).div(e.text_width(digits, 100, 0, DISPLAY.family.name));
+  const size = e.num(YEAR_WIDTH * 100).div(e.text_width(digits, 100, 0, DISPLAY.family));
   const handleAt = [cx + 25, cy + 430] as const;
   const strip = { width: 400, height: 138 } as const;
 

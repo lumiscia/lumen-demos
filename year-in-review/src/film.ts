@@ -22,7 +22,7 @@ function shown(shot: Shot): Layer {
 export function createFilm() {
   const context: Context = { lens: LENS, recap: RECAP };
   const shots = [year(context), tally(context), top(context)];
-  const film = composition({
+  return composition({
     assets: FONTS,
     timeline: { fps: FPS, duration_frames: FRAMES },
     render_settings: { width: W, height: H },
@@ -31,7 +31,6 @@ export function createFilm() {
       description: "A year-in-review recap card laid out from one typed row of data.",
     },
     root: finish(n.multimerge({ layers: [backdrop(LENS), ...shots.map(shown)] }), LENS),
+    functions: LENS.functions,
   });
-  for (const definition of LENS.functions) film.addFunction(definition);
-  return film;
 }

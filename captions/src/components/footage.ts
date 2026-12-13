@@ -10,7 +10,7 @@ const PUNCH = 0.12;
 /** How much further it creeps in while its chunk is on screen. */
 const CREEP = 0.02;
 /** The scale at which the clip covers the frame. */
-const COVER = e.expr<number>`max(${W} / ${CLIP.source.width}, ${H} / ${CLIP.source.height})`;
+const COVER = e.max(e.num(W).div(CLIP.source.width), e.num(H).div(CLIP.source.height));
 
 /** 1 at rest; each punched chunk snaps in, creeps closer and eases back out as it leaves. */
 function zoom(): Expr<number> {

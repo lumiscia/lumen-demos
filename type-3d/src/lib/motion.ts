@@ -17,9 +17,11 @@ export function eased(
 
 /** `values[i]` at whole `i`, in straight lines between: a lookup by an instance's index. */
 export function table(index: Expr<number>, values: readonly number[]): Expr<number> {
-  const [first, ...rest] = values.map((value, i) => e.key(i, value));
-  if (first === undefined) throw new Error("`table` needs at least one value.");
-  return e.keyframes(index, "linear", first, ...rest);
+  return e.keyframes(
+    index,
+    "linear",
+    values.map((value, i) => e.key(i, value)),
+  );
 }
 
 export interface Knot {
@@ -29,7 +31,9 @@ export interface Knot {
 
 /** The curve through `knots`, in order of `at`, on `t`: continuous in speed, never overshooting. */
 export function smooth(t: Num, knots: readonly Knot[]): Expr<number> {
-  const [first, ...rest] = knots.map((knot) => e.key(knot.at, knot.value));
-  if (first === undefined) throw new Error("`smooth` needs at least one knot.");
-  return e.keyframes(t, "smooth", first, ...rest);
+  return e.keyframes(
+    t,
+    "smooth",
+    knots.map((knot) => e.key(knot.at, knot.value)),
+  );
 }

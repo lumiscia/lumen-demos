@@ -10,7 +10,6 @@ import {
   type ShadowOptions,
 } from "../../components/draw.js";
 import { bg, stack } from "../../components/raster.js";
-import { nonEmpty } from "../../lib/keys.js";
 import { RUN } from "../../lib/marble/run.js";
 import { BALL_R as R } from "../../lib/marble/track.js";
 import { FOREST, H, ORANGE, W } from "../../theme.js";
@@ -42,7 +41,7 @@ function scene(): Raster {
   );
   const ball = n.shape_2d({
     geometry_kind: "ellipse",
-    position: e.keyframes(e.frame, ...nonEmpty(course)),
+    position: e.keyframes(e.frame, course),
     width: 2 * R,
     height: 2 * R,
     anchor: [R, 2 * R],

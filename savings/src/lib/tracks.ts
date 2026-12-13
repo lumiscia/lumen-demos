@@ -11,9 +11,5 @@ export function track<T extends KeyValue>(
   keys: readonly Expr<Key<T>>[],
   easing?: EasingArg,
 ): Expr<T> {
-  const [first, ...rest] = keys;
-  if (!first) throw new Error("A track needs at least one key.");
-  return easing === undefined
-    ? e.keyframes(e.frame, first, ...rest)
-    : e.keyframes(e.frame, easing, first, ...rest);
+  return easing === undefined ? e.keyframes(e.frame, keys) : e.keyframes(e.frame, easing, keys);
 }

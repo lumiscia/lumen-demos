@@ -25,8 +25,7 @@ interface Placed {
 }
 
 /** Lumen measures the type, so the pill fits whatever a word says in whatever font. */
-const measure = (text: string): Expr<number> =>
-  e.text_width(text, CAPTION.size, 0, SANS.name, WEIGHT);
+const measure = (text: string): Expr<number> => e.text_width(text, CAPTION.size, 0, SANS, WEIGHT);
 
 /** A line's words, centred on screen. */
 function place(line: readonly Word[], row: number): Placed[] {
@@ -75,7 +74,7 @@ function pill(words: readonly Placed[], first: Placed, shown: Expr<number>): Dra
   const width = follow(words, first, (word) => word.width.add(PILL.pad * 2)).mul(grown);
   const height = grown.mul(PILL.height);
   const x = follow(words, first, (word) => word.x);
-  const y = follow(words, first, (word) => e.expr<number>(String(word.y)));
+  const y = follow(words, first, (word) => e.num(word.y));
   return n.fill_2d({
     geometry: n.shape_2d({
       geometry_kind: "rectangle",

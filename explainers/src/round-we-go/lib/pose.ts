@@ -4,11 +4,15 @@ import type { Num } from "@lumiscia/lumen-shared";
 export type Pose = readonly [frame: number, x: number, y: number, scale: number, rotation: number];
 
 function track(poses: readonly Pose[], pick: (pose: Pose) => number): Num {
-  const [first, ...rest] = poses.map((pose) => e.key(pose[0], pick(pose)));
+  const [first] = poses;
   if (!first) throw new Error("A flight needs at least one pose.");
-  const start = pick(poses[0]!);
+  const start = pick(first);
   if (poses.every((pose) => pick(pose) === start)) return start;
-  return e.keyframes(e.frame, "smooth", first, ...rest);
+  return e.keyframes(
+    e.frame,
+    "smooth",
+    poses.map((pose) => e.key(pose[0], pick(pose))),
+  );
 }
 
 /**

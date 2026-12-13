@@ -2,7 +2,7 @@ import { expressions as e, nodes as n } from "@lumiscia/lumen-shared";
 import type { EasingArg, Expr } from "@lumiscia/lumen-shared";
 
 import { grouped } from "../lib/format.js";
-import { eased, lift } from "../lib/motion.js";
+import { eased } from "../lib/motion.js";
 import type { Spot } from "../lib/spot.js";
 import { DISPLAY, type Hex } from "../theme.js";
 import type { Layer } from "./layers.js";
@@ -34,7 +34,7 @@ export interface Counter {
 
 /** The width of `glyph` in display type at a size of 1. */
 const advance = (glyph: string): Expr<number> =>
-  e.text_width(glyph, 100, 0, DISPLAY.family.name).div(100);
+  e.text_width(glyph, 100, 0, DISPLAY.family).div(100);
 
 /**
  * A number in display type that counts up to `value`. Each character keeps a cell of its own,
@@ -46,7 +46,7 @@ export function counter(options: CounterOptions): Counter {
   const digits = characters.filter((char) => /\d/.test(char)).length;
   const [zero, comma] = [advance("0"), advance(",")];
   const across = zero.mul(digits).add(comma.mul(characters.length - digits));
-  const size = e.min(options.largest, lift(options.width).div(across));
+  const size = e.min(options.largest, e.num(options.width).div(across));
   const width = across.mul(size);
   const shown = e.floor(eased(e.frame, options.from, options.frames, options.ease).mul(value));
 

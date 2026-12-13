@@ -3,7 +3,6 @@ import type { Color, Expr } from "@lumiscia/lumen-shared";
 
 import { shade } from "../lib/colour.js";
 import { lineData, pathData, type Point } from "../lib/geometry.js";
-import { lift } from "../lib/motion.js";
 import type { Sheet } from "../lib/sheet.js";
 import type { Spot } from "../lib/spot.js";
 import { BLOOM, SMOOTH, type Hex } from "../theme.js";
@@ -81,12 +80,13 @@ export function paper(options: PaperOptions): Drawing {
   const sway =
     seed === undefined ? 0 : e.sin(e.time.mul(0.9 + (seed % 3) * 0.17).add(seed * 1.7)).mul(1.6);
   const opening = grown === undefined ? 0 : grown.oneMinus().mul(-16);
-  const rotation = lift(sway)
+  const rotation = e
+    .num(sway)
     .add(opening)
     .add(options.rotation ?? 0);
   const size: Spot = grown === undefined ? scale : [grown.mul(scale[0]), grown.mul(scale[1])];
   const pose = lens.pose({ at, rotation, scale: size });
-  const opacity = grown === undefined ? lift(1) : e.clamp(grown.mul(2.5), 0, 1);
+  const opacity = grown === undefined ? e.num(1) : e.clamp(grown.mul(2.5), 0, 1);
 
   const ridge = (side: 1 | -1, light: number, width: number): Drawing =>
     n.stroke_2d({

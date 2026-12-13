@@ -8,7 +8,6 @@ import {
 
 import {
   during,
-  num,
   pathData,
   render,
   stack,
@@ -33,8 +32,8 @@ const OY = 1000;
 
 /** A point `a` up to the right, `b` up to the left and `c` straight up from the near corner. */
 const at = (a: Num, b: Num, c: Num): Point => [
-  num(a).sub(b).mul(COS30).add(OX),
-  num(a).add(b).mul(-SIN30).sub(c).add(OY),
+  e.num(a).sub(b).mul(COS30).add(OX),
+  e.num(a).add(b).mul(-SIN30).sub(c).add(OY),
 ];
 
 /** Each winner's side in pixels, growing from 0 over its turn. */
@@ -85,7 +84,7 @@ const label = (k: Place): Raster => {
     content: String(WINNERS[k]),
     font_size: 40,
     color: faces(WINNERS[k]).front,
-    position: e.vec2(num(x).add(dx), num(y).add(dy)),
+    position: e.vec2(e.num(x).add(dx), e.num(y).add(dy)),
     opacity: e.tween(0, 1, SIDES[k].at, 10),
   });
 };

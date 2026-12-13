@@ -1,7 +1,6 @@
 import { defineComposition, expressions as e, nodes as n, type Vec2 } from "@lumiscia/lumen-shared";
 import { circle, fill, group, rect, render, shadowed, type Raster } from "../components/draw.js";
 import { bg, stack } from "../components/raster.js";
-import { nonEmpty } from "../lib/keys.js";
 import { FOREST, H, MINT, ORANGE, PAPER, PINK, W, YELLOW } from "../theme.js";
 
 const FLOOR = 780;
@@ -33,7 +32,7 @@ function scene(): Raster {
     e.key(f + 3, STRETCH),
     ...(i < APEXES.length ? [e.key(apexAt(i), ROUND)] : []),
   ]);
-  const y = e.keyframes(e.frame, ...nonEmpty(height));
+  const y = e.keyframes(e.frame, height);
   const x = e.tween(180, 1720, 0, 54);
   const ball = n.shape_2d({
     geometry_kind: "ellipse",
@@ -41,7 +40,7 @@ function scene(): Raster {
     width: D,
     height: D,
     anchor: [D / 2, D],
-    scale: e.keyframes(e.frame, "in_out_quad", ...nonEmpty(squash)),
+    scale: e.keyframes(e.frame, "in_out_quad", squash),
   });
 
   // The ball's shadow on the floor grows and darkens as it comes down.

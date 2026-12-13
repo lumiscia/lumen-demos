@@ -1,7 +1,6 @@
 import { expressions as e, nodes as n } from "@lumiscia/lumen-shared";
 import type { NodeInput, Num } from "@lumiscia/lumen-shared";
 
-import { lift } from "../lib/motion.js";
 import type { Spot } from "../lib/spot.js";
 import { BLOOM, type Face, type Hex } from "../theme.js";
 import { SHUTTER } from "./layers.js";
@@ -83,13 +82,13 @@ export function text(options: TextOptions) {
   const stagger = options.stagger ?? Math.min(1.6, 18 / Math.max(glyphs, 1));
   const lead = arrive - 13 - (glyphs * stagger) / 2;
   const grown = e.ease(BLOOM, e.clamp(e.frame.sub(lead).sub(e.glyph.mul(stagger)).div(26), 0, 1));
-  const pivot: Spot = [0, options.middle ? lift(size).mul(-face.cap / 2) : 0];
+  const pivot: Spot = [0, options.middle ? e.num(size).mul(-face.cap / 2) : 0];
   return n.text({
     ...textParams(options),
     color: colour,
     ...lens.pose({ at, pivot, rotation }),
     glyph_opacity: grown,
-    glyph_offset: e.vec2(0, grown.oneMinus().mul(lift(size).mul(0.3))),
+    glyph_offset: e.vec2(0, grown.oneMinus().mul(e.num(size).mul(0.3))),
     glyph_rotation: grown.oneMinus().mul(9),
     motion_blur: SHUTTER,
     ...(options.sharp ? { render_mode: "msdf" as const } : {}),

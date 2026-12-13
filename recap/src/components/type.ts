@@ -13,11 +13,11 @@ type TextProps = Omit<NodeProps<"text">, "font_family" | "alignment_vertical">;
 
 /** How wide `text` sets in `face` at `size`, measured by the engine. */
 export const widthOf = (text: Arg<string>, face: Face, size: Num): Expr<number> =>
-  e.text_width(text, 100, 0, face.family.name).mul(size).div(100);
+  e.text_width(text, 100, 0, face.family).mul(size).div(100);
 
 /** The font size at which `text` sets `width` wide in `face`, capped at `largest`. */
 export const sizeToWidth = (text: string, face: Face, width: number, largest: Num): Expr<number> =>
-  e.min(largest, e.expr<number>`${width * 100} / ${e.text_width(text, 100, 0, face.family.name)}`);
+  e.min(largest, e.num(width * 100).div(e.text_width(text, 100, 0, face.family)));
 
 /** The baseline of a line in `face` at `size` whose capitals start at `capTop`. */
 export function baseline(face: Face, size: number, capTop: number): number;

@@ -26,7 +26,7 @@ export const during = (from: number, to: number, ...objects: Scene[]): Scene =>
   n.merge_3d({ visible: e.frame.gte(from).and(e.frame.lt(to)), objects });
 
 export const sum = (parts: readonly Expr<number>[]): Expr<number> =>
-  parts.reduce((total, part) => total.add(part), e.expr<number>("0"));
+  parts.reduce((total, part) => total.add(part), e.num(0));
 
 /** A matt surface. */
 export const matt = (color: HexColor, emissive = 0): Material =>

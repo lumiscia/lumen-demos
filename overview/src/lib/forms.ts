@@ -46,9 +46,5 @@ export function morph(order: readonly number[], hold: number, move: number): Exp
     const at = i * (hold + move);
     return [e.key(at, form(index), "hold"), e.key(at + hold, form(index), "in_out_expo")];
   });
-  const [first, ...rest] = keys;
-  if (first === undefined) {
-    throw new Error("`morph` needs at least one form.");
-  }
-  return e.keyframes(e.frame, first, ...rest);
+  return e.keyframes(e.frame, keys);
 }

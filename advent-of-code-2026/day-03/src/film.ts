@@ -20,7 +20,9 @@ export function createFilm() {
         "The puzzle's example forest as christmas trees in the snow: each square with a tree at all four corners is strung with lights, four small and one big, for 5.",
     },
     root: stack(stage(), tag(), text()),
-  })
-    .addAudioTrack({ id: "voice", name: "Voice" })
-    .addAudio(audioClip({ source: VOICE.source, track_id: "voice" }));
+    audio: {
+      tracks: [{ id: "voice", name: "Voice" }],
+      clips: [audioClip({ source: VOICE.source, track_id: "voice" })],
+    },
+  });
 }

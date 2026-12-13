@@ -24,10 +24,6 @@ export const during = (from: number, to: number, ...drawings: Drawing[]): Drawin
     drawings: [n.merge_2d({ drawings })],
   });
 
-/** A number as an expression, so constants and animated values do arithmetic alike. */
-export const num = (value: Num): Expr<number> =>
-  typeof value === "number" ? e.expr<number>(String(value)) : value;
-
 /** SVG path data through `points`: a plain string when every point is fixed. */
 export function pathData(points: readonly Point[], closed = true): string | Expr<string> {
   const parts = points.flatMap(([x, y], i) => [i === 0 ? "M " : " L ", x, " ", y]);
