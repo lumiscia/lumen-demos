@@ -1,5 +1,5 @@
-import { clamp, ease, frame, instance, nodes as n, tween, vec2 } from "@lumiscia/lumen-sdk";
-import type { Expr, Num } from "@lumiscia/lumen-sdk";
+import { nodes as n, expressions as e } from "@lumiscia/lumen-shared";
+import type { Expr, Num } from "@lumiscia/lumen-shared";
 import { between } from "../../lib/clock.js";
 import { path, rect, type Drawing } from "../../lib/draw.js";
 import { palette } from "../../theme.js";
@@ -41,8 +41,8 @@ const tickRing: Ring["draw"] = (reveal, opacity) =>
       { fill: palette.ink },
     ),
     count: ticks.count,
-    rotation: instance.mul(360 / ticks.count),
-    opacity: clamp(reveal.mul(ticks.count).sub(instance), 0, 1).mul(opacity),
+    rotation: e.instance.mul(360 / ticks.count),
+    opacity: e.clamp(reveal.mul(ticks.count).sub(e.instance), 0, 1).mul(opacity),
   });
 
 const rings: readonly Ring[] = [
@@ -53,19 +53,19 @@ const rings: readonly Ring[] = [
 
 /** Concentric orbits drawn around the stage centre; they counter-rotate, then spin and collapse. */
 export function orbits(): Drawing[] {
-  const collapse = tween(1, 0.02, beats.collapse, 12, ease.inBack);
+  const collapse = e.tween(1, 0.02, beats.collapse, 12, "in_back");
   return rings.map((ring, index) => {
     const start = beats.round + index * 4;
     return n.merge_2d({
       position: [...stage.center],
-      rotation: frame
+      rotation: e.frame
         .sub(start)
         .mul(ring.speed)
-        .add(tween(-60 * Math.sign(ring.speed), 0, start, 24, ease.outCubic))
-        .add(tween(0, ring.spin, beats.spin, 28, ease.inOutCubic)),
-      scale: vec2(collapse, collapse),
+        .add(e.tween(-60 * Math.sign(ring.speed), 0, start, 24, "out_cubic"))
+        .add(e.tween(0, ring.spin, beats.spin, 28, "in_out_cubic")),
+      scale: e.vec2(collapse, collapse),
       drawings: [
-        ring.draw(tween(0, 1, start, 20, ease.outCubic), between(start, beats.collapse + 12)),
+        ring.draw(e.tween(0, 1, start, 20, "out_cubic"), between(start, beats.collapse + 12)),
       ],
     });
   });

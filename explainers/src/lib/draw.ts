@@ -1,5 +1,5 @@
-import { nodes as n } from "@lumiscia/lumen-sdk";
-import type { NodeProps, NodeValue, Num } from "@lumiscia/lumen-sdk";
+import { nodes as n } from "@lumiscia/lumen-shared";
+import type { NodeProps, NodeValue, Num } from "@lumiscia/lumen-shared";
 import { canvas } from "../theme.js";
 
 export type Drawing = NodeValue<"drawing">;

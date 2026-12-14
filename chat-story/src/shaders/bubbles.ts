@@ -3,7 +3,7 @@ import {
   type WgslShader,
   type WgslUniforms,
   type WgslUniformType,
-} from "@lumiscia/lumen-sdk";
+} from "@lumiscia/lumen-shared";
 import { CELL, CLIP, PASSES } from "../metrics.js";
 import type { Side } from "../thread.js";
 import { CLIP_ART_WGSL } from "./clip-art.js";

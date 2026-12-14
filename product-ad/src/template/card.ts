@@ -1,4 +1,4 @@
-import { concat, nodes as n, vec2 } from "@lumiscia/lumen-sdk";
+import { expressions as e, nodes as n } from "@lumiscia/lumen-shared";
 
 import {
   clipTo,
@@ -52,7 +52,7 @@ function sticker({ offer, accent }: AdProps): Raster {
     alignment_vertical: "middle",
     position: [CARD.x + CARD.width - 58, CARD.y + 4],
     rotation: -7,
-    scale: vec2(scale, scale),
+    scale: e.vec2(scale, scale),
     opacity: shown(CUE.sticker, 4),
   });
 }
@@ -94,15 +94,15 @@ export function card(props: AdProps, clip: Raster): Raster {
       font_family: SANS,
       font_weight: 500,
       font_size: 16,
-      position: vec2(TEXT_X, rise(CUE.rating, 10).add(CARD.y + 67)),
+      position: e.vec2(TEXT_X, rise(CUE.rating, 10).add(CARD.y + 67)),
       opacity: shown(CUE.rating),
     }),
     n.text({
       content: [
-        { text: concat("$", props.price), font_size: 32, font_weight: 800, color: INK },
+        { text: e.concat("$", props.price), font_size: 32, font_weight: 800, color: INK },
         { text: "  " },
         {
-          text: concat("$", props.was),
+          text: e.concat("$", props.was),
           font_size: 19,
           font_weight: 500,
           color: MUTED,

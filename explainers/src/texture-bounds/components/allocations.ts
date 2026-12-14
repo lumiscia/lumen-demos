@@ -1,4 +1,4 @@
-import { nodes as n, vec2 } from "@lumiscia/lumen-sdk";
+import { nodes as n, expressions as e } from "@lumiscia/lumen-shared";
 import { ramp } from "../../lib/clock.js";
 import { rect, type Drawing } from "../../lib/draw.js";
 import { plus } from "../../lib/num.js";
@@ -9,7 +9,7 @@ import { beats } from "../timing.js";
 
 function box(allocation: Allocation, inset = 0) {
   return {
-    position: vec2(plus(allocation.left.expr, inset), plus(allocation.top.expr, inset)),
+    position: e.vec2(plus(allocation.left.expr, inset), plus(allocation.top.expr, inset)),
     width: plus(allocation.width.expr, -inset * 2),
     height: plus(allocation.height.expr, -inset * 2),
   };

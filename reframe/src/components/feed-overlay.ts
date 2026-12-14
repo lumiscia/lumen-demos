@@ -1,4 +1,4 @@
-import { nodes as n, vec2, type GradientPaint } from "@lumiscia/lumen-sdk";
+import { expressions as e, nodes as n, type GradientPaint } from "@lumiscia/lumen-shared";
 
 import { fill, rect, render, stack, type Raster } from "../lib/draw.js";
 import { settle } from "../lib/motion.js";
@@ -28,7 +28,7 @@ export function feedOverlay(window: Window, enter: number): Raster {
       font_size: 18,
       letter_spacing: 2,
       color: SOFT_WHITE,
-      position: vec2(window.x + 30, lift.add(bottom - 142)),
+      position: e.vec2(window.x + 30, lift.add(bottom - 142)),
     }),
     n.text({
       content: "after hours",
@@ -36,7 +36,7 @@ export function feedOverlay(window: Window, enter: number): Raster {
       font_style: "italic",
       font_size: 76,
       color: WHITE,
-      position: vec2(window.x + 28, lift.add(bottom - 104)),
+      position: e.vec2(window.x + 28, lift.add(bottom - 104)),
     }),
   );
 }

@@ -1,18 +1,9 @@
 import {
   defineComposition,
-  ease,
-  frame,
-  key,
-  keyframes,
+  expressions as e,
   nodes as n,
-  outCubic,
-  pow,
-  progress,
-  sin,
-  vec2,
-  when,
   type HexColor,
-} from "@lumiscia/lumen-sdk";
+} from "@lumiscia/lumen-shared";
 import {
   circle,
   fill,
@@ -22,6 +13,7 @@ import {
   render,
   shadowed,
   type Geometry,
+  type Raster,
   type ShapeProps,
 } from "../components/draw.js";
 import { bg, stack } from "../components/raster.js";
@@ -77,59 +69,59 @@ function outlineOf(kind: Piece["kind"], w: number, h: number, placement: ShapePr
   }
 }
 
-/** Cut shapes dropping into a pile, each landing with some weight. */
-export const pile = defineComposition({
-  name: "pile",
-  build: () => {
-    let top = FLOOR;
-    const pieces = PIECES.map(({ kind, w, h, color, dx, tilt, tumble }, k) => {
-      const land = landing(k);
-      top -= h;
-      const y = keyframes(
-        frame,
-        key(land - 16, top - 1150, ease.inQuad),
-        key(land, top, ease.outQuad),
-        key(land + 5, top - 18, ease.inQuad),
-        key(land + 10, top),
-      );
-      const placement: ShapeProps = {
-        position: vec2(CX + dx - w / 2, y),
-        anchor: [w / 2, h],
-        rotation: outCubic(progress(land - 16, land + 5))
-          .oneMinus()
-          .mul(tumble)
-          .add(tilt),
-        scale: keyframes(
-          frame,
-          ease.inOutQuad,
-          key(land - 1, [1, 1]),
-          key(land + 1, [1.07, 0.88]),
-          key(land + 9, [1, 1]),
-        ),
-      };
-      return fill(outlineOf(kind, w, h, placement), color);
-    });
-
-    // Once the last piece lands, the whole heap rocks on its base and settles.
-    const since = frame.sub(SETTLED);
-    const sway = when(frame.gt(SETTLED), sin(since.mul(0.3)).mul(2.2).mul(pow(0.95, since)), 0);
-    const heap = n.merge_2d({ drawings: pieces, anchor: [CX, FLOOR], rotation: sway });
-
-    const back = shadowed(
-      group(
-        fill(circle(1560, 300, 520), PAPER),
-        fill(rect(210, FLOOR - 560, 160, 560, { border_radius: 80 }), GREEN),
+function scene(): Raster {
+  let top = FLOOR;
+  const pieces = PIECES.map(({ kind, w, h, color, dx, tilt, tumble }, k) => {
+    const land = landing(k);
+    top -= h;
+    const y = e.keyframes(
+      e.frame,
+      e.key(land - 16, top - 1150, "in_quad"),
+      e.key(land, top, "out_quad"),
+      e.key(land + 5, top - 18, "in_quad"),
+      e.key(land + 10, top),
+    );
+    const placement: ShapeProps = {
+      position: e.vec2(CX + dx - w / 2, y),
+      anchor: [w / 2, h],
+      rotation: e.tween(tumble + tilt, tilt, land - 16, 21, "out_cubic"),
+      scale: e.keyframes(
+        e.frame,
+        "in_out_quad",
+        e.key(land - 1, [1, 1]),
+        e.key(land + 1, [1.07, 0.88]),
+        e.key(land + 9, [1, 1]),
       ),
-      { dx: 10, dy: 8 },
-    );
-    const ground = fill(rect(0, FLOOR, W, H - FLOOR), RED);
-    return stack(
-      bg(PEACH),
-      render(back, ground),
-      n.motion_blur({
-        samples: 8,
-        source: render(shadowed(heap, { dx: 16, dy: 10, radius: 16, opacity: 0.32 })),
-      }),
-    );
-  },
-});
+    };
+    return fill(outlineOf(kind, w, h, placement), color);
+  });
+
+  // Once the last piece lands, the whole heap rocks on its base and settles.
+  const since = e.frame.sub(SETTLED);
+  const sway = e.when(
+    e.frame.gt(SETTLED),
+    e.sin(since.mul(0.3)).mul(2.2).mul(e.pow(0.95, since)),
+    0,
+  );
+  const heap = n.merge_2d({ drawings: pieces, anchor: [CX, FLOOR], rotation: sway });
+
+  const back = shadowed(
+    group(
+      fill(circle(1560, 300, 520), PAPER),
+      fill(rect(210, FLOOR - 560, 160, 560, { border_radius: 80 }), GREEN),
+    ),
+    { dx: 10, dy: 8 },
+  );
+  const ground = fill(rect(0, FLOOR, W, H - FLOOR), RED);
+  return stack(
+    bg(PEACH),
+    render(back, ground),
+    n.motion_blur({
+      samples: 8,
+      source: render(shadowed(heap, { dx: 16, dy: 10, radius: 16, opacity: 0.32 })),
+    }),
+  );
+}
+
+/** Cut shapes dropping into a pile, each landing with some weight. */
+export const pile = defineComposition({ name: "pile", root: scene() });

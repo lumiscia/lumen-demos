@@ -1,31 +1,32 @@
-import { nodes as n, type Expr } from "@lumiscia/lumen-sdk";
+import { nodes as n, type AssetRef, type Expr } from "@lumiscia/lumen-shared";
 
+import { assets } from "../assets.js";
 import type { Pt } from "../lib/vec.js";
 import { FPS, H, W } from "../theme.js";
 import type { Raster } from "./nodes.js";
 
 /** A Mixkit clip in `output/footage/`, read by path from the package root. */
 export interface Clip {
-  readonly source: string;
+  readonly source: AssetRef<string, "video">;
   readonly width: number;
   readonly height: number;
 }
 
 /** Mixkit 17547: a golden wheat field at sunrise, the sun behind a tree line. */
 export const WHEAT_SUNRISE: Clip = {
-  source: "output/footage/mixkit-17547-wheat-sunrise.mp4",
+  source: assets["output/footage/mixkit-17547-wheat-sunrise.mp4"],
   width: 1280,
   height: 720,
 };
 /** Mixkit 7728: a sunlit wheat field crossed by tractor tracks. */
 export const WHEAT_TRACKS: Clip = {
-  source: "output/footage/mixkit-7728-wheat-tracks.mp4",
+  source: assets["output/footage/mixkit-7728-wheat-tracks.mp4"],
   width: 1280,
   height: 720,
 };
 /** Mixkit 2509: dry heath at sunset beside a path, under an oak branch. */
 export const HEATH: Clip = {
-  source: "output/footage/mixkit-2509-heath-sunset.mp4",
+  source: assets["output/footage/mixkit-2509-heath-sunset.mp4"],
   width: 1920,
   height: 1080,
 };
@@ -59,7 +60,7 @@ export function footage(plate: Plate, push: Expr<number>, pivot: Pt): Raster {
   const top = Math.min(0, Math.max(H - clip.height * scale, H / 2 - plate.focus[1] * scale));
   const still = n.time_remap({
     frame: Math.round(plate.second * FPS),
-    source: n.media_in({ kind: "video", source: clip.source }),
+    source: n.media_in({ source: clip.source }),
   });
   const graded = n.color_grade({
     lut: GOLDEN,

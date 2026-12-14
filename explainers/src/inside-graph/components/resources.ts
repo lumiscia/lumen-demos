@@ -1,5 +1,5 @@
-import { vec2 } from "@lumiscia/lumen-sdk";
-import type { Num } from "@lumiscia/lumen-sdk";
+import { expressions as e } from "@lumiscia/lumen-shared";
+import type { Num } from "@lumiscia/lumen-shared";
 import { rect, typeset, type Drawing } from "../../lib/draw.js";
 import { times } from "../../lib/num.js";
 import { fonts, palette } from "../../theme.js";
@@ -77,7 +77,7 @@ const atlas: Resource = {
                     font_family: glyph[1],
                     font_size: 36,
                     font_weight: glyph[1] === fonts.sans ? 600 : 400,
-                    position: vec2(x + 12, y - 1),
+                    position: e.vec2(x + 12, y - 1),
                   },
                   { fill: palette.ink, opacity },
                 ),

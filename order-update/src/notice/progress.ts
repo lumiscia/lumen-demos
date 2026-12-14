@@ -1,4 +1,4 @@
-import { ease, frame, glyph, nodes as n, sin, tween, vec2 } from "@lumiscia/lumen-sdk";
+import { expressions as e, nodes as n } from "@lumiscia/lumen-shared";
 
 import { FRAMES, OUT_AT, PROGRESS_AT } from "../beats.js";
 import { fill, group, ink, outline, stack, type Drawing, type Raster } from "../components/draw.js";
@@ -28,7 +28,7 @@ const legAt = (i: number) => PROGRESS_AT + 22 + i * (LEG + PAUSE);
 /** When the line reaches stop `i`; the first is reached as the line starts. */
 const reachedAt = (i: number) => (i === 0 ? PROGRESS_AT + 4 : legAt(i - 1) + LEG);
 /** Shrinks stop `i` away as the line retracts past it. */
-const gone = (i: number) => tween(1, 0, OUT_AT + 4 + (i / COUNT) * 16, 10, ease.inBack);
+const gone = (i: number) => e.tween(1, 0, OUT_AT + 4 + (i / COUNT) * 16, 10, "in_back");
 
 /** A slightly sagging hand-drawn run from `a` to `b`. */
 const sagging = (a: Pt, b: Pt, seed: number) =>
@@ -45,40 +45,41 @@ export function progressLine(variant: number): Drawing {
     LINE,
     {
       dash: [0, 20],
-      trim_end: tween(0, 1, PROGRESS_AT, 24, ease.inOutCubic),
-      trim_start: tween(0, 1, OUT_AT, 22, ease.inOutCubic),
+      trim_end: e.tween(0, 1, PROGRESS_AT, 24, "in_out_cubic"),
+      trim_start: e.tween(0, 1, OUT_AT, 22, "in_out_cubic"),
     },
   );
   const legs = Array.from({ length: REACHED - 1 }, (_, i) =>
     ink(outline(sketch([sagging(at(i), at(i + 1), i + 2)], variant, 80 + i)), ACCENT, LINE + 5, {
-      trim_end: tween(0, 1, legAt(i), LEG, ease.inOutSine),
-      trim_start: tween(0, 1, OUT_AT + (i / COUNT) * 16, 10, ease.inCubic),
+      trim_end: e.tween(0, 1, legAt(i), LEG, "in_out_sine"),
+      trim_start: e.tween(0, 1, OUT_AT + (i / COUNT) * 16, 10, "in_cubic"),
     }),
   );
   const stops = XS.map((x, i) => {
     const done = i < REACHED;
-    const pop = tween(0, 1, done ? reachedAt(i) : PROGRESS_AT + 6 + i * 5, 12, ease.outBack).mul(
-      gone(i),
-    );
+    const pop = e
+      .tween(0, 1, done ? reachedAt(i) : PROGRESS_AT + 6 + i * 5, 12, "out_back")
+      .mul(gone(i));
     const disc = outline(
       sketch([ring([0, 0], { rx: STOP, points: 10 })], variant, 90 + i, SMALL_HAND),
-      { position: [x, Y], scale: vec2(pop, pop) },
+      { position: [x, Y], scale: e.vec2(pop, pop) },
     );
     return group([fill(disc, done ? ACCENT : SKY), ink(disc, done ? INK : INK_SOFT, LINE - 1)]);
   });
   // Eight breaths a loop, shrinking away with its stop.
-  const breathe = sin(frame.mul((Math.PI * 2 * 8) / FRAMES))
+  const breathe = e
+    .sin(e.frame.mul((Math.PI * 2 * 8) / FRAMES))
     .mul(0.06)
     .add(1)
     .mul(gone(CURRENT));
   const halo = ink(
     outline(
       sketch([ring([0, 0], { rx: STOP + 16, ry: STOP + 15, points: 12 })], variant, 99, SMALL_HAND),
-      { position: at(CURRENT), scale: vec2(breathe, breathe) },
+      { position: at(CURRENT), scale: e.vec2(breathe, breathe) },
     ),
     INK,
     LINE - 2,
-    { trim_end: tween(0, 1, reachedAt(CURRENT) + 6, 16, ease.outCubic) },
+    { trim_end: e.tween(0, 1, reachedAt(CURRENT) + 6, 16, "out_cubic") },
   );
   return group([track, ...legs, ...stops, halo]);
 }
@@ -99,10 +100,10 @@ export function progressLabels(): Raster {
         max_lines: 1,
         fit: "shrink",
         position: [XS[i] ?? LEFT, Y + 44],
-        glyph_offset: vec2(0, tween(14, 0, glyph.mul(0.6).add(start), 14, ease.outCubic)),
-        opacity: tween(0, 1, start, 14, ease.outCubic).mul(
-          tween(1, 0, OUT_AT + 2 + i * 3, 10, ease.inCubic),
-        ),
+        glyph_offset: e.vec2(0, e.tween(14, 0, e.glyph.mul(0.6).add(start), 14, "out_cubic")),
+        opacity: e
+          .tween(0, 1, start, 14, "out_cubic")
+          .mul(e.tween(1, 0, OUT_AT + 2 + i * 3, 10, "in_cubic")),
       });
     }),
   );

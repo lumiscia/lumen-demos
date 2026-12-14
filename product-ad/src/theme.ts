@@ -1,4 +1,6 @@
-import type { HexColor } from "@lumiscia/lumen-sdk";
+import type { HexColor } from "@lumiscia/lumen-shared";
+
+import { adAssets, labelAssets } from "./assets.js";
 
 export const W = 1920;
 export const H = 1080;
@@ -15,5 +17,5 @@ export const CLEAR: HexColor = "#00000000";
 export const STAR: HexColor = "#F5A524";
 export const IDLE_BUTTON: HexColor = "#14151A59";
 
-export const SANS = "Inter";
-export const MONO = "Geist Mono";
+export const SANS = adAssets.Inter;
+export const MONO = labelAssets["Geist Mono"];

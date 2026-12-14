@@ -1,4 +1,4 @@
-import { vec2 } from "@lumiscia/lumen-sdk";
+import { expressions as e } from "@lumiscia/lumen-shared";
 import { eased, ramp } from "../../lib/clock.js";
 import { rect, typeset, type Drawing } from "../../lib/draw.js";
 import { fonts, palette } from "../../theme.js";
@@ -35,7 +35,7 @@ function socket(): Drawing[] {
         anchor: [width / 2, height / 2],
         width,
         height,
-        scale: width > height ? vec2(along, 1) : vec2(1, along),
+        scale: width > height ? e.vec2(along, 1) : e.vec2(1, along),
       },
       { fill: palette.orange, opacity: inside },
     );
@@ -62,10 +62,10 @@ export function bindings(): Drawing[] {
     rect(
       {
         ...tileSlot,
-        position: vec2(knock.mul(160).add(tile.x), knock.mul(900).mul(knock).add(tile.y)),
+        position: e.vec2(knock.mul(160).add(tile.x), knock.mul(900).mul(knock).add(tile.y)),
         anchor: [tile.size / 2, tile.size / 2],
         rotation: knock.mul(38),
-        scale: vec2(pop, pop),
+        scale: e.vec2(pop, pop),
       },
       { fill: firstTexture, opacity: inside },
     ),
@@ -81,7 +81,7 @@ export function bindings(): Drawing[] {
         ...chipSlot,
         position: [chip.x, chip.y],
         anchor: [chip.width / 2, chip.height / 2],
-        scale: vec2(chipPop, chipPop),
+        scale: e.vec2(chipPop, chipPop),
       },
       { fill: palette.paper, opacity: inside },
     ),

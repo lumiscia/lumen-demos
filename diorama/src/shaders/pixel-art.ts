@@ -1,4 +1,4 @@
-import { wgslShader } from "@lumiscia/lumen-sdk";
+import { wgslShader } from "@lumiscia/lumen-shared";
 
 import { FALL } from "../island/land.js";
 import { KEY_STEPS } from "../island/models.js";

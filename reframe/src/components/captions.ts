@@ -1,14 +1,9 @@
 import {
-  ease,
-  frame,
-  hex,
+  expressions as e,
   nodes as n,
-  tween,
-  vec2,
-  when,
   type ExpressionInput,
   type TextSpan,
-} from "@lumiscia/lumen-sdk";
+} from "@lumiscia/lumen-shared";
 
 import { stack, type Raster } from "../lib/draw.js";
 import type { Window } from "../lib/window.js";
@@ -49,9 +44,9 @@ function captionLine(window: Window, words: readonly Word[], end: number): Raste
   const start = words[0]?.at ?? end;
   const content: ExpressionInput<TextSpan>[] = words.map((word, i) => ({
     text: i === words.length - 1 ? word.text : `${word.text} `,
-    color: when(frame.gte(word.at), hex(CAPTION), hex(WHITE)),
+    color: e.when(e.frame.gte(word.at), e.hex(CAPTION), e.hex(WHITE)),
   }));
-  const pop = tween(0.82, 1, start, 6, ease.outBack);
+  const pop = e.tween(0.82, 1, start, 6, "out_back");
   return n.text({
     content,
     font_family: DISPLAY,
@@ -64,8 +59,8 @@ function captionLine(window: Window, words: readonly Word[], end: number): Raste
     max_lines: 1,
     fit: "shrink",
     position: [window.x + window.w / 2, window.y + window.h * 0.64 + SIZE * 0.6],
-    scale: vec2(pop, pop),
-    opacity: when(frame.gte(start).and(frame.lt(end)), 1, 0),
+    scale: e.vec2(pop, pop),
+    opacity: e.when(e.frame.gte(start).and(e.frame.lt(end)), 1, 0),
   });
 }
 

@@ -1,18 +1,10 @@
 import {
-  ease,
-  frame,
-  hex,
-  key,
-  keyframes,
-  mod,
+  expressions as e,
   nodes as n,
-  tween,
-  vec2,
-  when,
   type Condition,
   type Expr,
   type Key,
-} from "@lumiscia/lumen-sdk";
+} from "@lumiscia/lumen-shared";
 
 import { CLIMB, cells, printed } from "../components/cells.js";
 import { PX, PY } from "../components/finished.js";
@@ -51,11 +43,11 @@ function change(content: string, baseline: number, color: Hex, on: Condition): L
     font_family: MONO,
     font_weight: HEAVY,
     font_size: 78,
-    color: when(on, hex(BLACK), hex(color)),
-    position: vec2(tween(MARGIN - 60, MARGIN + 20, 4, 10, ease.outExpo), baseline),
+    color: e.when(on, e.hex(BLACK), e.hex(color)),
+    position: e.vec2(e.tween(MARGIN - 60, MARGIN + 20, 4, 10, "out_expo"), baseline),
     alignment_vertical: "baseline",
-    highlight: { paint: when(on, hex(color), hex(CLEAR)), padding: [20, 12] },
-    opacity: tween(0, 1, 4, 6),
+    highlight: { paint: e.when(on, e.hex(color), e.hex(CLEAR)), padding: [20, 12] },
+    opacity: e.tween(0, 1, 4, 6),
     font_features: { liga: 0, calt: 0 },
   });
 }
@@ -67,18 +59,18 @@ export const diff: Shot = {
   build(t, source) {
     const flips = hitFrames(t, 6, 2);
     const keys: Expr<Key<number>>[] = flips.flatMap((at, i) => [
-      key(at, i % 2 === 0 ? SMALLER : LARGER, "out_back"),
-      key(at + 4, i % 2 === 0 ? LARGER : SMALLER, "hold"),
+      e.key(at, i % 2 === 0 ? SMALLER : LARGER, "out_back"),
+      e.key(at + 4, i % 2 === 0 ? LARGER : SMALLER, "hold"),
     ]);
-    const size = keyframes(frame, key(-1, SMALLER, "hold"), ...keys);
-    const big = mod(count(flips), 2).gte(1);
+    const size = e.keyframes(e.frame, e.key(-1, SMALLER, "hold"), ...keys);
+    const big = e.mod(count(flips), 2).gte(1);
 
     const pose = {
       cx: PX + 40,
       cy: PY - 60,
       form: form(2),
       scale: size,
-      rotation: frame.mul(0.5),
+      rotation: e.frame.mul(0.5),
     } as const;
     const subject = picture({ ...pose, echoes: 3 });
     const print = cells(subject, {
@@ -93,7 +85,7 @@ export const diff: Shot = {
       stroked(
         path(pose.form, {
           position: [pose.cx, pose.cy],
-          scale: vec2(size, size),
+          scale: e.vec2(size, size),
           rotation: pose.rotation,
         }),
         WHITE,
@@ -111,7 +103,7 @@ export const diff: Shot = {
       headline("Diff", "Write"),
       change(`- "scale": ${SMALLER.toFixed(2)}`, 530, PINK, big.not()),
       change(`+ "scale": ${LARGER.toFixed(2)}`, 670, BLUE, big),
-      graph({ lit: (node) => (node === 3 ? big : frame.lt(0)) }),
+      graph({ lit: (node) => (node === 3 ? big : e.frame.lt(0)) }),
     );
     return bursts(
       screen(whole, breakup(t.frames, 4)),

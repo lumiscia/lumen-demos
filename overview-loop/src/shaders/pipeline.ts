@@ -1,4 +1,4 @@
-import { wgslShader } from "@lumiscia/lumen-sdk";
+import { wgslShader } from "@lumiscia/lumen-shared";
 
 import { dayWgsl } from "./day.js";
 import { drawWgsl } from "./draw.js";

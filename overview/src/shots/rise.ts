@@ -1,14 +1,4 @@
-import {
-  ease,
-  frame,
-  hex,
-  key,
-  keyframes,
-  nodes as n,
-  vec3,
-  type Color,
-  type Expr,
-} from "@lumiscia/lumen-sdk";
+import { expressions as e, nodes as n, type Color, type Expr } from "@lumiscia/lumen-shared";
 
 import { bed, type Bed } from "../components/bed.js";
 import { HELD, KEY, PIVOT, claimMarks } from "../components/claim.js";
@@ -91,10 +81,10 @@ function dyed(hits: readonly number[], ink: (hit: number) => Hex): Expr<Color> {
   const keys = hits
     .slice(1)
     .flatMap((at, i) => [
-      key(at, hex(ink(i)), ease.outExpo),
-      key(at + RISE, hex(ink(i + 1)), "hold"),
+      e.key(at, e.hex(ink(i)), "out_expo"),
+      e.key(at + RISE, e.hex(ink(i + 1)), "hold"),
     ]);
-  return keyframes(frame, key(-1, hex(ink(0)), "hold"), ...keys);
+  return e.keyframes(e.frame, e.key(-1, e.hex(ink(0)), "hold"), ...keys);
 }
 
 /** Type standing `height` tall on the page: its top shows `face` as it is, and the light shades its sides in `side`. */
@@ -108,8 +98,8 @@ function standing(
   return n.text_3d({
     ...type,
     depth: 1,
-    position: vec3(at[0], at[1], height.mul(0.5)),
-    scale: vec3(1, 1, height),
+    position: e.vec3(at[0], at[1], height.mul(0.5)),
+    scale: e.vec3(1, 1, height),
     material: n.material_3d({ color: face, unlit: true }),
     side_material: n.material_3d({ color: side, roughness: 1, emissive: GLOW }),
   });
@@ -225,7 +215,7 @@ export const rise: Shot = {
     );
 
     const sun = n.merge_3d({
-      rotation: vec3(0, 0, bearing),
+      rotation: e.vec3(0, 0, bearing),
       objects: [
         n.light_3d({
           light: "directional",
@@ -235,10 +225,10 @@ export const rise: Shot = {
       ],
     });
     const world = n.merge_3d({
-      rotation: vec3(tilt.mul(-1), 0, spin.mul(-1)),
+      rotation: e.vec3(tilt.mul(-1), 0, spin.mul(-1)),
       objects: [
         n.merge_3d({
-          position: vec3(centred.mul(-MIDDLE[0]), centred.mul(-MIDDLE[1]), 0),
+          position: e.vec3(centred.mul(-MIDDLE[0]), centred.mul(-MIDDLE[1]), 0),
           objects: [
             marks,
             ...code,
@@ -250,7 +240,7 @@ export const rise: Shot = {
         }),
       ],
     });
-    const camera = n.camera_3d({ fov: FOV, position: vec3(0, 0, back), look_at: true });
+    const camera = n.camera_3d({ fov: FOV, position: e.vec3(0, 0, back), look_at: true });
     const seen = n.render_3d({
       supersample: 2,
       environment: 0,

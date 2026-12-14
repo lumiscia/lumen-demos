@@ -1,5 +1,5 @@
-import { frame, nodes as n, when } from "@lumiscia/lumen-sdk";
-import type { NodeValue } from "@lumiscia/lumen-sdk";
+import { expressions as e, nodes as n } from "@lumiscia/lumen-shared";
+import type { NodeValue } from "@lumiscia/lumen-shared";
 
 import type { Lens } from "./lens.js";
 
@@ -22,7 +22,7 @@ export const clear = (): Layer => n.background({ paint: "#00000000" });
 export function draw(lens: Lens, ...drawings: readonly Drawing[]): Layer {
   const sharp = n.render_2d({ drawing: n.merge_2d({ drawings }) });
   return n.switch({
-    selected_layer: when(lens.speed(frame).gt(BLUR_SPEED), 1, 0),
+    selected_layer: e.when(lens.speed(e.frame).gt(BLUR_SPEED), 1, 0),
     layers: [sharp, n.motion_blur({ shutter: SHUTTER, source: sharp })],
   });
 }

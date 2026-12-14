@@ -1,5 +1,5 @@
-import { ease, sec, tween, vec2 } from "@lumiscia/lumen-sdk";
-import type { HexColor, Num } from "@lumiscia/lumen-sdk";
+import { expressions as e } from "@lumiscia/lumen-shared";
+import type { HexColor, Num } from "@lumiscia/lumen-shared";
 import { between } from "../../lib/clock.js";
 import { ellipse, rect, type Drawing } from "../../lib/draw.js";
 import { plus, times } from "../../lib/num.js";
@@ -30,20 +30,20 @@ export function cardTrack(name: NodeName): CardTrack {
   const node = nodes[name];
   const [rowX, rowY] = passRow(index);
   const compile = (by: number) =>
-    tween(0, by, sec(beats.compile + index * 0.14), sec(1.1), ease.inOutCubic);
+    e.tween(0, by, e.sec(beats.compile + index * 0.14), e.sec(1.1), "in_out_cubic");
   const submit = (by: number) =>
-    tween(0, by, sec(beats.submit + 0.3 + index * 0.08), sec(0.7), ease.inOutCubic);
+    e.tween(0, by, e.sec(beats.submit + 0.3 + index * 0.08), e.sec(0.7), "in_out_cubic");
   const extend = beats.extend + index * 0.1;
   return {
     x: plus(node.x, compile(rowX - node.x), submit(command.x - rowX)),
     y: plus(node.y, compile(rowY - node.y), submit(command.y - rowY)),
     width: plus(
       nodeSize.width,
-      tween(0, 1100 - nodeSize.width, sec(extend), sec(0.6), ease.outBack),
+      e.tween(0, 1100 - nodeSize.width, e.sec(extend), e.sec(0.6), "out_back"),
       submit(command.width - 1100),
     ),
     height: plus(nodeSize.height, submit(command.height - nodeSize.height)),
-    unfold: tween(0, 1, sec(opens[name]), sec(0.45), ease.outBack),
+    unfold: e.tween(0, 1, e.sec(opens[name]), e.sec(0.45), "out_back"),
     open: opens[name],
   };
 }
@@ -54,27 +54,27 @@ export function iconPose(track: CardTrack): Pose {
 }
 
 export function card(track: CardTrack, title: string, accent: HexColor): Drawing[] {
-  const visible = between(sec(track.open), sec(beats.bar + 0.1));
+  const visible = between(e.sec(track.open), e.sec(beats.bar + 0.1));
   const width = times(track.width, track.unfold);
-  const leaving = tween(1, 0, sec(beats.submit), sec(0.3), ease.inCubic);
-  const ports = tween(0, 1, sec(track.open + 0.3), sec(0.2), ease.outCubic).mul(
-    tween(1, 0, sec(beats.compile), sec(0.4), ease.inCubic),
-  );
-  const body = { position: vec2(track.x, track.y), width, height: track.height };
+  const leaving = e.tween(1, 0, e.sec(beats.submit), e.sec(0.3), "in_cubic");
+  const ports = e
+    .tween(0, 1, e.sec(track.open + 0.3), e.sec(0.2), "out_cubic")
+    .mul(e.tween(1, 0, e.sec(beats.compile), e.sec(0.4), "in_cubic"));
+  const body = { position: e.vec2(track.x, track.y), width, height: track.height };
   return [
     rect(
-      { ...body, position: vec2(plus(track.x, 8), plus(track.y, 8)) },
+      { ...body, position: e.vec2(plus(track.x, 8), plus(track.y, 8)) },
       { fill: palette.ink, opacity: visible },
     ),
     rect(body, { fill: palette.paper, stroke: palette.ink, width: 2, opacity: visible }),
     rect({ ...body, width: 10 }, { fill: accent, opacity: visible }),
     label(title, plus(track.x, 30), plus(track.y, 34), {
-      opacity: tween(0, 1, sec(track.open + 0.2), sec(0.2), ease.outCubic).mul(leaving),
+      opacity: e.tween(0, 1, e.sec(track.open + 0.2), e.sec(0.2), "out_cubic").mul(leaving),
     }),
     ...[0, 1].map((side) =>
       ellipse(
         {
-          position: vec2(
+          position: e.vec2(
             plus(track.x, times(side, width), -8),
             plus(track.y, times(track.height, 0.5), -8),
           ),

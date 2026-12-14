@@ -1,4 +1,4 @@
-import { nodes as n, type Expr } from "@lumiscia/lumen-sdk";
+import { nodes as n, type Expr } from "@lumiscia/lumen-shared";
 import { H, W } from "../theme.js";
 import type { Raster } from "./draw.js";
 

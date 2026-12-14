@@ -1,4 +1,4 @@
-import { ease, frame, key, keyframes, type Expr } from "@lumiscia/lumen-sdk";
+import { expressions as e, type Expr } from "@lumiscia/lumen-shared";
 
 /** A closed outline of `radius * shape(angle)` about the origin, always with the same commands so that outlines morph. */
 function outline(shape: (angle: number) => number, radius: number, points = 144): string {
@@ -44,11 +44,7 @@ export function form(index: number): string {
 export function morph(order: readonly number[], hold: number, move: number): Expr<string> {
   const keys = order.flatMap((index, i) => {
     const at = i * (hold + move);
-    return [key(at, form(index), ease.hold), key(at + hold, form(index), ease.inOutExpo)];
+    return [e.key(at, form(index), "hold"), e.key(at + hold, form(index), "in_out_expo")];
   });
-  const [first, ...rest] = keys;
-  if (first === undefined) {
-    throw new Error("`morph` needs at least one form.");
-  }
-  return keyframes(frame, first, ...rest);
+  return e.keyframes(e.frame, keys);
 }

@@ -1,4 +1,4 @@
-import { max, time } from "@lumiscia/lumen-sdk";
+import { expressions as e } from "@lumiscia/lumen-shared";
 import { beats } from "../timing.js";
 
 /** A frame rendered on the GPU: when its passes start and how long each takes. */
@@ -23,7 +23,7 @@ export function finished(frame: RenderedFrame): number {
 
 /** Conveyor distance travelled since encoding began; it speeds up as frames stream in. */
 export function conveyor() {
-  const u = max(0, time.sub(beats.encode));
+  const u = e.max(0, e.time.sub(beats.encode));
   return u.mul(150).add(u.mul(22).mul(u));
 }
 

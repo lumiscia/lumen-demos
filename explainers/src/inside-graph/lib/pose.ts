@@ -1,5 +1,5 @@
-import { expr, max, nodes as n, vec2 } from "@lumiscia/lumen-sdk";
-import type { Num } from "@lumiscia/lumen-sdk";
+import { nodes as n, expressions as e } from "@lumiscia/lumen-shared";
+import type { Num } from "@lumiscia/lumen-shared";
 import type { Drawing } from "../../lib/draw.js";
 import { plus, times } from "../../lib/num.js";
 
@@ -13,8 +13,8 @@ export interface Pose {
 /** Draws `drawings`, laid out in the pose's local pixels, where the pose puts them. */
 export function placed(pose: Pose, drawings: Drawing[]): Drawing {
   return n.merge_2d({
-    position: vec2(pose.x, pose.y),
-    scale: vec2(pose.scale, pose.scale),
+    position: e.vec2(pose.x, pose.y),
+    scale: e.vec2(pose.scale, pose.scale),
     drawings,
   });
 }
@@ -23,14 +23,14 @@ export function placed(pose: Pose, drawings: Drawing[]): Drawing {
 export function hairline(pose: Pose, pixels: number): Num {
   return typeof pose.scale === "number"
     ? pixels / pose.scale
-    : expr<number>`${pixels} / ${pose.scale}`;
+    : e.expr<number>`${pixels} / ${pose.scale}`;
 }
 
 /** A local length that never draws thinner than a screen pixel. */
 export function atLeastPixel(pose: Pose, length: number): Num {
   return typeof pose.scale === "number"
     ? Math.max(length, 1 / pose.scale)
-    : max(length, hairline(pose, 1));
+    : e.max(length, hairline(pose, 1));
 }
 
 /** Screen coordinates of a point in a pose's local pixels. */

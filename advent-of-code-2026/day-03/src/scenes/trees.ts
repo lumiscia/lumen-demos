@@ -1,4 +1,4 @@
-import { ease, frame, nodes as n, sin, tween, vec3, when, type Expr } from "@lumiscia/lumen-sdk";
+import { expressions as e, nodes as n, type Expr } from "@lumiscia/lumen-shared";
 
 import {
   ball,
@@ -17,7 +17,7 @@ import { SQUARES, TREES, corners, type Cell } from "../puzzle.js";
 import { GOLD, NEEDLES, RED, TRUNK, WHITE } from "../theme.js";
 import { CORNER_HOP, CUE, DROP, FRAMES, counted, drops } from "../timing.js";
 
-/** The height the trees drop from, out of frame. */
+/** The height the trees drop from, out of e.frame. */
 const SKYWARD = 11;
 const PUFF = 34;
 
@@ -161,21 +161,21 @@ function planted(cell: Cell, i: number): Scene {
   const [x, z] = ground(cell);
   const land = landing(i);
   const lean = [(spread(i, 11) - 0.5) * 7, (spread(i, 12) - 0.5) * 15] as const;
-  const squash = when(frame.gte(land), tween(0.62, 1, land, 34, ease.outElastic), 1.08);
+  const squash = e.when(e.frame.gte(land), e.tween(0.62, 1, land, 34, "out_elastic"), 1.08);
   const wide = squash.mul(-0.6).add(1.6);
-  const sway = sin(frame.mul(0.045).add(spread(i, 13) * 6.28)).mul(1.4);
+  const sway = e.sin(e.frame.mul(0.045).add(spread(i, 13) * 6.28)).mul(1.4);
   const size = 0.86 + spread(i, 14) * 0.24;
   return during(
     land - DROP.frames,
     FRAMES,
     n.merge_3d({
-      position: vec3(
+      position: e.vec3(
         x,
-        tween(SKYWARD, 0, land - DROP.frames, DROP.frames, ease.inQuad).add(hops(cell)),
+        e.tween(SKYWARD, 0, land - DROP.frames, DROP.frames, "in_quad").add(hops(cell)),
         z,
       ),
-      rotation: vec3(lean[0], 0, sway.add(lean[1])),
-      scale: vec3(wide.mul(size), squash.mul(size), wide.mul(size)),
+      rotation: e.vec3(lean[0], 0, sway.add(lean[1])),
+      scale: e.vec3(wide.mul(size), squash.mul(size), wide.mul(size)),
       objects: [n.merge_3d({ rotation: [0, spread(i, 15) * 40 - 20, 0], objects: [tree(i)] })],
     }),
   );
@@ -185,8 +185,8 @@ function planted(cell: Cell, i: number): Scene {
 function puff(cell: Cell, i: number): Scene {
   const [x, z] = ground(cell);
   const land = landing(i);
-  const out = tween(0, 1, land, PUFF, ease.outCubic);
-  const gone = tween(1, 0, land + 8, PUFF - 8, ease.inQuad);
+  const out = e.tween(0, 1, land, PUFF, "out_cubic");
+  const gone = e.tween(1, 0, land + 8, PUFF - 8, "in_quad");
   return during(
     land,
     land + PUFF,
@@ -197,7 +197,7 @@ function puff(cell: Cell, i: number): Scene {
       const u = out.mul(reach).add(0.25);
       const up = 0.5 + spread(i * 20 + k, 19) * 0.7;
       return n.merge_3d({
-        position: vec3(
+        position: e.vec3(
           u.mul(Math.cos(a)).add(x),
           out
             .mul(out.mul(-1).add(1))
@@ -205,7 +205,7 @@ function puff(cell: Cell, i: number): Scene {
             .add(0.05),
           u.mul(Math.sin(a)).add(z),
         ),
-        scale: vec3(size, size, size),
+        scale: e.vec3(size, size, size),
         objects: [ball(matt(WHITE, 0.35))],
       });
     }),

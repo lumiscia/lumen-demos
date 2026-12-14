@@ -1,4 +1,4 @@
-import type { HexColor } from "@lumiscia/lumen-sdk";
+import { defineAssets, type HexColor } from "@lumiscia/lumen-shared";
 
 export const W = 1920;
 export const H = 1080;
@@ -12,8 +12,9 @@ export const INK_MID: HexColor = "#4A5578";
 export const INK_SOFT: HexColor = "#7C8AA8";
 export const INK_FAINT: HexColor = "#A9BBD3";
 
-export const SERIF = "Fraunces";
-export const SANS = "Inter";
+export const fonts = defineAssets({ Fraunces: "font", Inter: "font" });
+export const SERIF = fonts.Fraunces;
+export const SANS = fonts.Inter;
 
 export const MARGIN = 96;
 /** The message on the left; the arrival window and the steps share a column on the right. */

@@ -1,10 +1,10 @@
-import { frame, nodes as n, sin, vec3 } from "@lumiscia/lumen-sdk";
+import { expressions as e, nodes as n } from "@lumiscia/lumen-shared";
 
 import { camera } from "../components/camera.js";
 import { islets } from "../components/islets.js";
 import { lights } from "../components/lights.js";
 import type { Passes } from "../components/pixel-art.js";
-import { modelPath, type Pass } from "../island/models.js";
+import { modelAsset, type Pass } from "../island/models.js";
 import { loop } from "../lib/loop.js";
 import type { Raster, Scene } from "../lib/nodes.js";
 import { ART_H, ART_W, FRAMES } from "../theme.js";
@@ -22,14 +22,14 @@ const BOB = 0.09;
  */
 function render(pass: Pass, view: Scene): Raster {
   const turning = n.merge_3d({
-    rotation: vec3(0, frame.mul(TURN / FRAMES), 0),
+    rotation: e.vec3(0, e.frame.mul(TURN / FRAMES), 0),
     objects: [
-      n.model_3d({ source: modelPath("island", pass) }),
-      islets(n.model_3d({ source: modelPath("islet", pass) })),
+      n.model_3d({ source: modelAsset("island", pass) }),
+      islets(n.model_3d({ source: modelAsset("islet", pass) })),
     ],
   });
   const floating = n.merge_3d({
-    position: vec3(0, sin(loop).mul(BOB), 0),
+    position: e.vec3(0, e.sin(loop).mul(BOB), 0),
     rotation: [0, 0, LEAN],
     objects: [turning],
   });

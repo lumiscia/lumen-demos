@@ -1,6 +1,8 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
+import { defineAssets } from "@lumiscia/lumen-shared";
+
 import { glb, type Primitive } from "../lib/glb.js";
 import type { Face, Mesh } from "../lib/mesh.js";
 import { materialId, type Material } from "../theme.js";
@@ -29,7 +31,17 @@ const PACKAGE = new URL("../../", import.meta.url);
 const FOLDER = "output/models";
 
 /** A model's file for `pass`, relative to the package, which is the render's media root. */
-export const modelPath = (model: Model, pass: Pass): string => `${FOLDER}/${model}-${pass}.glb`;
+const modelFile = (model: Model, pass: Pass) => `${FOLDER}/${model}-${pass}.glb` as const;
+
+export const models = defineAssets({
+  "output/models/island-key.glb": "model",
+  "output/models/island-light.glb": "model",
+  "output/models/islet-key.glb": "model",
+  "output/models/islet-light.glb": "model",
+});
+
+/** The declared asset of a model's file for `pass`. */
+export const modelAsset = (model: Model, pass: Pass) => models[modelFile(model, pass)];
 
 const keyColours = (face: Face): number[] =>
   face.uv.flatMap(([u, v]) => [materialId(face.material) / KEY_STEPS, u, v]);
@@ -57,6 +69,6 @@ export function writeModels(): void {
   for (const name of MODELS) {
     const mesh = MESHES[name]();
     for (const pass of ["key", "light"] as const)
-      writeFileSync(fileURLToPath(new URL(modelPath(name, pass), PACKAGE)), model(mesh, pass));
+      writeFileSync(fileURLToPath(new URL(modelFile(name, pass), PACKAGE)), model(mesh, pass));
   }
 }

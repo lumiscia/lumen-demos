@@ -1,7 +1,8 @@
-import { Composition, nodes as n } from "@lumiscia/lumen-sdk";
+import { composition, nodes as n } from "@lumiscia/lumen-shared";
 
+import { labelAssets } from "./assets.js";
 import { fill, outline, render, stack, type Raster, type Rect } from "./components/draw.js";
-import { variantAd } from "./template/ad.js";
+import { adTemplate, variantAd } from "./template/ad.js";
 import { AD, GROUND, H, INK, LABEL, MONO, W } from "./theme.js";
 import { FPS, FRAMES } from "./timing.js";
 import { variants, type Variant } from "./variants.js";
@@ -38,19 +39,20 @@ function placed(variant: Variant, { x, y }: Rect): Raster[] {
 }
 
 /** The three variants side by side, each one clip of the same template. */
-export function createFilm(): Composition {
-  return new Composition({
-    timeline: { fps: FPS, durationFrames: FRAMES },
-    renderSettings: { width: W, height: H },
+export function createFilm() {
+  return composition({
+    assets: labelAssets,
+    compositions: [adTemplate],
+    timeline: { fps: FPS, duration_frames: FRAMES },
+    render_settings: { width: W, height: H },
     metadata: {
       name: "Product ad",
       description: "One UGC ad template rendered into three variants from data.",
     },
-  }).addOutput(
-    stack(
+    root: stack(
       n.background({ paint: GROUND }),
       shadows(),
       ...variants.flatMap((variant, i) => placed(variant, slot(i))),
     ),
-  );
+  });
 }

@@ -1,4 +1,4 @@
-import { frame, key, keyframes } from "@lumiscia/lumen-sdk";
+import { expressions as e } from "@lumiscia/lumen-shared";
 
 import { flag, stepped } from "../lib/signals.js";
 import { pick, type Layer, type Raster } from "./layers.js";
@@ -13,7 +13,7 @@ export function screen(source: Raster, options: ScreenOptions): Layer {
 
 /** Blocks jump and rows slide for the last `n` frames of a shot, reshuffled every two frames. */
 export function breakup(frames: number, n = 6): ScreenOptions {
-  const on = flag(frame.gte(frames - n));
+  const on = flag(e.frame.gte(frames - n));
   return {
     block: [192, 54],
     mosh: on.mul(0.32),
@@ -37,7 +37,7 @@ export function bursts(
   const sorted = [...hits].sort((a, b) => a - b);
   const keys = sorted.flatMap((hit, i) => {
     const until = Math.min(hit + hold, sorted[i + 1] ?? Infinity);
-    return [key(hit, 1 + (i % others.length)), key(until, 0)];
+    return [e.key(hit, 1 + (i % others.length)), e.key(until, 0)];
   });
-  return pick(keyframes(frame, "hold", key(-1, 0), ...keys), source, ...others);
+  return pick(e.keyframes(e.frame, "hold", e.key(-1, 0), ...keys), source, ...others);
 }

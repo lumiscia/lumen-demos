@@ -1,13 +1,4 @@
-import {
-  ease,
-  frame,
-  nodes as n,
-  sin,
-  tween,
-  vec2,
-  type HexColor,
-  type TextSpan,
-} from "@lumiscia/lumen-sdk";
+import { expressions as e, nodes as n, type HexColor, type TextSpan } from "@lumiscia/lumen-shared";
 
 import { during, pathData, render, stack, type Drawing, type Raster } from "../lib/draw.js";
 import { PILE } from "../layout.js";
@@ -34,8 +25,8 @@ const LINES: readonly (readonly TextSpan[])[] = [
   [{ text: "then " }, { text: "multiply", color: faces(55).front }, { text: " them together." }],
 ];
 
-const leaving = tween(1, 0, INTRO.out, 12, ease.inCubic);
-const lift = tween(0, -30, INTRO.out, 12, ease.inCubic);
+const leaving = e.tween(1, 0, INTRO.out, 12, "in_cubic");
+const lift = e.tween(0, -30, INTRO.out, 12, "in_cubic");
 
 /**
  * "advent of code 2026, day 1": large in the intro, then shrinking into the top left corner. Its
@@ -43,18 +34,18 @@ const lift = tween(0, -30, INTRO.out, 12, ease.inCubic);
  */
 function title(): Raster {
   const settle = (from: number, to: number) =>
-    tween(from, to, INTRO.out, INTRO.settle, ease.inOutCubic);
+    e.tween(from, to, INTRO.out, INTRO.settle, "in_out_cubic");
   return n.text({
     content: "advent of code 2026, day 1",
     font_family: SANS,
     font_weight: 500,
     font_size: settle(70, 32),
     color: WHITE,
-    position: vec2(
+    position: e.vec2(
       settle(LEFT, 96),
-      settle(260, 84).add(tween(16, 0, INTRO.in, 14, ease.outCubic)),
+      settle(260, 84).add(e.tween(16, 0, INTRO.in, 14, "out_cubic")),
     ),
-    opacity: tween(0, 1, INTRO.in, 10).mul(tween(1, 0.7, INTRO.out, INTRO.settle)),
+    opacity: e.tween(0, 1, INTRO.in, 10).mul(e.tween(1, 0.7, INTRO.out, INTRO.settle)),
   });
 }
 
@@ -77,8 +68,8 @@ function line(
     font_weight: mono ? 500 : 400,
     font_size: size,
     color,
-    position: vec2(LEFT, tween(y + 20, y, at, 14, ease.outCubic).add(lift)),
-    opacity: tween(0, 1, at, 10).mul(leaving),
+    position: e.vec2(LEFT, e.tween(y + 20, y, at, 14, "out_cubic").add(lift)),
+    opacity: e.tween(0, 1, at, 10).mul(leaving),
   });
 }
 
@@ -87,7 +78,7 @@ function line(
  * pile stands, whose brightness breathes until the intro clears.
  */
 function shafts(): Raster {
-  const lit = tween(0, 1, INTRO.in, 30, ease.inOutSine).mul(tween(1, 0, INTRO.out, 24));
+  const lit = e.tween(0, 1, INTRO.in, 30, "in_out_sine").mul(e.tween(1, 0, INTRO.out, 24));
   const shaft = (offset: number, width: number, opacity: number, phase: number): Drawing => {
     const top = PILE.centre + offset;
     return n.fill_2d({
@@ -100,7 +91,8 @@ function shafts(): Raster {
         ]),
       }),
       paint: WHITE,
-      opacity: sin(frame.mul(0.045).add(phase))
+      opacity: e
+        .sin(e.frame.mul(0.045).add(phase))
         .mul(opacity * 0.3)
         .add(opacity)
         .mul(lit),

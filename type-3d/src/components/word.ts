@@ -1,4 +1,4 @@
-import { nodes as n, type Expr, type Vec3Value } from "@lumiscia/lumen-sdk";
+import { nodes as n, type Expr, type Vec3Value } from "@lumiscia/lumen-shared";
 
 import type { Scene } from "../lib/nodes.js";
 import type { Point } from "../lib/space.js";

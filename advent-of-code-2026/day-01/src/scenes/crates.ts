@@ -1,17 +1,4 @@
-import {
-  concat,
-  ease,
-  frame,
-  lerp,
-  min,
-  nodes as n,
-  sin,
-  tween,
-  vec2,
-  when,
-  type Expr,
-  type HexColor,
-} from "@lumiscia/lumen-sdk";
+import { expressions as e, nodes as n, type Expr, type HexColor } from "@lumiscia/lumen-shared";
 
 import {
   during,
@@ -134,9 +121,9 @@ function crate(id: number): Drawing[] {
 
 /** A rise and fall of `height` pixels over `frames` from `at`, 0 either side. */
 const arc = (height: number, at: number, frames: number): Expr<number> =>
-  tween(0, -height, at, frames / 2, ease.outQuad).add(
-    tween(0, height, at + frames / 2, frames / 2, ease.inQuad),
-  );
+  e
+    .tween(0, -height, at, frames / 2, "out_quad")
+    .add(e.tween(0, height, at + frames / 2, frames / 2, "in_quad"));
 
 const won = (id: number): boolean => WINNERS.includes(id);
 
@@ -145,23 +132,23 @@ const below = (id: number, i: number): number => countOf(id) - before(id, i) - 1
 
 /** Where a stack stands: in ID order while counted, then sliding into rank. */
 const stackX = (id: number): Expr<number> =>
-  tween(
+  e.tween(
     countedX(id),
     rankedX(id),
     RERANK.at + RANKED.indexOf(id) * RERANK.stagger,
     RERANK.frames,
-    ease.inOutCubic,
+    "in_out_cubic",
   );
 
 /** Once ranked, a winning stack bounces crate by crate and a losing one drops out of frame. */
 function settle(id: number, level: number): Expr<number> {
   const at = LOCK + level * 2;
-  return won(id) ? arc(28, at, 16) : tween(0, DROP, at, 28, ease.inCubic);
+  return won(id) ? arc(28, at, 16) : e.tween(0, DROP, at, 28, "in_cubic");
 }
 
 /** A squash that springs back to 1 from `at`, and 1 either side of it. */
 const squash = (from: number, at: number): Expr<number> =>
-  when(frame.gte(at), tween(from, 1, at, 12, ease.outBack), 1);
+  e.when(e.frame.gte(at), e.tween(from, 1, at, 12, "out_back"), 1);
 
 /**
  * Crate `i`: it falls into the pile during the intro, flies onto the shelf as the intro clears,
@@ -173,30 +160,31 @@ function placed(id: number, i: number): Drawing {
   const heaped = falls(i) + FALL.drop;
   const fly = shelves(i);
   const hop = hops(i);
-  const shelving = tween(0, 1, fly, SHELVE.flight, ease.inOutCubic);
-  const hopping = tween(0, 1, hop, HOP.flight, ease.inOutSine);
-  const y = tween(-140, pose.y, falls(i), FALL.drop, ease.inQuad)
+  const shelving = e.tween(0, 1, fly, SHELVE.flight, "in_out_cubic");
+  const hopping = e.tween(0, 1, hop, HOP.flight, "in_out_sine");
+  const y = e
+    .tween(-140, pose.y, falls(i), FALL.drop, "in_quad")
     .add(shelving.mul(SHELF.y - pose.y))
     .add(arc(90, fly, SHELVE.flight))
-    .add(tween(0, stackY(level) - SHELF.y, hop, HOP.flight, ease.inQuad))
+    .add(e.tween(0, stackY(level) - SHELF.y, hop, HOP.flight, "in_quad"))
     .add(arc(120, hop, HOP.flight))
     .add(settle(id, level));
-  const size = tween(PILE.scale, SHELF.scale, fly, SHELVE.flight, ease.inOutCubic).add(
-    tween(0, 1 - SHELF.scale, hop, HOP.flight, ease.inOutSine),
-  );
+  const size = e
+    .tween(PILE.scale, SHELF.scale, fly, SHELVE.flight, "in_out_cubic")
+    .add(e.tween(0, 1 - SHELF.scale, hop, HOP.flight, "in_out_sine"));
   const landing = (from: number) => size.mul(squash(from, heaped)).mul(squash(from, lands(i)));
-  const sway = sin(frame.mul(0.05).add(spread(i, 9) * 6.28)).mul(tween(1.5, 0, fly, 12));
+  const sway = e.sin(e.frame.mul(0.05).add(spread(i, 9) * 6.28)).mul(e.tween(1.5, 0, fly, 12));
   return n.merge_2d({
     drawings: crate(id),
-    position: vec2(lerp(lerp(pose.x, shelfX(i), shelving), stackX(id), hopping), y),
-    rotation: tween(pose.rotation, 0, fly, SHELVE.flight, ease.inOutCubic).add(sway),
-    scale: vec2(landing(1.14), landing(0.8)),
+    position: e.vec2(e.lerp(e.lerp(pose.x, shelfX(i), shelving), stackX(id), hopping), y),
+    rotation: e.tween(pose.rotation, 0, fly, SHELVE.flight, "in_out_cubic").add(sway),
+    scale: e.vec2(landing(1.14), landing(0.8)),
   });
 }
 
 /** Four puffs of dust kicked out from under a crate `half` wide landing at (`x`, `y`) on `at`. */
 function puffs(x: number, y: number, at: number, half: number): Drawing {
-  const out = (from: number, to: number) => tween(from, to, at, PUFF, ease.outCubic);
+  const out = (from: number, to: number) => e.tween(from, to, at, PUFF, "out_cubic");
   const opacity = out(0.75, 0);
   const puff = (side: number) => {
     const size = out(8, 22 - Math.abs(side) * 6);
@@ -205,7 +193,7 @@ function puffs(x: number, y: number, at: number, half: number): Drawing {
         geometry_kind: "ellipse",
         width: size,
         height: size,
-        position: vec2(
+        position: e.vec2(
           out(x + side * (half + 4), x + side * (half + 40)).sub(size.mul(0.5)),
           out(y - 4, y - 18 + Math.abs(side) * 6).sub(size.mul(0.5)),
         ),
@@ -252,7 +240,7 @@ function planks(): Drawing[] {
         shelfX(0) - 60,
         shelfX(INPUT.length - 1) + 60,
         SHELF.y,
-        tween(0, 1, first, 10).sub(tween(0, 1, last, 12)),
+        e.tween(0, 1, first, 10).sub(e.tween(0, 1, last, 12)),
       ),
     ),
     during(
@@ -262,7 +250,7 @@ function planks(): Drawing[] {
         slotX(0) - HALF - 60,
         slotX(IDS.length - 1) + HALF + 60,
         STACKS.base,
-        tween(0, 1, HOP.first, 10).sub(tween(0, 1, LOCK + 8, 12)),
+        e.tween(0, 1, HOP.first, 10).sub(e.tween(0, 1, LOCK + 8, 12)),
       ),
     ),
   ];
@@ -272,21 +260,21 @@ function planks(): Drawing[] {
 function count(id: number): Raster {
   const landings = INPUT.flatMap((other, i) => (other === id ? [lands(i)] : []));
   const sum = (values: Expr<number>[]) => values.reduce((total, value) => total.add(value));
-  const total = sum(landings.map((at) => when(frame.gte(at), 1, 0)));
-  const height = sum(landings.map((at) => tween(0, S, at, 12, ease.outBack)));
+  const total = sum(landings.map((at) => e.when(e.frame.gte(at), 1, 0)));
+  const height = sum(landings.map((at) => e.tween(0, S, at, 12, "out_back")));
   return n.text({
     ...NUMBER_STYLE,
-    content: concat("×", total),
+    content: e.concat("×", total),
     font_size: 32,
     color: WHITE,
-    position: vec2(
+    position: e.vec2(
       stackX(id).add(DX / 2),
       height
         .mul(-1)
         .add(STACKS.base + DY - 34)
         .add(settle(id, landings.length - 1)),
     ),
-    opacity: min(total, 1).mul(won(id) ? 1 : tween(1, 0, LOCK, 10)),
+    opacity: e.min(total, 1).mul(won(id) ? 1 : e.tween(1, 0, LOCK, 10)),
   });
 }
 
@@ -296,7 +284,7 @@ export function crates(): Raster {
   // The pile fills in input order and the stacks from the end of it, so each draws its lowest
   // crates first; the order flips while every crate sits apart on the shelf.
   const ordered = n.switch_2d({
-    selected_layer: when(frame.lt(HOP.first), 0, 1),
+    selected_layer: e.when(e.frame.lt(HOP.first), 0, 1),
     drawings: [n.merge_2d({ drawings: all }), n.merge_2d({ drawings: [...all].reverse() })],
   });
   return stack(render(...planks(), ...landings(), ordered), ...IDS.map(count));

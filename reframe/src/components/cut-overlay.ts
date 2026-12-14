@@ -1,4 +1,4 @@
-import { nodes as n } from "@lumiscia/lumen-sdk";
+import { nodes as n } from "@lumiscia/lumen-shared";
 
 import type { Cut } from "../cuts.js";
 import { stack, type Raster } from "../lib/draw.js";

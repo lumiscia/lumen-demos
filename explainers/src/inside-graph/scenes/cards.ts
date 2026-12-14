@@ -1,4 +1,4 @@
-import { ease, sec, tween, vec2 } from "@lumiscia/lumen-sdk";
+import { expressions as e } from "@lumiscia/lumen-shared";
 import { between } from "../../lib/clock.js";
 import { rect, type Drawing } from "../../lib/draw.js";
 import { plus, times } from "../../lib/num.js";
@@ -25,29 +25,29 @@ const arrivals = { shape: beats.land, text: beats.land, merge: 7.45, output: 11.
 function iconParts(name: NodeName, index: number): Drawing[] {
   const track = cardTrack(name);
   const pose = iconPose(track);
-  const submitted = tween(1, 0, sec(beats.submit), sec(0.3), ease.inCubic);
-  const shown = between(sec(arrivals[name]), sec(beats.bar)).mul(submitted);
+  const submitted = e.tween(1, 0, e.sec(beats.submit), e.sec(0.3), "in_cubic");
+  const shown = between(e.sec(arrivals[name]), e.sec(beats.bar)).mul(submitted);
   const whole = name === "merge" || name === "output";
-  const sheet = between(sec(track.open), sec(beats.bar))
-    .mul(tween(0, 1, sec(track.open + 0.2), sec(0.2), ease.outCubic))
+  const sheet = between(e.sec(track.open), e.sec(beats.bar))
+    .mul(e.tween(0, 1, e.sec(track.open + 0.2), e.sec(0.2), "out_cubic"))
     .mul(submitted);
   // Each pass's work: twelve cells that pop in, then pulse each time the pass executes.
   const runs = executions(index);
   const cells = Array.from({ length: 12 }, (_, cell) => {
     const start = beats.extend + 0.45 + index * 0.1 + cell * 0.035;
-    const pop = tween(0, 1, sec(start), sec(0.25), ease.outBack);
+    const pop = e.tween(0, 1, e.sec(start), e.sec(0.25), "out_back");
     return rect(
       {
-        position: vec2(plus(track.x, 420 + cell * 30), plus(track.y, 38)),
+        position: e.vec2(plus(track.x, 420 + cell * 30), plus(track.y, 38)),
         width: 20,
         height: 20,
         anchor: [10, 10],
-        scale: vec2(pop, pop),
+        scale: e.vec2(pop, pop),
       },
       {
         fill: cell % 4 === 0 ? palette.orange : palette.ink,
         opacity: times(
-          between(sec(start), sec(beats.bar)),
+          between(e.sec(start), e.sec(beats.bar)),
           submitted,
           plus(0.35, ...runs.map((at) => blip(at + cell * 0.012, 0.32, 0.65))),
         ),
@@ -62,7 +62,7 @@ function iconParts(name: NodeName, index: number): Drawing[] {
       : [
           heroSquare(pose, {
             opacity: shown,
-            grow: name === "merge" ? tween(0, 1, sec(7.45), sec(0.35), ease.outBack) : 1,
+            grow: name === "merge" ? e.tween(0, 1, e.sec(7.45), e.sec(0.35), "out_back") : 1,
           }),
         ]),
     ...cells,

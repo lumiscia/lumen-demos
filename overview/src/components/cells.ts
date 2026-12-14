@@ -1,12 +1,10 @@
 import {
-  floor,
-  frame,
+  expressions as e,
   nodes as n,
-  vec2,
   type Expr,
   type Num,
   type Vec2,
-} from "@lumiscia/lumen-sdk";
+} from "@lumiscia/lumen-shared";
 
 import { H, MONO, MONO_ADVANCE, W } from "../theme.js";
 import { black, stack, type Layer, type Raster } from "./layers.js";
@@ -47,7 +45,7 @@ function grid(source: string, size: number, offset: number): Layer {
 }
 
 /** A `scroll` that climbs the page of text under the picture as it is printed. */
-export const CLIMB = vec2(0, floor(frame.mul(1.5)));
+export const CLIMB = e.vec2(0, e.floor(e.frame.mul(1.5)));
 
 export interface CellOptions {
   /** The text the cells are set in: the film's own source. */

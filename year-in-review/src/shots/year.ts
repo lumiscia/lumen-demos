@@ -1,9 +1,10 @@
+import { expressions as e } from "@lumiscia/lumen-shared";
+
 import { YEAR } from "../camera.js";
 import { draw } from "../components/layers.js";
 import { paper } from "../components/paper.js";
 import { text } from "../components/text.js";
 import { COPY } from "../data.js";
-import { lift } from "../lib/motion.js";
 import { filmStrip, petal, pictureFrame, rectangle, star } from "../lib/outlines.js";
 import { sheet } from "../lib/sheet.js";
 import { at, CUT, DISPLAY, HEAVY, ITALIC, MINT, ULTRAMARINE as P } from "../theme.js";
@@ -14,13 +15,25 @@ const YEAR_WIDTH = 640;
 const HANDLE = 92;
 
 /** The year and the name over the ground, in a pair of paper frames, with a film strip that leads down to the tally. */
-export function year({ lens, measure, recap }: Context): Shot {
+export function year({ lens, recap }: Context): Shot {
   const [cx, cy] = YEAR;
   const digits = String(recap.year);
-  const size = lift(YEAR_WIDTH * 100).div(measure({ content: digits, face: DISPLAY, size: 100 }));
-  const handleWidth = measure({ content: recap.handle, face: HEAVY, size: HANDLE });
+  const size = e.num(YEAR_WIDTH * 100).div(e.text_width(digits, 100, 0, DISPLAY.family));
   const handleAt = [cx + 25, cy + 430] as const;
   const strip = { width: 400, height: 138 } as const;
+
+  const handle = text({
+    lens,
+    content: recap.handle,
+    face: HEAVY,
+    size: HANDLE,
+    align: "center",
+    middle: true,
+    colour: P.deep,
+    at: handleAt,
+    rotation: 4,
+    arrive: at(1.5),
+  });
 
   const papers = draw(
     lens,
@@ -75,7 +88,7 @@ export function year({ lens, measure, recap }: Context): Shot {
       colour: P.second,
       at: handleAt,
       rotation: 4,
-      scale: [handleWidth.add(92).div(strip.width), 1],
+      scale: [e.text_width(handle).add(92).div(strip.width), 1],
       arrive: at(1.25),
       shadow: P.deep,
       sway: 6,
@@ -109,18 +122,7 @@ export function year({ lens, measure, recap }: Context): Shot {
       stagger: 3,
       sharp: true,
     }),
-    text({
-      lens,
-      content: recap.handle,
-      face: HEAVY,
-      size: HANDLE,
-      align: "center",
-      middle: true,
-      colour: P.deep,
-      at: handleAt,
-      rotation: 4,
-      arrive: at(1.5),
-    }),
+    handle,
   ];
   return { from: 0, to: CUT, layers };
 }

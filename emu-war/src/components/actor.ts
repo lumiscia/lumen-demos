@@ -1,4 +1,4 @@
-import { nodes as n, type Expr, type HexColor } from "@lumiscia/lumen-sdk";
+import { nodes as n, type Expr, type HexColor } from "@lumiscia/lumen-shared";
 
 import { morph, smoothNumber, smoothPoint } from "../lib/tracks.js";
 import type { Pt } from "../lib/vec.js";

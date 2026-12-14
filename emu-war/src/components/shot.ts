@@ -1,4 +1,4 @@
-import { ease, nodes as n, tween, vec2 } from "@lumiscia/lumen-sdk";
+import { expressions as e, nodes as n } from "@lumiscia/lumen-shared";
 
 import type { Pt } from "../lib/vec.js";
 import { footage, type Plate } from "./footage.js";
@@ -19,9 +19,9 @@ export interface Shot {
  * draw in one `render_2d` pass.
  */
 export function shot({ from, to, plate, figures, push }: Shot): Raster {
-  const zoom = tween(push.zoom[0], push.zoom[1], from, to - from, ease.inOutSine);
+  const zoom = e.tween(push.zoom[0], push.zoom[1], from, to - from, "in_out_sine");
   const cast = n.render_2d({
-    drawing: n.merge_2d({ drawings: figures, anchor: push.pivot, scale: vec2(zoom, zoom) }),
+    drawing: n.merge_2d({ drawings: figures, anchor: push.pivot, scale: e.vec2(zoom, zoom) }),
   });
   return n.multimerge({ layers: [footage(plate, zoom, push.pivot), cast] });
 }

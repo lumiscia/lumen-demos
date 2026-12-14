@@ -1,4 +1,4 @@
-import { ease, nodes as n, tween, vec2, type Expr, type HexColor } from "@lumiscia/lumen-sdk";
+import { expressions as e, nodes as n, type Expr, type HexColor } from "@lumiscia/lumen-shared";
 
 import { stack, type Raster } from "../lib/nodes.js";
 import { HEADER_Y, TITLE_Y } from "../layout.js";
@@ -27,7 +27,7 @@ const centred = (
     color,
     alignment_horizontal: "center",
     alignment_vertical: "middle",
-    position: vec2(W / 2, lift.add(y)),
+    position: e.vec2(W / 2, lift.add(y)),
     opacity,
   });
 
@@ -49,9 +49,9 @@ function title(): Raster[] {
         size,
         weight,
         color,
-        opacity: tween(0, strength, at, 14).mul(tween(1, 0, TITLE.out, 16, ease.inQuad)),
+        opacity: e.tween(0, strength, at, 14).mul(e.tween(1, 0, TITLE.out, 16, "in_quad")),
       },
-      tween(26, 0, at, 24, ease.outCubic).add(tween(0, -60, TITLE.out, 18, ease.inCubic)),
+      e.tween(26, 0, at, 24, "out_cubic").add(e.tween(0, -60, TITLE.out, 18, "in_cubic")),
     );
   return [
     line("advent of code 2026,", 0, 88, 600, TITLE.in),
@@ -69,9 +69,9 @@ const header = (): Raster =>
       y: HEADER_Y,
       size: 42,
       weight: 600,
-      opacity: tween(0, 0.95, TITLE.out + 12, 16),
+      opacity: e.tween(0, 0.95, TITLE.out + 12, 16),
     },
-    tween(20, 0, TITLE.out + 12, 20, ease.outCubic),
+    e.tween(20, 0, TITLE.out + 12, 20, "out_cubic"),
   );
 
 export const text = (): Raster => stack(...title(), header(), captions());

@@ -1,4 +1,4 @@
-import { nodes as n, tween, type Num } from "@lumiscia/lumen-sdk";
+import { nodes as n, tween, type Num } from "@lumiscia/lumen-shared";
 
 import type { Raster } from "../lib/raster.js";
 import { TRACK, W, WHITE, type Hex } from "../theme.js";

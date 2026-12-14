@@ -1,5 +1,5 @@
-import { nodes as n, tween } from "@lumiscia/lumen-sdk";
-import type { Color, NodeProps } from "@lumiscia/lumen-sdk";
+import { nodes as n, expressions as e } from "@lumiscia/lumen-shared";
+import type { Color, NodeProps } from "@lumiscia/lumen-shared";
 import type { Raster } from "../../lib/draw.js";
 import { fonts, palette } from "../../theme.js";
 import { flight, type Pose } from "../lib/pose.js";
@@ -13,7 +13,7 @@ export interface FlyingWord {
   readonly content: string;
   readonly size: number;
   readonly poses: readonly Pose[];
-  readonly family?: string;
+  readonly family?: NodeProps<"text">["font_family"];
   readonly weight?: number;
   readonly tracking?: number;
   readonly color?: Color;
@@ -24,7 +24,7 @@ export interface FlyingWord {
 
 /** Fades in over `fade` frames from `start` and out over the last `fade` before `end`. */
 function visible(start: number, end: number, fade = 2) {
-  return tween(0, 1, start, fade).mul(tween(1, 0, end - fade, fade));
+  return e.tween(0, 1, start, fade).mul(e.tween(1, 0, end - fade, fade));
 }
 
 /** A word that flies through its poses, shown from the first to the last. */

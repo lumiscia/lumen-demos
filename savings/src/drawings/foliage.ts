@@ -1,4 +1,4 @@
-import { ease, key, nodes as n, tween, type Vec2 } from "@lumiscia/lumen-sdk";
+import { expressions as e, nodes as n, type Vec2 } from "@lumiscia/lumen-shared";
 
 import { grownAt, RESET_AT, YEAR_LAST } from "../beats.js";
 import { group, ink, inked, placed, type Drawing } from "../lib/draw.js";
@@ -29,8 +29,8 @@ const MISREGISTER: Vec2 = [-9, -7];
 
 /** A little swell of the whole crown as the last year lands. */
 const swell = track(
-  [key(YEAR_LAST, 0), key(YEAR_LAST + 4, 1), key(YEAR_LAST + 14, 0)],
-  ease.smooth,
+  [e.key(YEAR_LAST, 0), e.key(YEAR_LAST + 4, 1), e.key(YEAR_LAST + 14, 0)],
+  "smooth",
 );
 
 /** Clumps shrink away last-grown first when the film winds back. */
@@ -51,8 +51,9 @@ function clump(spec: Clump, i: number): Drawing {
     const [x, y] = [Math.cos(a) * d, Math.sin(a) * d];
     ticks.move([x - 8, y]).quad([x, y + 8], [x + 8, y]);
   }
-  const size = tween(0, 1, at, 14, ease.outBack)
-    .mul(tween(1, 0, RESET_AT - 2 + shrinkOrder.indexOf(spec), 8, ease.inBack))
+  const size = e
+    .tween(0, 1, at, 14, "out_back")
+    .mul(e.tween(1, 0, RESET_AT - 2 + shrinkOrder.indexOf(spec), 8, "in_back"))
     .mul(swell.mul(0.04).add(1));
   const outline = n.path_2d({ data: new Sketch().loop(points).boiled(71 + i, 3) });
   const from = 0.05 + hash(i, 3) * 0.1;
@@ -88,9 +89,9 @@ export const fruit = (): Drawing =>
   group(
     ...FRUIT.map(({ centre, at }, i) => {
       const face = new Sketch().circle([0, 0], 16, hash(i, 4) * 360, 368);
-      const size = tween(0, 1, at, 10, ease.outBack).mul(
-        tween(1, 0, RESET_AT - 4 + i, 6, ease.inBack),
-      );
+      const size = e
+        .tween(0, 1, at, 10, "out_back")
+        .mul(e.tween(1, 0, RESET_AT - 4 + i, 6, "in_back"));
       return placed(centre, size, inked(face.boiled(91 + i), GOLD, FINE));
     }),
   );

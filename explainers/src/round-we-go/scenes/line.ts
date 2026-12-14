@@ -1,5 +1,5 @@
-import { cos, ease, glyph, sin, tween, vec2 } from "@lumiscia/lumen-sdk";
-import type { Expr } from "@lumiscia/lumen-sdk";
+import { expressions as e } from "@lumiscia/lumen-shared";
+import type { Expr } from "@lumiscia/lumen-shared";
 import { between } from "../../lib/clock.js";
 import { clipped, rect, type Drawing, type Raster } from "../../lib/draw.js";
 import { canvas, fonts, palette } from "../../theme.js";
@@ -10,12 +10,12 @@ import { wavePhase } from "./wave.js";
 
 /** The ink baseline the falling full stop splashes into. */
 export function baseline(): Drawing {
-  const width = tween(48, 1980, beats.splash - 1, 18, ease.outExpo);
+  const width = e.tween(48, 1980, beats.splash - 1, 18, "out_expo");
   return rect(
     {
       width,
-      height: tween(30, 14, beats.splash - 1, 8, ease.outCubic),
-      position: vec2(width.div(-2).add(canvas.width / 2), stage.line),
+      height: e.tween(30, 14, beats.splash - 1, 8, "out_cubic"),
+      position: e.vec2(width.div(-2).add(canvas.width / 2), stage.line),
     },
     { fill: palette.ink, opacity: between(beats.splash - 1, beats.surge + 34) },
   );
@@ -23,8 +23,8 @@ export function baseline(): Drawing {
 
 /** Rises from below the baseline glyph by glyph, overshooting before it settles. */
 function rise(start: number, stagger: number, extra?: Expr<number>) {
-  const lift = tween(560, 0, glyph.mul(stagger).add(start), 15, ease.outBack);
-  return vec2(0, extra ? lift.add(extra) : lift);
+  const lift = e.tween(560, 0, e.glyph.mul(stagger).add(start), 15, "out_back");
+  return e.vec2(0, extra ? lift.add(extra) : lift);
 }
 
 /** Pushed up and out by the column that surges beneath it. */
@@ -39,9 +39,9 @@ function pushed(x: number, y: number, entry: number): Pose[] {
 
 /** "A word" stands on the line, sinks through it, and "becomes a wave." rises in its place. */
 export function line(): Raster {
-  const sink = tween(0, 600, glyph.mul(2).add(beats.swap), 12, ease.inBack);
-  const phase = wavePhase(glyph.mul(190).add(820));
-  const swell = (peak: number) => tween(0, peak, beats.swap + 16, 12, ease.outCubic);
+  const sink = e.tween(0, 600, e.glyph.mul(2).add(beats.swap), 12, "in_back");
+  const phase = wavePhase(e.glyph.mul(190).add(820));
+  const swell = (peak: number) => e.tween(0, peak, beats.swap + 16, 12, "out_cubic");
   const sans = { family: fonts.sans, weight: 550, tracking: -5 } as const;
   const words = [
     word({
@@ -85,8 +85,8 @@ export function line(): Raster {
       color: palette.orange,
       poses: pushed(760, 288, beats.swap + 6),
       glyphs: {
-        glyph_offset: rise(beats.swap + 8, 2.5, swell(44).mul(sin(phase))),
-        glyph_rotation: swell(7).mul(cos(phase)),
+        glyph_offset: rise(beats.swap + 8, 2.5, swell(44).mul(e.sin(phase))),
+        glyph_rotation: swell(7).mul(e.cos(phase)),
       },
     }),
   ];

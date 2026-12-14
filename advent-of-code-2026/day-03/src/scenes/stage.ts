@@ -1,4 +1,4 @@
-import { ease, frame, nodes as n, sin, tween, vec3 } from "@lumiscia/lumen-sdk";
+import { expressions as e, nodes as n } from "@lumiscia/lumen-shared";
 
 import { group, unshaded, type Raster, type Scene } from "../lib/nodes.js";
 import { CREST, HILL, VIEW } from "../layout.js";
@@ -13,12 +13,13 @@ const RAD = Math.PI / 180;
 
 /** Level throughout: it eases nearer over the opening, then drifts gently nearer and back. */
 function camera(): Scene {
-  const back = tween(1.1, 1, 0, CUE.count, ease.inOutSine)
-    .add(sin(frame.mul(0.0075)).mul(0.008))
+  const back = e
+    .tween(1.1, 1, 0, CUE.count, "in_out_sine")
+    .add(e.sin(e.frame.mul(0.0075)).mul(0.008))
     .mul(VIEW.distance);
   const [x, y, z] = VIEW.target;
   return n.camera_3d({
-    position: vec3(
+    position: e.vec3(
       0,
       back.mul(Math.sin(VIEW.elevation * RAD)).add(y),
       back.mul(Math.cos(VIEW.elevation * RAD)).add(z),
@@ -57,13 +58,13 @@ function grid(): Scene {
   const half = SIZE / 2;
   const line = (i: number, across: boolean): Scene => {
     const at = i - half;
-    const grown = tween(0, 1, CUE.map + i * 4 + (across ? 0 : 10), 34, ease.outCubic);
+    const grown = e.tween(0, 1, CUE.map + i * 4 + (across ? 0 : 10), 34, "out_cubic");
     const middle = grown.mul(half).sub(half);
     const span = grown.mul(SIZE);
     return n.shape_3d({
       size: [1, 0.012, 1],
-      position: across ? vec3(middle, 0.008, at) : vec3(at, 0.008, middle),
-      scale: across ? vec3(span, 1, 0.035) : vec3(0.035, 1, span),
+      position: across ? e.vec3(middle, 0.008, at) : e.vec3(at, 0.008, middle),
+      scale: across ? e.vec3(span, 1, 0.035) : e.vec3(0.035, 1, span),
       material: unshaded(GROOVE, 0.75),
     });
   };
@@ -96,8 +97,8 @@ export function stage(): Raster {
     ...atmosphereShader.node({
       ...SKY,
       crest: CREST,
-      seconds: frame.div(FPS),
-      veil: tween(1, 0, TITLE.out, 30, ease.inOutSine),
+      seconds: e.frame.div(FPS),
+      veil: e.tween(1, 0, TITLE.out, 30, "in_out_sine"),
     }),
     inputs: { source: [scene.out.color] },
   };

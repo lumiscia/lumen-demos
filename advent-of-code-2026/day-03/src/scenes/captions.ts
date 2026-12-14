@@ -1,17 +1,4 @@
-import {
-  ease,
-  expr,
-  frame,
-  hex,
-  moves,
-  nodes as n,
-  textWidth,
-  tween,
-  vec2,
-  when,
-  type Expr,
-  type HexColor,
-} from "@lumiscia/lumen-sdk";
+import { expressions as e, nodes as n, type Expr, type HexColor } from "@lumiscia/lumen-shared";
 
 import { render, type Drawing, type Raster } from "../lib/nodes.js";
 import { CAPTION } from "../layout.js";
@@ -38,7 +25,7 @@ interface Placed {
 }
 
 /** Lumen measures the type, so the pill fits whatever a word says in whatever font. */
-const measure = (text: string): Expr<number> => textWidth(text, CAPTION.size, 0, SANS, WEIGHT);
+const measure = (text: string): Expr<number> => e.text_width(text, CAPTION.size, 0, SANS, WEIGHT);
 
 /** A line's words, centred on screen. */
 function place(line: readonly Word[], row: number): Placed[] {
@@ -72,32 +59,32 @@ const follow = (
   first: Placed,
   value: (word: Placed) => Expr<number>,
 ): Expr<number> =>
-  moves(
+  e.moves(
     value(first),
     words.slice(1).map((word, i) => ({
       by: value(word).sub(value(words[i] ?? first)),
       start: word.start - SLIDE.lead,
       duration: SLIDE.frames,
-      ease: ease.inOutCubic,
+      ease: "in_out_cubic",
     })),
   );
 
 function pill(words: readonly Placed[], first: Placed, shown: Expr<number>): Drawing {
-  const grown = tween(0, 1, first.start - SLIDE.lead, 12, ease.outBack);
+  const grown = e.tween(0, 1, first.start - SLIDE.lead, 12, "out_back");
   const width = follow(words, first, (word) => word.width.add(PILL.pad * 2)).mul(grown);
   const height = grown.mul(PILL.height);
   const x = follow(words, first, (word) => word.x);
-  const y = follow(words, first, (word) => expr<number>(String(word.y)));
+  const y = follow(words, first, (word) => e.num(word.y));
   return n.fill_2d({
     geometry: n.shape_2d({
       geometry_kind: "rectangle",
       width,
       height,
       border_radius: PILL.radius,
-      position: vec2(x.sub(width.div(2)), y.sub(height.div(2))),
+      position: e.vec2(x.sub(width.div(2)), y.sub(height.div(2))),
     }),
     paint: TAG_RED,
-    opacity: tween(0, 1, first.start - SLIDE.lead, 3).mul(shown),
+    opacity: e.tween(0, 1, first.start - SLIDE.lead, 3).mul(shown),
   });
 }
 
@@ -109,13 +96,13 @@ function spoken(word: Placed, next: Placed | undefined, shown: Expr<number>): Dr
       content: word.text,
       font_family: SANS,
       font_weight: WEIGHT,
-      font_size: tween(CAPTION.size * 0.8, CAPTION.size, word.start - 3, 9, ease.outBack),
+      font_size: e.tween(CAPTION.size * 0.8, CAPTION.size, word.start - 3, 9, "out_back"),
       alignment_horizontal: "center",
       alignment_vertical: "middle",
-      position: vec2(word.x, word.y),
+      position: e.vec2(word.x, word.y),
     }),
-    paint: when(frame.lt(left), hex(WHITE), hex(word.color)),
-    opacity: tween(0, 1, word.start - 3, 5).mul(shown),
+    paint: e.when(e.frame.lt(left), e.hex(WHITE), e.hex(word.color)),
+    opacity: e.tween(0, 1, word.start - 3, 5).mul(shown),
   });
 }
 
@@ -129,10 +116,10 @@ export function captions(): Raster {
       const following = blocks[block + 1]?.[0];
       const out = following ? following.start - 14 : FRAMES;
       const from = first.start - SLIDE.lead;
-      const shown = tween(1, 0, out, 10);
+      const shown = e.tween(1, 0, out, 10);
       // Nothing in a block is measured while it is off screen.
       return n.switch_2d({
-        selected_layer: when(frame.gte(from).and(frame.lt(out + 10)), 0, 1),
+        selected_layer: e.when(e.frame.gte(from).and(e.frame.lt(out + 10)), 0, 1),
         drawings: [
           n.merge_2d({
             drawings: [

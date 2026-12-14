@@ -1,4 +1,4 @@
-import { nodes as n, type NodeProps } from "@lumiscia/lumen-sdk";
+import { nodes as n, type NodeProps } from "@lumiscia/lumen-shared";
 
 import { SANS, SERIF, SOFT } from "../theme.js";
 import type { Raster } from "./draw.js";

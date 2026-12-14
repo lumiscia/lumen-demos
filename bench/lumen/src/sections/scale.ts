@@ -1,4 +1,4 @@
-import { expr, nodes as n, vec2 } from "@lumiscia/lumen-sdk";
+import { expr, nodes as n, vec2 } from "@lumiscia/lumen-shared";
 import {
   expression,
   fields,

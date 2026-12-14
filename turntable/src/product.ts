@@ -1,4 +1,6 @@
-import type { HexColor } from "@lumiscia/lumen-sdk";
+import type { HexColor } from "@lumiscia/lumen-shared";
+
+import { assets } from "./assets.js";
 
 /** One row of a product catalogue: everything the turntable says about the product. */
 export interface Product {
@@ -9,8 +11,8 @@ export interface Product {
   readonly swatch: HexColor;
   readonly price: number;
   readonly currency: string;
-  /** The product's glTF model, from the package directory. */
-  readonly model: string;
+  /** The product's glTF model. */
+  readonly model: (typeof assets)["media/SheenChair.glb"];
 }
 
 export const product: Product = {
@@ -20,7 +22,7 @@ export const product: Product = {
   swatch: "#CF5845",
   price: 1290,
   currency: "USD",
-  model: "media/SheenChair.glb",
+  model: assets["media/SheenChair.glb"],
 };
 
 /** The price in whole units of its currency, such as `$1,290`. */

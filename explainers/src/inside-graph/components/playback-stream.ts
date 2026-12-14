@@ -1,4 +1,4 @@
-import { sec, vec2 } from "@lumiscia/lumen-sdk";
+import { expressions as e } from "@lumiscia/lumen-shared";
 import { between } from "../../lib/clock.js";
 import { rect, type Drawing } from "../../lib/draw.js";
 import { plus } from "../../lib/num.js";
@@ -36,8 +36,8 @@ export function playbackStream(): Drawing[] {
       start + travel,
     );
     return rect(
-      { width: 12, height: index % 5 === 0 ? 24 : 12, position: vec2(route.x, route.y) },
-      { fill: palette.orange, opacity: between(sec(start), sec(start + travel)) },
+      { width: 12, height: index % 5 === 0 ? 24 : 12, position: e.vec2(route.x, route.y) },
+      { fill: palette.orange, opacity: between(e.sec(start), e.sec(start + travel)) },
     );
   });
 }

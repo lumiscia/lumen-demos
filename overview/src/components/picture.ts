@@ -1,4 +1,4 @@
-import { frame, nodes as n, vec2, type Expr, type Num } from "@lumiscia/lumen-sdk";
+import { expressions as e, nodes as n, type Expr, type Num } from "@lumiscia/lumen-shared";
 
 import { heatLut } from "../lib/heat.js";
 import { WHITE } from "../theme.js";
@@ -64,11 +64,11 @@ export function stages(options: PictureOptions): Stages {
   const outline = (grow: number) =>
     path(form, {
       position: [cx, cy],
-      scale: vec2(scale, scale).mul(grow),
+      scale: e.vec2(scale, scale).mul(grow),
       rotation: options.rotation ?? 0,
     });
 
-  const clock = frame.add(options.phase ?? 0);
+  const clock = e.frame.add(options.phase ?? 0);
   const { noise, levels, light } = field(300, options.seed ?? 11, clock.mul(options.flow ?? 0.012));
   const silhouette = outline(1);
   const shape = draw(filled(silhouette, WHITE));
@@ -112,7 +112,7 @@ export function lamp(seed: number, level: number): Layer {
     black_point: 0.42,
     white_point: 1.5,
     output_white: level,
-    source: n.fractal_noise({ scale: 520, octaves: 2, seed, evolution: frame.mul(0.01) }),
+    source: n.fractal_noise({ scale: 520, octaves: 2, seed, evolution: e.frame.mul(0.01) }),
   });
   return n.merge({ blend_mode: "multiply", base: faint, overlay: fill("#5a6cff") });
 }

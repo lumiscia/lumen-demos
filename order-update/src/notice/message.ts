@@ -1,4 +1,4 @@
-import { nodes as n } from "@lumiscia/lumen-sdk";
+import { nodes as n } from "@lumiscia/lumen-shared";
 
 import { MESSAGE_AT, OUT_AT } from "../beats.js";
 import { stack, type Raster } from "../components/draw.js";

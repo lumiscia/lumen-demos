@@ -1,5 +1,5 @@
-import { sin, time, vec2 } from "@lumiscia/lumen-sdk";
-import type { HexColor, Num } from "@lumiscia/lumen-sdk";
+import { expressions as e } from "@lumiscia/lumen-shared";
+import type { HexColor, Num } from "@lumiscia/lumen-shared";
 import { rect, typeset, type Drawing } from "../../lib/draw.js";
 import { plus, times } from "../../lib/num.js";
 import { fonts, palette } from "../../theme.js";
@@ -13,7 +13,7 @@ export const sheet = { width: 960, height: 540 } as const;
 export const square = { x: 640, y: 160, size: 232 } as const;
 
 /** The artwork's own animation: the square rocks as the film plays. */
-const rocking = sin(time.mul(0.8)).mul(7).add(-8);
+const rocking = e.sin(e.time.mul(0.8)).mul(7).add(-8);
 
 /** The square's angle on a given film second, for frames frozen at that moment. */
 export function angleAt(seconds: number): number {
@@ -31,10 +31,10 @@ export function block(x: Num, y: Num, size: Num, options: BlockOptions = {}): Dr
   const half = times(size, 0.5);
   return rect(
     {
-      position: vec2(plus(x, times(half, -1)), plus(y, times(half, -1))),
+      position: e.vec2(plus(x, times(half, -1)), plus(y, times(half, -1))),
       width: size,
       height: size,
-      anchor: vec2(half, half),
+      anchor: e.vec2(half, half),
       rotation: options.angle ?? rocking,
     },
     { fill: options.color ?? palette.orange, opacity: options.opacity ?? 1 },
@@ -69,7 +69,7 @@ export function heroSquare(pose: Pose, options: SquareOptions = {}): Drawing {
         width: square.size,
         height: square.size,
         anchor: [half, half],
-        scale: vec2(grow, grow),
+        scale: e.vec2(grow, grow),
         rotation: options.angle ?? rocking,
       },
       { fill: palette.orange, opacity: options.opacity ?? 1 },
@@ -103,7 +103,7 @@ export function words(pose: Pose, options: WordsOptions = {}): Drawing {
   return placed(
     pose,
     [lines.make, lines.move].map(({ y, ...line }) =>
-      typeset({ ...line, position: vec2(left, y) }, ink),
+      typeset({ ...line, position: e.vec2(left, y) }, ink),
     ),
   );
 }

@@ -1,4 +1,4 @@
-import { ease, floor, frame, mod, tween, vec2, type Expr } from "@lumiscia/lumen-sdk";
+import { expressions as e, type Expr } from "@lumiscia/lumen-shared";
 
 import { ENTER_AT, LEAVE_AT } from "../beats.js";
 import { fill, group, ink, outline, type Drawing, type Placement } from "../components/draw.js";
@@ -13,20 +13,20 @@ const HOLD = 2;
 const SCALE = 1.14;
 
 /** Which pose the courier is in. */
-export const POSE: Expr<number> = mod(floor(frame.div(HOLD)), POSES);
+export const POSE: Expr<number> = e.mod(e.floor(e.frame.div(HOLD)), POSES);
 
 /**
  * It rides in from the left, keeps station while the street scrolls under it, and rides out to
  * the right, leaning back as it brakes in and forward as it pushes off.
  */
 const RIDE: Placement = {
-  position: vec2(
-    tween(-300, 760, ENTER_AT, 58, ease.outCubic).add(tween(0, 1460, LEAVE_AT, 44, ease.inCubic)),
+  position: e.vec2(
+    e.tween(-300, 760, ENTER_AT, 58, "out_cubic").add(e.tween(0, 1460, LEAVE_AT, 44, "in_cubic")),
     ROAD_Y,
   ),
-  rotation: tween(-4, 0, ENTER_AT + 20, 40, ease.outBack).add(
-    tween(0, 5, LEAVE_AT - 6, 24, ease.inOutSine),
-  ),
+  rotation: e
+    .tween(-4, 0, ENTER_AT + 20, 40, "out_back")
+    .add(e.tween(0, 5, LEAVE_AT - 6, 24, "in_out_sine")),
   scale: [SCALE, SCALE],
 };
 

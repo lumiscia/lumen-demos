@@ -1,4 +1,4 @@
-import { inBack, outBack, vec2 } from "@lumiscia/lumen-sdk";
+import { expressions as e } from "@lumiscia/lumen-shared";
 import { ramp } from "../../lib/clock.js";
 import { clipped, rect, type Drawing, type Raster } from "../../lib/draw.js";
 import { plus, times } from "../../lib/num.js";
@@ -61,12 +61,12 @@ const tiles: readonly Tile[] = Array.from({ length: columns * rows }, (_, index)
 const thousandths = (value: number) => Number(value.toFixed(3));
 
 function tile({ column, row, bounds, away, leave, back }: Tile): Drawing {
-  const intro = outBack(ramp(thousandths((column + row) * 0.028), 0.35));
+  const intro = e.out_back(ramp(thousandths((column + row) * 0.028), 0.35));
   // Departure anticipates then flies outward; the return lands with overshoot.
   const gone =
     leave === undefined || back === undefined
       ? 0
-      : inBack(ramp(thousandths(leave), 0.5)).sub(outBack(ramp(thousandths(back), 0.5)));
+      : e.in_back(ramp(thousandths(leave), 0.5)).sub(e.out_back(ramp(thousandths(back), 0.5)));
   const spin = (column + row) % 2 === 0 ? 80 : -80;
   const scale = times(intro, plus(1, times(gone, -1)));
   const side = size - 12;
@@ -75,12 +75,12 @@ function tile({ column, row, bounds, away, leave, back }: Tile): Drawing {
       width: side,
       height: side,
       anchor: [side / 2, side / 2],
-      position: vec2(
+      position: e.vec2(
         plus(bounds.left + 6, times(Number((away[0] * 200).toFixed(1)), gone)),
         plus(bounds.top + 6, times(Number((away[1] * 200).toFixed(1)), gone)),
       ),
       rotation: times(spin, gone),
-      scale: vec2(scale, scale),
+      scale: e.vec2(scale, scale),
     },
     { stroke: palette.muted, width: 2 },
   );

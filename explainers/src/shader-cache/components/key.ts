@@ -1,5 +1,5 @@
-import { vec2 } from "@lumiscia/lumen-sdk";
-import type { Expr } from "@lumiscia/lumen-sdk";
+import { expressions as e } from "@lumiscia/lumen-shared";
+import type { Expr } from "@lumiscia/lumen-shared";
 import { eased } from "../../lib/clock.js";
 import { rect, typeset, type Drawing } from "../../lib/draw.js";
 import { plus, times } from "../../lib/num.js";
@@ -86,7 +86,7 @@ export function keyFlight(index: number, id: ProgramId): { tether: Drawing; key:
       width: Math.round(length),
       height: 3,
       rotation: angle,
-      scale: vec2(flight.mul(eased("in_cubic", beats.fold - 0.15, 0.3).oneMinus()), 1),
+      scale: e.vec2(flight.mul(eased("in_cubic", beats.fold - 0.15, 0.3).oneMinus()), 1),
     },
     { fill: programs[id].color, opacity: visible(launch, beats.fold + 0.15) },
   );

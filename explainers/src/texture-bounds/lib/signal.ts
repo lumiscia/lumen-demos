@@ -1,5 +1,5 @@
-import { ease as easeExpr, sin, time } from "@lumiscia/lumen-sdk";
-import type { EasingName, Num } from "@lumiscia/lumen-sdk";
+import { expressions as e } from "@lumiscia/lumen-shared";
+import type { EasingName, Num } from "@lumiscia/lumen-shared";
 import { ramp } from "../../lib/clock.js";
 import { plus, times } from "../../lib/num.js";
 
@@ -16,12 +16,12 @@ export const constant = (value: number): Signal => ({ at: () => value, expr: val
 
 export const sine = (amplitude: number, frequency: number, phase = 0): Signal => ({
   at: (t) => amplitude * Math.sin(frequency * t + phase),
-  expr: sin(time.mul(frequency).add(phase)).mul(amplitude),
+  expr: e.sin(e.time.mul(frequency).add(phase)).mul(amplitude),
 });
 
 export const rate = (perSecond: number): Signal => ({
   at: (t) => perSecond * t,
-  expr: time.mul(perSecond),
+  expr: e.time.mul(perSecond),
 });
 
 export const sum = (...signals: readonly Signal[]): Signal => ({
@@ -58,6 +58,6 @@ export function ease(easing: keyof typeof easings, start: number, duration: numb
       const x = Math.min(1, Math.max(0, (t - start) / duration));
       return x === 0 || x === 1 ? x : easings[easing](x);
     },
-    expr: easeExpr(easing, ramp(start, duration)),
+    expr: e.ease(easing, ramp(start, duration)),
   };
 }

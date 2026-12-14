@@ -1,4 +1,4 @@
-import { Composition, defineComposition, nodes as n } from "@lumiscia/lumen-sdk";
+import { composition, defineComposition, nodes as n } from "@lumiscia/lumen-shared";
 
 import { black } from "./components/layers.js";
 import { diff } from "./shots/diff.js";
@@ -19,7 +19,7 @@ import { stomps } from "./shots/stomps.js";
 import { storm } from "./shots/storm.js";
 import { wall } from "./shots/wall.js";
 import { write } from "./shots/write.js";
-import { FPS, H, W } from "./theme.js";
+import { FONTS, FPS, H, W } from "./theme.js";
 import { BARS, FRAMES, clock } from "./track.js";
 
 /** The edit, in order. `kilobytes` is the film's own size, which one shot prints. */
@@ -46,35 +46,46 @@ function shots(kilobytes: number): readonly Shot[] {
 }
 
 /** The film, with `source` as the text its cells are set in. */
-function assemble(source: string, kilobytes: number): Composition {
+function assemble(source: string, kilobytes: number) {
   const list = shots(kilobytes);
   let from = 0;
   // A shot plays on under the next one for as long as that one takes to arrive over it.
-  const clips = list.map((shot, i) => {
+  const definitions = list.map((shot, i) => {
     const t = clock(from, shot.sixteenths);
     from += shot.sixteenths;
-    const duration = t.frames + (list[i + 1]?.enter ?? 0);
-    return defineComposition({
-      name: shot.name,
-      duration,
-      build: () => shot.build(t, source),
-    }).clip({ start: t.start, duration });
+    return {
+      start_frame: t.start,
+      definition: defineComposition({
+        name: shot.name,
+        assets: FONTS,
+        timeline: { duration_frames: t.frames + (list[i + 1]?.enter ?? 0) },
+        root: shot.build(t, source),
+      }),
+    };
   });
-  return new Composition({
-    timeline: { fps: FPS, durationFrames: FRAMES },
-    renderSettings: { width: W, height: H },
+  return composition({
+    assets: FONTS,
+    compositions: definitions.map(({ definition }) => definition),
+    timeline: { fps: FPS, duration_frames: FRAMES },
+    render_settings: { width: W, height: H },
     metadata: {
       name: "A video is a file",
       description: "A film about Lumen, written with the Lumen SDK.",
     },
-  }).addOutput(n.multimerge({ layers: [black(), ...clips] }));
+    root: n.multimerge({
+      layers: [
+        black(),
+        ...definitions.map(({ start_frame, definition }) => definition.clip({ start_frame })),
+      ],
+    }),
+  });
 }
 
 /**
  * The film. Its cells print its own JSON and one shot prints its size, so it is built once for
  * the text, then again until the size it prints is the size it has.
  */
-export function createFilm(): Composition {
+export function createFilm(): ReturnType<typeof assemble> {
   const sixteenths = shots(0).reduce((sum, shot) => sum + shot.sixteenths, 0);
   if (sixteenths !== BARS * 16) {
     throw new Error(`The shots run ${sixteenths} sixteenths and the track's cut ${BARS * 16}.`);

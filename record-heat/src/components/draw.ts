@@ -1,4 +1,4 @@
-import { nodes as n, vec2, type NodeValue, type Num } from "@lumiscia/lumen-sdk";
+import { expressions as e, nodes as n, type NodeValue, type Num } from "@lumiscia/lumen-shared";
 
 export type Raster = NodeValue<"raster">;
 export type Drawing = NodeValue<"drawing">;
@@ -12,11 +12,11 @@ export function circle(cx: Num, cy: Num, diameter: number, scale: Num = 1): Geom
   const radius = diameter / 2;
   return n.shape_2d({
     geometry_kind: "ellipse",
-    position: vec2(less(cx, radius), less(cy, radius)),
+    position: e.vec2(less(cx, radius), less(cy, radius)),
     anchor: [radius, radius],
     width: diameter,
     height: diameter,
-    scale: vec2(scale, scale),
+    scale: e.vec2(scale, scale),
   });
 }
 

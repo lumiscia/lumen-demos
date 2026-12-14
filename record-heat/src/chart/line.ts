@@ -1,4 +1,4 @@
-import { nodes as n } from "@lumiscia/lumen-sdk";
+import { nodes as n } from "@lumiscia/lumen-shared";
 
 import { drawn, erased } from "../beats.js";
 import type { Drawing } from "../components/draw.js";

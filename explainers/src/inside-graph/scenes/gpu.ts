@@ -1,5 +1,5 @@
-import { clamp, ease, frame, glyph, nodes as n, sec, tween, vec2 } from "@lumiscia/lumen-sdk";
-import type { Num } from "@lumiscia/lumen-sdk";
+import { nodes as n, expressions as e } from "@lumiscia/lumen-shared";
+import type { Num } from "@lumiscia/lumen-shared";
 import { between } from "../../lib/clock.js";
 import { rect, type Layer, type Raster } from "../../lib/draw.js";
 import { plus, times } from "../../lib/num.js";
@@ -18,7 +18,7 @@ const lanes = ["shape", "text", "multimerge", "output"] as const;
 const speed = 110;
 const first = rendered[0]!;
 const end = beats.readback + 3.6;
-const shown = between(sec(beats.gpu + 0.6), sec(end));
+const shown = between(e.sec(beats.gpu + 0.6), e.sec(end));
 
 /** Tiles each pass writes in the first frame: everything, the square, the words, then everything. */
 function touched(pass: number, column: number, row: number): boolean {
@@ -36,7 +36,13 @@ function timeline(): Layer[] {
         color: palette.muted,
         tracking: 1,
         opacity: shown.mul(
-          tween(0, 1, sec(beats.gpu + 0.7 + lane * 0.08), sec(0.3 - lane * 0.08), ease.outCubic),
+          e.tween(
+            0,
+            1,
+            e.sec(beats.gpu + 0.7 + lane * 0.08),
+            e.sec(0.3 - lane * 0.08),
+            "out_cubic",
+          ),
         ),
       }),
       rect({ position: [target.x, y], width: 864, height: 1 }, { fill: "#3a3a36", opacity: shown }),
@@ -45,9 +51,9 @@ function timeline(): Layer[] {
         return rect(
           {
             position: [target.x + (start - beats.render) * speed, y - 9],
-            width: tween(0, 1, sec(start), sec(frame.pass), ease.linear).mul(
-              Math.max(2, Math.round(frame.pass * speed) - 3),
-            ),
+            width: e
+              .tween(0, 1, e.sec(start), e.sec(frame.pass), "linear")
+              .mul(Math.max(2, Math.round(frame.pass * speed) - 3)),
             height: 18,
           },
           { fill: palette.lime, opacity: shown },
@@ -71,7 +77,7 @@ function tiles(): Layer[] {
       target.y + row * target.tile + 1,
     ];
     const wave = (column + row) * 0.025;
-    const fill = tween(0, 1, sec(first.start + wave), sec(0.3), ease.outBack);
+    const fill = e.tween(0, 1, e.sec(first.start + wave), e.sec(0.3), "out_back");
     const flashes = passes
       .filter(({ pass, index }) => index > 0 || touched(pass, column, row))
       .map(({ at, pass, index }) =>
@@ -86,7 +92,7 @@ function tiles(): Layer[] {
           width: size,
           height: size,
           anchor: [size / 2, size / 2],
-          scale: vec2(fill, fill),
+          scale: e.vec2(fill, fill),
         },
         { fill: palette.paper, opacity: shown },
       ),
@@ -120,30 +126,36 @@ function firstFrame(): Layer[] {
   const scan = first.start + first.pass * 3;
   return [
     heroSquare(targetPose, {
-      opacity: between(sec(first.start + first.pass), sec(end)),
-      grow: tween(0, 1, sec(first.start + first.pass * 1.6), sec(first.pass * 0.4), ease.outBack),
+      opacity: between(e.sec(first.start + first.pass), e.sec(end)),
+      grow: e.tween(
+        0,
+        1,
+        e.sec(first.start + first.pass * 1.6),
+        e.sec(first.pass * 0.4),
+        "out_back",
+      ),
     }),
     imprint(targetPose, {
-      opacity: between(sec(scan), sec(end)),
-      reveal: tween(0, 1, sec(scan), sec(finished(first) - scan), ease.outCubic),
+      opacity: between(e.sec(scan), e.sec(end)),
+      reveal: e.tween(0, 1, e.sec(scan), e.sec(finished(first) - scan), "out_cubic"),
     }),
     rect(
       {
-        position: vec2(
+        position: e.vec2(
           target.x - 6,
-          tween(0, 486, sec(scan), sec(finished(first) - scan), ease.linear).add(target.y),
+          e.tween(0, 486, e.sec(scan), e.sec(finished(first) - scan), "linear").add(target.y),
         ),
         width: 876,
         height: 4,
       },
-      { fill: palette.lime, opacity: between(sec(scan), sec(finished(first))) },
+      { fill: palette.lime, opacity: between(e.sec(scan), e.sec(finished(first))) },
     ),
     ...typedWords(
-      between(sec(writing), sec(end)),
-      clamp(
-        frame
+      between(e.sec(writing), e.sec(end)),
+      e.clamp(
+        e.frame
           .sub(Math.round(writing * fps))
-          .sub(glyph.mul(2))
+          .sub(e.glyph.mul(2))
           .div(3),
         0,
         1,
@@ -154,20 +166,20 @@ function firstFrame(): Layer[] {
 
 /** The command buffer opens into the GPU's dark field, where the frames are rendered. */
 export function gpu(): Layer[] {
-  const open = tween(0, 1, sec(beats.gpu), sec(0.8), ease.inOutCubic);
+  const open = e.tween(0, 1, e.sec(beats.gpu), e.sec(0.8), "in_out_cubic");
   return [
     rect(
       {
-        position: vec2(open.oneMinus().mul(command.x), open.oneMinus().mul(command.y)),
+        position: e.vec2(open.oneMinus().mul(command.x), open.oneMinus().mul(command.y)),
         width: open.mul(canvas.width - command.width).add(command.width),
         height: open.mul(canvas.height - command.height).add(command.height),
       },
-      { fill: palette.ink, opacity: between(sec(beats.bar), sec(end)) },
+      { fill: palette.ink, opacity: between(e.sec(beats.bar), e.sec(end)) },
     ),
     lineGrid(
       "#2b2b28",
-      between(sec(beats.gpu), sec(end)).mul(
-        tween(0, 1, sec(beats.gpu + 0.6), sec(0.5), ease.outCubic),
+      between(e.sec(beats.gpu), e.sec(end)).mul(
+        e.tween(0, 1, e.sec(beats.gpu + 0.6), e.sec(0.5), "out_cubic"),
       ),
     ),
     ...timeline(),

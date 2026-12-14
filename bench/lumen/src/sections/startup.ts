@@ -1,4 +1,4 @@
-import { nodes as n, vec2 } from "@lumiscia/lumen-sdk";
+import { nodes as n, vec2 } from "@lumiscia/lumen-shared";
 import { spec, startup } from "@lumen-demos/bench-workload/sections/startup";
 import { backdrop, composition } from "../composition.js";
 

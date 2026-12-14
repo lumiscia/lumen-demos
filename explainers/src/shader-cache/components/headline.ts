@@ -1,4 +1,4 @@
-import { vec2 } from "@lumiscia/lumen-sdk";
+import { expressions as e } from "@lumiscia/lumen-shared";
 import { eased, ramp } from "../../lib/clock.js";
 import { typeset, type Drawing } from "../../lib/draw.js";
 import { plus, times } from "../../lib/num.js";
@@ -18,7 +18,7 @@ export function headline(): Drawing[] {
     return typeset(
       {
         content: line.content,
-        position: vec2(80, plus(60, rise.oneMinus().mul(60), times(lift, -50))),
+        position: e.vec2(80, plus(60, rise.oneMinus().mul(60), times(lift, -50))),
         font_family: fonts.serif,
         font_size: 140,
       },

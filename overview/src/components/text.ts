@@ -1,8 +1,8 @@
-import { frame, glyph, key, keyframes, mod, nodes as n, vec2, type Num } from "@lumiscia/lumen-sdk";
+import { expressions as e, nodes as n, type Num } from "@lumiscia/lumen-shared";
 
 import { glyphEdges } from "../lib/fonts.js";
 import { count, flag } from "../lib/signals.js";
-import { DIM, MONO, SANS, WHITE } from "../theme.js";
+import { DIM, MONO, SANS, WHITE, type Font } from "../theme.js";
 import { draw, filled, rect } from "./draw.js";
 import type { Layer, Params } from "./layers.js";
 
@@ -13,7 +13,7 @@ export type TextOptions = Params<"text"> & {
   readonly baseline: Num;
   readonly size: Num;
   readonly weight?: number;
-  readonly family?: string;
+  readonly family?: Font;
 };
 
 /** A line of type standing on `baseline`, white unless told otherwise. */
@@ -32,7 +32,7 @@ export function text({
     font_weight: weight ?? 500,
     font_size: size,
     color: WHITE,
-    position: vec2(x, baseline),
+    position: e.vec2(x, baseline),
     alignment_vertical: "baseline",
     font_features: { liga: 0, dlig: 0 },
     ...params,
@@ -73,13 +73,13 @@ export function typed(options: TypedOptions): Layer {
     baseline,
     size,
     weight,
-    glyph_opacity: flag(glyph.lt(count(at))),
+    glyph_opacity: flag(e.glyph.lt(count(at))),
   });
-  const cursorX = keyframes(
-    frame,
+  const cursorX = e.keyframes(
+    e.frame,
     "hold",
-    key((at[0] ?? 0) - 1, x),
-    ...at.map((landed, i) => key(landed, x + (edges[i + 1] ?? 0))),
+    e.key((at[0] ?? 0) - 1, x),
+    ...at.map((landed, i) => e.key(landed, x + (edges[i + 1] ?? 0))),
   );
   const cursor = filled(
     rect({
@@ -89,7 +89,7 @@ export function typed(options: TypedOptions): Layer {
       height: size * 0.86,
     }),
     WHITE,
-    { opacity: flag(frame.lt(done + 6).or(mod(frame.sub(done), blink).lt(blink / 2))) },
+    { opacity: flag(e.frame.lt(done + 6).or(e.mod(e.frame.sub(done), blink).lt(blink / 2))) },
   );
   return n.multimerge({ layers: [line, draw(cursor)] });
 }

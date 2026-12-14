@@ -1,4 +1,4 @@
-import { ease, nodes as n, tween, vec2 } from "@lumiscia/lumen-sdk";
+import { expressions as e, nodes as n } from "@lumiscia/lumen-shared";
 
 import type { Listing } from "../data.js";
 import { fill, render, stack, type Raster } from "../lib/draw.js";
@@ -22,21 +22,21 @@ const FIRM_Y = 691;
 
 /** The monogram ring, opening out from just inside its size, and the rule under the name. */
 function marks(): Raster {
-  const ringScale = tween(0.92, 1, CUE.agent, 30, ease.outCubic);
+  const ringScale = e.tween(0.92, 1, CUE.agent, 30, "out_cubic");
   const ring = n.shape_2d({
     geometry_kind: "ellipse",
     position: [CX - RING / 2, RING_Y - RING / 2],
     width: RING,
     height: RING,
     anchor: [RING / 2, RING / 2],
-    scale: vec2(ringScale, ringScale),
+    scale: e.vec2(ringScale, ringScale),
   });
   const rule = n.shape_2d({
     position: [CX - RULE_W / 2, RULE_Y],
     width: RULE_W,
     height: 1.5,
     anchor: [RULE_W / 2, 0],
-    scale: vec2(tween(0, 1, CUE.agent + 16, 24, ease.inOutCubic), 1),
+    scale: e.vec2(e.tween(0, 1, CUE.agent + 16, 24, "in_out_cubic"), 1),
   });
   return render(
     n.stroke_2d({ geometry: ring, paint: WHITE, width: 1.5, opacity: enter(CUE.agent, 24) }),

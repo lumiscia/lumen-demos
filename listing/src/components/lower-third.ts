@@ -1,4 +1,4 @@
-import { ease, tween, type TextSpan } from "@lumiscia/lumen-sdk";
+import { expressions as e, type TextSpan } from "@lumiscia/lumen-shared";
 
 import type { Listing } from "../data.js";
 import { fill, rect, render, stack, type Raster } from "../lib/draw.js";
@@ -43,7 +43,7 @@ const statLine = (row: Listing): TextSpan[] =>
  * over a rule drawn across the frame. Shrunk titles keep their baseline.
  */
 export function lowerThird(row: Listing): Raster {
-  const ruleWidth = tween(0, INNER, CUE.rule, 46, ease.inOutCubic);
+  const ruleWidth = e.tween(0, INNER, CUE.rule, 46, "in_out_cubic");
   const block = stack(
     render(fill(rect(MARGIN, RULE_Y, ruleWidth, 1.5), RULE)),
     label({

@@ -1,4 +1,4 @@
-import { nodes as n, type Expr } from "@lumiscia/lumen-sdk";
+import { nodes as n, type Expr } from "@lumiscia/lumen-shared";
 
 import { ribbon } from "../components/ribbon.js";
 import { contours } from "../components/sky.js";

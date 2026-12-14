@@ -1,4 +1,4 @@
-import { ease, frame, mod, nodes as n, tween, vec2 } from "@lumiscia/lumen-sdk";
+import { expressions as e, nodes as n } from "@lumiscia/lumen-shared";
 
 import { draw, filled, rect, stroked } from "../components/draw.js";
 import { pick, show, stack, white, type Layer } from "../components/layers.js";
@@ -6,7 +6,7 @@ import { move, SNAP, snaps, whipped } from "../components/motion.js";
 import { FOV, LOCK, orbit, sheet } from "../components/stage.js";
 import { wipe } from "../components/wipe.js";
 import { flag } from "../lib/signals.js";
-import { BLACK, MONO, MONO_ADVANCE, SERIF, W, type Hex } from "../theme.js";
+import { BLACK, MONO, SERIF, W, type Hex } from "../theme.js";
 import { beat } from "../track.js";
 import type { Shot } from "./shot.js";
 
@@ -48,16 +48,22 @@ function pieces(): Piece[] {
 }
 
 /** A centred line of small type that rises into place from frame `at`. */
-function small(content: string, baseline: number, size: number, color: Hex, at: number): Layer {
+function small(
+  content: string,
+  baseline: number,
+  size: number,
+  color: Hex,
+  at: number,
+): ReturnType<typeof n.text> {
   return n.text({
     content,
     font_family: MONO,
     font_size: size,
     color,
-    position: vec2(W / 2, tween(baseline + 22, baseline, at, 30, ease.outExpo)),
+    position: e.vec2(W / 2, e.tween(baseline + 22, baseline, at, 30, "out_expo")),
     alignment_horizontal: "center",
     alignment_vertical: "baseline",
-    opacity: tween(0, 1, at, 24, ease.outCubic),
+    opacity: e.tween(0, 1, at, 24, "out_cubic"),
   });
 }
 
@@ -112,7 +118,7 @@ export const end: Shot = {
         ),
       ),
     );
-    const cut = stack(word, show(edges, tween(1, 0, locked, SNAP, ease.outCubic)));
+    const cut = stack(word, show(edges, e.tween(1, 0, locked, SNAP, "out_cubic")));
     const scene = n.merge_3d({
       objects: [
         n.camera_3d({ fov: FOV, position: orbit(yaw, pitch, back.mul(LOCK)), look_at: true }),
@@ -130,17 +136,29 @@ export const end: Shot = {
     });
     const hung = whipped(n.render_3d({ supersample: 1, scene }), [0, ...turns, locked]);
     const linked = beat(t, 25);
-    const half = (ADDRESS.length * 30 * MONO_ADVANCE) / 2;
+    const address = small(ADDRESS, 741, 30, BLACK, linked);
     const card: Layer = stack(
       white(),
       // Once the pieces line up they are the word, so the word itself takes their place.
-      pick(flag(frame.gte(locked + SNAP)), hung, word),
-      small(ADDRESS, 741, 30, BLACK, linked),
+      pick(flag(e.frame.gte(locked + SNAP)), hung, word),
+      address,
       // A cursor after the address, blinking on the beat.
       draw(
-        filled(rect({ x: W / 2 + half + 10, y: 716, width: 16, height: 30 }), BLACK, {
-          opacity: flag(frame.gte(linked + 24).and(mod(frame.sub(linked), 42).lt(21))),
-        }),
+        filled(
+          rect({
+            x: e
+              .text_width(address)
+              .div(2)
+              .add(W / 2 + 10),
+            y: 716,
+            width: 16,
+            height: 30,
+          }),
+          BLACK,
+          {
+            opacity: flag(e.frame.gte(linked + 24).and(e.mod(e.frame.sub(linked), 42).lt(21))),
+          },
+        ),
       ),
       small(
         "Every frame of this film is one JSON file, written with the Lumen SDK and rendered by Lumen.",
@@ -151,7 +169,7 @@ export const end: Shot = {
       ),
     );
     // The card drifts toward the camera from the lock until the film ends.
-    const drift = tween(1, 1.04, locked, t.frames - locked, ease.outQuad);
+    const drift = e.tween(1, 1.04, locked, t.frames - locked, "out_quad");
     return wipe(move(card, { scale: drift }), WIPE);
   },
 };

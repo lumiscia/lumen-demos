@@ -1,4 +1,4 @@
-import { frame, key, keyframes, nodes as n, type Expr, type Key } from "@lumiscia/lumen-sdk";
+import { expressions as e, nodes as n, type Expr, type Key } from "@lumiscia/lumen-shared";
 
 import { form } from "../lib/forms.js";
 import { clock, hits, type Clock } from "../track.js";
@@ -43,12 +43,12 @@ function outline(phase: number, frames: number): Expr<string> {
       first = i + 1;
     } else if (at < phase + frames) {
       keys.push(
-        key(at - phase, shape(i), "out_expo"),
-        key(at - phase + TURN, shape(i + 1), "hold"),
+        e.key(at - phase, shape(i), "out_expo"),
+        e.key(at - phase + TURN, shape(i + 1), "hold"),
       );
     }
   });
-  return keyframes(frame, key(-100, shape(first), "hold"), ...keys);
+  return e.keyframes(e.frame, e.key(-100, shape(first), "hold"), ...keys);
 }
 
 /** The finished picture's stages about `(cx, cy)`, in the motion it has reached by the shot that `t` is the clock of. */
@@ -58,7 +58,7 @@ export function finishedStages(t: Clock, cx = PX, cy = PY): Stages {
     cx,
     cy,
     form: outline(phase, t.frames + 30),
-    rotation: frame.add(phase).mul(0.45),
+    rotation: e.frame.add(phase).mul(0.45),
     scale: 0.96,
     flow: 0.02,
     phase,

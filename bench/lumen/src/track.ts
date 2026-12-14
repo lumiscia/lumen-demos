@@ -1,5 +1,5 @@
-import { ease, frame, key, keyframes } from "@lumiscia/lumen-sdk";
-import type { Expr } from "@lumiscia/lumen-sdk";
+import { ease, frame, key, keyframes } from "@lumiscia/lumen-shared";
+import type { Expr } from "@lumiscia/lumen-shared";
 import type { Ease, Track } from "@lumen-demos/bench-workload/sections/effects";
 
 const easings: Readonly<Record<Ease, "linear" | typeof ease.inOutSine | typeof ease.outCubic>> = {

@@ -1,4 +1,4 @@
-import { wgslShader } from "@lumiscia/lumen-sdk";
+import { wgslShader } from "@lumiscia/lumen-shared";
 
 /** The distance from the camera, in world units, that the depth input's 1 stands for. */
 export const DEPTH_FAR = 160;

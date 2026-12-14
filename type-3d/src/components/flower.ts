@@ -1,4 +1,4 @@
-import { instance, key, keyframes, nodes as n, vec3, type Expr } from "@lumiscia/lumen-sdk";
+import { expressions as e, nodes as n, type Expr } from "@lumiscia/lumen-shared";
 
 import { LANDING, table } from "../lib/motion.js";
 import type { Scene } from "../lib/nodes.js";
@@ -49,7 +49,7 @@ export function oddPetal(f: Flower, t: number): { centre: Point; normal: Point }
 export function flower(f: Flower, clock: Expr<number>): Scene {
   const [outer, inner, core] = f.paint;
   const opened = (from: Expr<number>) =>
-    keyframes(from, key(f.open, 0, LANDING), key(f.open + GROW, 1));
+    e.keyframes(from, e.key(f.open, 0, LANDING), e.key(f.open + GROW, 1));
   const ring = (
     paint: Hex,
     size: number,
@@ -60,11 +60,11 @@ export function flower(f: Flower, clock: Expr<number>): Scene {
   ): Scene[] =>
     [0, 1].map((variant) => {
       const own = turns.filter((_, i) => i % 2 === variant);
-      const grown = opened(clock.sub(instance.mul(2).add(variant).mul(f.stagger).add(late)));
+      const grown = opened(clock.sub(e.instance.mul(2).add(variant).mul(f.stagger).add(late)));
       return n.instance_3d({
         count: own.length,
-        rotation: vec3(0, 0, table(instance, own)),
-        scale: vec3(grown, grown, grown),
+        rotation: e.vec3(0, 0, table(e.instance, own)),
+        scale: e.vec3(grown, grown, grown),
         scene: n.merge_3d({
           position: [0, 0, z],
           rotation: [cup, 0, 0],
@@ -76,12 +76,12 @@ export function flower(f: Flower, clock: Expr<number>): Scene {
   const last = opened(clock.sub(count * f.stagger));
   const odd = n.merge_3d({
     rotation: [0, 0, f.odd],
-    scale: vec3(last, last, last),
+    scale: e.vec3(last, last, last),
     objects: [n.merge_3d({ rotation: [f.cup, 0, 0], objects: [petal(outer, f.size, 5)] })],
   });
   return n.merge_3d({
     position: f.centre,
-    rotation: vec3(f.facing[0], f.facing[1], clock.mul(f.spin[1]).add(f.spin[0])),
+    rotation: e.vec3(f.facing[0], f.facing[1], clock.mul(f.spin[1]).add(f.spin[0])),
     objects: [
       ...ring(outer, f.size, f.cup, f.outer, 0, 0),
       ...ring(inner, f.size * 0.6, f.cup + 18, f.inner, count * f.stagger * 0.5, 0.06),

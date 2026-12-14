@@ -1,4 +1,4 @@
-import { frame, glyph, nodes as n, type TextSpan } from "@lumiscia/lumen-sdk";
+import { expressions as e, nodes as n, type TextSpan } from "@lumiscia/lumen-shared";
 
 import { CLIMB, cells } from "../components/cells.js";
 import { draw, filled, rect, stroked } from "../components/draw.js";
@@ -42,8 +42,8 @@ function fileLine(type: string, i: number, start: number): Layer {
     font_size: 46,
     position: [MARGIN, 410 + i * 64],
     alignment_vertical: "baseline",
-    glyph_opacity: flag(glyph.lt(frame.sub(start).mul(6))),
-    opacity: flag(frame.gte(start)),
+    glyph_opacity: flag(e.glyph.lt(e.frame.sub(start).mul(6))),
+    opacity: flag(e.frame.gte(start)),
     font_features: { liga: 0, calt: 0 },
   });
 }
@@ -60,7 +60,7 @@ export const write: Shot = {
       cy: PY,
       form: morph([1, 0], 50, 30),
       scale: 0.9,
-      rotation: frame.mul(0.3),
+      rotation: e.frame.mul(0.3),
     });
     // Before the form cuts it, a node's output fills the frame; it is shown through a square.
     const viewport = draw(

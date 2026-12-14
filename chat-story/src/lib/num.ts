@@ -1,4 +1,4 @@
-import type { Expr, Num } from "@lumiscia/lumen-sdk";
+import type { Expr, Num } from "@lumiscia/lumen-shared";
 
 /** Sums numbers and expressions, folding the numbers so that literal layouts stay literal. */
 export function sum(...parts: readonly Num[]): Num {

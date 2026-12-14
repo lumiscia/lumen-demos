@@ -1,14 +1,4 @@
-import {
-  ease,
-  frame,
-  key,
-  keyframes,
-  nodes as n,
-  sin,
-  tween,
-  vec2,
-  type Expr,
-} from "@lumiscia/lumen-sdk";
+import { expressions as e, nodes as n, type Expr } from "@lumiscia/lumen-shared";
 
 import { pulse, render, sum, type Drawing, type Raster } from "../lib/nodes.js";
 import { HEADER_Y, TAG_POSE } from "../layout.js";
@@ -56,22 +46,23 @@ const label = (content: Expr<string>, y: number, size: number, weight: number): 
 /** The count on a red gift tag that swings down on a gold cord and kicks with each square. */
 export function tag(): Raster {
   const kick = sum(SQUARES.map((_, k) => pulse(counted(k), 5, 20)));
-  const grown = tween(1, 1.16, TAG.grow, 40, ease.inOutCubic);
+  const grown = e.tween(1, 1.16, TAG.grow, 40, "in_out_cubic");
   const size = kick.mul(0.05).add(grown);
-  const value = keyframes(
-    frame,
+  const value = e.keyframes(
+    e.frame,
     "hold",
-    key(0, "0"),
-    ...SQUARES.map((_, k) => key(counted(k), String(k + 1))),
+    e.key(0, "0"),
+    ...SQUARES.map((_, k) => e.key(counted(k), String(k + 1))),
   );
-  const swing = sin(frame.mul(0.05))
+  const swing = e
+    .sin(e.frame.mul(0.05))
     .mul(1.6)
-    .add(sin(frame.sub(TAG.in).mul(0.12)).mul(tween(11, 0, TAG.in, 110, ease.outQuad)));
+    .add(e.sin(e.frame.sub(TAG.in).mul(0.12)).mul(e.tween(11, 0, TAG.in, 110, "out_quad")));
   return render(
     n.merge_2d({
-      position: vec2(TAG_POSE.x, tween(-760, TAG_POSE.top, TAG.in, 46, ease.outBack)),
+      position: e.vec2(TAG_POSE.x, e.tween(-760, TAG_POSE.top, TAG.in, 46, "out_back")),
       rotation: swing,
-      scale: vec2(size, size),
+      scale: e.vec2(size, size),
       drawings: [
         cord(CORD),
         n.merge_2d({
@@ -85,12 +76,12 @@ export function tag(): Raster {
         cord(0),
         label(value, 196, 180, 800),
         label(
-          keyframes(
-            frame,
+          e.keyframes(
+            e.frame,
             "hold",
-            key(0, "squares"),
-            key(counted(0), "square"),
-            key(counted(1), "squares"),
+            e.key(0, "squares"),
+            e.key(counted(0), "square"),
+            e.key(counted(1), "squares"),
           ),
           322,
           54,

@@ -1,13 +1,11 @@
 import {
-  cos,
+  expressions as e,
   nodes as n,
-  sin,
-  vec3,
   type Expr,
   type NodeValue,
   type Num,
   type Vec3Value,
-} from "@lumiscia/lumen-sdk";
+} from "@lumiscia/lumen-shared";
 
 import { H, W } from "../theme.js";
 import type { Params, Raster } from "./layers.js";
@@ -49,11 +47,11 @@ export function orbit(
   about: readonly [number, number, number] = [0, 0, 0],
 ): Expr<Vec3Value> {
   const [a, b] = [yaw.mul(RAD), pitch.mul(RAD)];
-  const flat = cos(b).mul(distance);
-  return vec3(
-    sin(a).mul(flat).add(about[0]),
-    sin(b).mul(distance).add(about[1]),
-    cos(a).mul(flat).add(about[2]),
+  const flat = e.cos(b).mul(distance);
+  return e.vec3(
+    e.sin(a).mul(flat).add(about[0]),
+    e.sin(b).mul(distance).add(about[1]),
+    e.cos(a).mul(flat).add(about[2]),
   );
 }
 

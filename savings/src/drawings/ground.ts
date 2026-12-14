@@ -1,4 +1,4 @@
-import type { Vec2 } from "@lumiscia/lumen-sdk";
+import type { Vec2 } from "@lumiscia/lumen-shared";
 
 import { group, ink, type Drawing } from "../lib/draw.js";
 import { hash } from "../lib/hash.js";

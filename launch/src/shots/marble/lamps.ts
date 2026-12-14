@@ -1,4 +1,4 @@
-import { max, nodes as n, pow, progress, spring, vec2 } from "@lumiscia/lumen-sdk";
+import { expressions as e, nodes as n } from "@lumiscia/lumen-shared";
 import {
   circle,
   fill,
@@ -51,14 +51,14 @@ export function lamps(): Lamps {
     return group(fill(socket, SOCKET), stroke(socket, WIRE, 5));
   });
   const bulbs = spots.map(([x, y, d, on]) => {
-    const pop = max(0.001, spring(since(on).div(36), 220, 12));
-    return fill(circle(x, y, d, { scale: vec2(pop, pop) }), YELLOW, { opacity: after(on, 1) });
+    const pop = e.max(0.001, e.spring(since(on).div(36), 220, 12));
+    return fill(circle(x, y, d, { scale: e.vec2(pop, pop) }), YELLOW, { opacity: after(on, 1) });
   });
   const lit = render(
-    stroke(wire, YELLOW, 8, { ...dotted, trim_end: progress(cup.frame, big.frame) }),
+    stroke(wire, YELLOW, 8, { ...dotted, trim_end: e.progress(cup.frame, big.frame) }),
     ...bulbs,
   );
-  const flash = after(big.frame, pow(0.94, since(big.frame)));
+  const flash = after(big.frame, e.pow(0.94, since(big.frame)));
   const halo = n.glow({
     glow_only: true,
     threshold: 0.12,

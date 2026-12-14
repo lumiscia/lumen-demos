@@ -1,4 +1,4 @@
-import { nodes as n, vec2, type HexColor } from "@lumiscia/lumen-sdk";
+import { expressions as e, nodes as n, type HexColor } from "@lumiscia/lumen-shared";
 
 import { fill, rect, render, stack, type Raster } from "../lib/draw.js";
 import { settle } from "../lib/motion.js";
@@ -17,7 +17,7 @@ export function youtubeOverlay(window: Window, enter: number): Raster {
   return stack(
     render(
       n.merge_2d({
-        position: vec2(slide.add(left), top),
+        position: e.vec2(slide.add(left), top),
         drawings: [fill(rect(0, 0, CARD.w, CARD.h, 6), WHITE), fill(rect(0, 0, 6, CARD.h), ACCENT)],
       }),
     ),
@@ -27,14 +27,14 @@ export function youtubeOverlay(window: Window, enter: number): Raster {
       font_weight: 600,
       font_size: 28,
       color: INK,
-      position: vec2(slide.add(left + 24), top + 11),
+      position: e.vec2(slide.add(left + 24), top + 11),
     }),
     n.text({
       content: "a short by After Hours",
       font_family: SANS,
       font_size: 18,
       color: BYLINE,
-      position: vec2(slide.add(left + 24), top + 48),
+      position: e.vec2(slide.add(left + 24), top + 48),
     }),
     n.text({
       content: "AH",

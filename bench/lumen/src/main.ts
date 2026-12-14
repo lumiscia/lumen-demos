@@ -20,6 +20,5 @@ await render(sections[section](), {
   output: frame === undefined ? `output/${section}.mp4` : `output/${section}-${frame}.png`,
   fontDir: "../../fonts",
   mediaRoot: "output",
-  encoder: "libx264",
-  ...(frame === undefined ? {} : { frame }),
+  ...(frame === undefined ? { encoder: "libx264" } : { frame }),
 });

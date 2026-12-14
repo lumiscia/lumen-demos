@@ -1,4 +1,4 @@
-import { wgslShader } from "@lumiscia/lumen-sdk";
+import { wgslShader } from "@lumiscia/lumen-shared";
 
 /**
  * The direction a pixel looks along in the scene, through the `camera` input's camera, so a sky

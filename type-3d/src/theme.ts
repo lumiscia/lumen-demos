@@ -1,3 +1,5 @@
+import { defineAssets } from "@lumiscia/lumen-shared";
+
 export const W = 1920;
 export const H = 1080;
 export const FPS = 60;
@@ -45,8 +47,9 @@ export const CHERRY: Palette = {
 };
 
 /** The heavy sans every plain word is set in, and the italic serif of the word that matters. */
-export const SANS = { family: "Bricolage Grotesque", style: "normal", weight: 800 } as const;
-export const SERIF = { family: "Fraunces", style: "italic", weight: 480 } as const;
+export const fonts = defineAssets({ "Bricolage Grotesque": "font", Fraunces: "font" });
+export const SANS = { family: fonts["Bricolage Grotesque"], style: "normal", weight: 800 } as const;
+export const SERIF = { family: fonts.Fraunces, style: "italic", weight: 480 } as const;
 export type Face = typeof SANS | typeof SERIF;
 
 /** The lens's vertical field of view in degrees. */

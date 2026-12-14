@@ -1,4 +1,4 @@
-import type { HexColor } from "@lumiscia/lumen-sdk";
+import { defineAssets, type HexColor } from "@lumiscia/lumen-shared";
 
 export const W = 1920;
 export const H = 1080;
@@ -11,8 +11,9 @@ export const HAIRLINE: HexColor = "#1C1B1824";
 export const WARM: HexColor = "#B8432C";
 export const COOL: HexColor = "#2E6496";
 
-export const SERIF = "Instrument Serif";
-export const SANS = "Inter";
+export const fonts = defineAssets({ "Instrument Serif": "font", Inter: "font" });
+export const SERIF = fonts["Instrument Serif"];
+export const SANS = fonts.Inter;
 /** Tabular figures, so numbers keep their width as they change. */
 export const FIGURES = { tnum: 1 };
 

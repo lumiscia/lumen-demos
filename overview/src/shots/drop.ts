@@ -1,4 +1,4 @@
-import { frame, nodes as n } from "@lumiscia/lumen-sdk";
+import { expressions as e, nodes as n } from "@lumiscia/lumen-shared";
 
 import { draw, filled, rect, stroked } from "../components/draw.js";
 import { black, pick, show, stack, white, type Layer } from "../components/layers.js";
@@ -52,8 +52,8 @@ function project(t: Clock, named: number): Layer {
     stack(
       white(),
       lead(BLACK),
-      show(spinning, flag(frame.lt(named))),
-      show(phrase, flag(frame.gte(named))),
+      show(spinning, flag(e.frame.lt(named))),
+      show(phrase, flag(e.frame.gte(named))),
       label({ content: "~/Projects/launch", x: MARGIN, baseline: 150, color: BLACK, size: 34 }),
       label({ content: sizes, baseline: 150, color: BLACK, size: 34, ...RIGHT }),
     ),
@@ -96,7 +96,7 @@ export const drop: Shot = {
     const named = beat(t, 4);
     const half = beat(t, 8);
     const jolts = hitFrames(t, 6).filter((at) => at !== 0 && at !== named && at !== half);
-    return screen(pick(flag(frame.gte(half)), project(t, named), exporting(t, half)), {
+    return screen(pick(flag(e.frame.gte(half)), project(t, named), exporting(t, half)), {
       tear: pulse(jolts, 3, 0.3),
       band: 16,
       slide: 240,

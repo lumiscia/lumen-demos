@@ -1,4 +1,4 @@
-import type { Expr } from "@lumiscia/lumen-sdk";
+import type { Expr } from "@lumiscia/lumen-shared";
 
 import type { Pose } from "../components/camera.js";
 import type { Raster, Scene } from "../lib/nodes.js";

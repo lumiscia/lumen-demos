@@ -1,4 +1,4 @@
-import { ease, tween, vec2 } from "@lumiscia/lumen-sdk";
+import { expressions as e } from "@lumiscia/lumen-shared";
 
 import { stack, type Raster } from "../components/draw.js";
 import { countUp, rise } from "../components/motion.js";
@@ -26,7 +26,7 @@ export function distance(t0: number): Raster {
   const { name, km } = RECAP;
   const size = sizeToWidth(grouped(km), NUMERAL, 1760, 640);
   const settled = baseline(NUMERAL, size, CAP_TOP);
-  const drift = tween(0, -24, t0 + 16, 90, ease.outSine);
+  const drift = e.tween(0, -24, t0 + 16, 90, "out_sine");
   return stack(
     words({
       ...line,
@@ -40,7 +40,7 @@ export function distance(t0: number): Raster {
       content: groupedCount(countUp(km, t0 + 16, 46)),
       font_size: size,
       color: PAPER,
-      position: vec2(MARGIN - 10, drift.add(settled)),
+      position: e.vec2(MARGIN - 10, drift.add(settled)),
       ...rise(t0 + 4, { by: size.mul(0.35), stagger: 2, frames: 24 }),
     }),
     words({
@@ -51,7 +51,7 @@ export function distance(t0: number): Raster {
       ],
       alignment_horizontal: "right",
       max_width: 900,
-      position: vec2(W - MARGIN, baseline(GROTESK, LINE, drift.mul(0.5).add(settled).add(GAP))),
+      position: e.vec2(W - MARGIN, baseline(GROTESK, LINE, drift.mul(0.5).add(settled).add(GAP))),
       ...rise(t0 + 10, { by: 60 }),
     }),
   );

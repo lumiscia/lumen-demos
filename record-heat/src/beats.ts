@@ -1,4 +1,4 @@
-import { ease, tween, type Expr } from "@lumiscia/lumen-sdk";
+import { expressions as e, type Expr } from "@lumiscia/lumen-shared";
 
 import { ramp } from "./lib/ramp.js";
 
@@ -15,11 +15,11 @@ export const ERASE_AT = 208;
 export const ERASE_FRAMES = 24;
 
 /** The share of the years the line has reached, from 0 at the first year to 1 at the last. */
-export const drawn = tween(0, 1, DRAW_AT, DRAW_FRAMES, ease.inOutSine);
+export const drawn = e.tween(0, 1, DRAW_AT, DRAW_FRAMES, "in_out_sine");
 /** The share of the years wiped off again from the left. */
-export const erased = tween(0, 1, ERASE_AT, ERASE_FRAMES, ease.inOutCubic);
+export const erased = e.tween(0, 1, ERASE_AT, ERASE_FRAMES, "in_out_cubic");
 /** Fades the annotations out before the wipe. */
-export const leaving = tween(1, 0, OUT_AT, 10, ease.inCubic);
+export const leaving = e.tween(1, 0, OUT_AT, 10, "in_cubic");
 
 const EDGE = 0.012;
 

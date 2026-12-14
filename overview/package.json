@@ -11,7 +11,7 @@
   "dependencies": {
     "@lumen-demos/fonts": "workspace:*",
     "@lumiscia/lumen-cli": "catalog:",
-    "@lumiscia/lumen-sdk": "catalog:",
+    "@lumiscia/lumen-shared": "catalog:",
     "fontkit": "^2.0.4"
   },
   "devDependencies": {

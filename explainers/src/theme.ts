@@ -1,3 +1,5 @@
+import { defineAssets } from "@lumiscia/lumen-shared";
+
 export const canvas = { width: 1920, height: 1080 } as const;
 
 export const palette = {
@@ -9,8 +11,15 @@ export const palette = {
   lime: "#d7f071",
 } as const;
 
+/** The font families, resolved from `fontDir`. */
+export const typefaces = defineAssets({
+  Geist: "font",
+  "Geist Mono": "font",
+  "Instrument Serif": "font",
+});
+
 export const fonts = {
-  sans: "Geist",
-  mono: "Geist Mono",
-  serif: "Instrument Serif",
+  sans: typefaces.Geist,
+  mono: typefaces["Geist Mono"],
+  serif: typefaces["Instrument Serif"],
 } as const;

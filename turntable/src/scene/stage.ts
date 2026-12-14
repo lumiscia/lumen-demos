@@ -1,7 +1,8 @@
-import { nodes as n } from "@lumiscia/lumen-sdk";
+import { nodes as n } from "@lumiscia/lumen-shared";
 
 import { STAGE_X, W } from "../layout.js";
 import type { Raster } from "../lib/nodes.js";
+import type { Product } from "../product.js";
 import { camera } from "./camera.js";
 import { lights } from "./lights.js";
 import { turningModel } from "./model.js";
@@ -14,7 +15,7 @@ const floor = n.shape_3d({
 });
 
 /** The model on its floor, lit and rendered over a clear background, standing at `STAGE_X`. */
-export function stage(model: string): Raster {
+export function stage(model: Product["model"]): Raster {
   const render = n.render_3d({
     supersample: 2,
     environment: 0.6,

@@ -1,4 +1,4 @@
-import { vec2 } from "@lumiscia/lumen-sdk";
+import { expressions as e } from "@lumiscia/lumen-shared";
 import { eased, ramp } from "../../lib/clock.js";
 import { ellipse, rect, typeset, type Drawing } from "../../lib/draw.js";
 import { plus, times } from "../../lib/num.js";
@@ -59,8 +59,8 @@ export function programBlock(id: ProgramId): Drawing {
         ...size,
         border_radius: 8,
         anchor: [size.width / 2, size.height / 2],
-        position: vec2(plus(x, offset("x")), plus(y, offset("y"))),
-        scale: vec2(scale, scale),
+        position: e.vec2(plus(x, offset("x")), plus(y, offset("y"))),
+        scale: e.vec2(scale, scale),
         rotation: plus(
           lock.oneMinus().mul(row === 0 ? -90 : 90),
           times(column < 2 ? -70 : 70, opened),
@@ -100,7 +100,7 @@ export function programBlock(id: ProgramId): Drawing {
           width: 20,
           height: 20,
           anchor: [10, 10],
-          scale: vec2(pop, pop),
+          scale: e.vec2(pop, pop),
         },
         { fill: mark, opacity: shown },
       );

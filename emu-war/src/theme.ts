@@ -1,4 +1,6 @@
-import type { HexColor } from "@lumiscia/lumen-sdk";
+import type { HexColor } from "@lumiscia/lumen-shared";
+
+import { assets } from "./assets.js";
 
 export const W = 1080;
 export const H = 1920;
@@ -36,4 +38,4 @@ export const LINE = 8;
 export const FINE = 5;
 export const HAIRLINE = 3;
 
-export const CAPTION_FONT = "Bricolage Grotesque";
+export const CAPTION_FONT = assets["Bricolage Grotesque"];

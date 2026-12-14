@@ -1,4 +1,4 @@
-import { cubicBezier } from "@lumiscia/lumen-sdk";
+import { defineAssets, expressions as e } from "@lumiscia/lumen-shared";
 
 export const W = 1080;
 export const H = 1920;
@@ -17,13 +17,13 @@ export const CUT = at(7);
 export const COUNT = { from: at(3), frames: 54 } as const;
 
 /** The house ease: a slow start and a long, soft landing. */
-export const SMOOTH = cubicBezier([0.6, 0], [0.15, 1]);
+export const SMOOTH = e.cubic_bezier([0.6, 0], [0.15, 1]);
 /** For things that grow in from nothing. */
-export const BLOOM = cubicBezier([0.3, 0], [0.12, 1]);
+export const BLOOM = e.cubic_bezier([0.3, 0], [0.12, 1]);
 /** The camera click: it starts quickly and eases out long into its settle. */
-export const CLICK = cubicBezier([0.1, 0.75], [0.12, 1]);
+export const CLICK = e.cubic_bezier([0.1, 0.75], [0.12, 1]);
 /** A move that gathers speed into a cut and leaves at twice its average speed. */
-export const GATHER = cubicBezier([0.5, 0], [0.75, 0.5]);
+export const GATHER = e.cubic_bezier([0.5, 0], [0.75, 0.5]);
 
 export type Hex = `#${string}`;
 
@@ -62,8 +62,15 @@ export const CHERRY: Palette = {
 /** The palettes in the order the piece moves through them. */
 export const PALETTES: readonly Palette[] = [ULTRAMARINE, MINT, CHERRY];
 
+/** The font families the faces set type in. */
+export const FONTS = defineAssets({
+  Anton: "font",
+  "Bricolage Grotesque": "font",
+  Fraunces: "font",
+});
+
 export interface Face {
-  readonly family: string;
+  readonly family: (typeof FONTS)[keyof typeof FONTS];
   readonly weight: number;
   readonly style: "normal" | "italic";
   /** How tall the capitals stand above the baseline, in font sizes. */
@@ -71,10 +78,10 @@ export interface Face {
   readonly features?: Readonly<Record<string, number>>;
 }
 
-export const DISPLAY: Face = { family: "Anton", weight: 400, style: "normal", cap: 0.86 };
+export const DISPLAY: Face = { family: FONTS.Anton, weight: 400, style: "normal", cap: 0.86 };
 
 export const HEAVY: Face = {
-  family: "Bricolage Grotesque",
+  family: FONTS["Bricolage Grotesque"],
   weight: 800,
   style: "normal",
   cap: 0.66,
@@ -83,4 +90,4 @@ export const HEAVY: Face = {
 
 export const BOLD: Face = { ...HEAVY, weight: 620 };
 
-export const ITALIC: Face = { family: "Fraunces", weight: 500, style: "italic", cap: 0.7 };
+export const ITALIC: Face = { family: FONTS.Fraunces, weight: 500, style: "italic", cap: 0.7 };

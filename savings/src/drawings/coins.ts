@@ -1,14 +1,4 @@
-import {
-  cubicBezier,
-  ease,
-  frame,
-  key,
-  nodes as n,
-  tween,
-  vec2,
-  when,
-  type Vec2,
-} from "@lumiscia/lumen-sdk";
+import { expressions as e, nodes as n, type Vec2 } from "@lumiscia/lumen-shared";
 
 import { COIN_BACK, FIRST_RELEASE, TOSSES } from "../beats.js";
 import { group, inked, type Drawing } from "../lib/draw.js";
@@ -22,7 +12,7 @@ const COIN = 24;
 /** Where a held coin's bottom hangs from the hand. */
 const GRIP: Vec2 = [6, 24];
 /** Falling with the speed the flick gave it, then gathering more. */
-const GRAVITY = cubicBezier([0.33, 0.1], [0.67, 0.43]);
+const GRAVITY = e.cubic_bezier([0.33, 0.1], [0.67, 0.43]);
 /** The first coin's landing, on the jar's floor. */
 const FLOOR = -30;
 /** How far a coin sinks into the pile it lands on. */
@@ -71,17 +61,17 @@ const FACE = new Sketch()
 /** Squash as it hits, a little stretch the frame before, and a bounce back. */
 function squash(land: number) {
   const x = track([
-    key(land - 2, 1, ease.inQuad),
-    key(land, 1.38, ease.outCubic),
-    key(land + 3, 0.9, ease.inOutSine),
-    key(land + 6, 1),
+    e.key(land - 2, 1, "in_quad"),
+    e.key(land, 1.38, "out_cubic"),
+    e.key(land + 3, 0.9, "in_out_sine"),
+    e.key(land + 6, 1),
   ]);
   const y = track([
-    key(land - 3, 1, ease.inQuad),
-    key(land - 1, 1.14, ease.inQuad),
-    key(land, 0.62, ease.outCubic),
-    key(land + 3, 1.08, ease.inOutSine),
-    key(land + 6, 1),
+    e.key(land - 3, 1, "in_quad"),
+    e.key(land - 1, 1.14, "in_quad"),
+    e.key(land, 0.62, "out_cubic"),
+    e.key(land + 3, 1.08, "in_out_sine"),
+    e.key(land + 6, 1),
   ]);
   return { x, y };
 }
@@ -94,21 +84,21 @@ function squash(land: number) {
 function coin({ release, from, land, to }: Drop, i: number): Drawing {
   const first = i === 0;
   const buried = land + 10;
-  const fall = vec2(
-    tween(from[0], to[0], release, land - release, ease.inOutSine),
-    tween(from[1], to[1], release, land - release, GRAVITY),
+  const fall = e.vec2(
+    e.tween(from[0], to[0], release, land - release, "in_out_sine"),
+    e.tween(from[1], to[1], release, land - release, GRAVITY),
   );
-  const position = when(frame.lt(release).or(frame.gte(buried)), hand.add(GRIP), fall);
+  const position = e.when(e.frame.lt(release).or(e.frame.gte(buried)), hand.add(GRIP), fall);
   const size = first
-    ? when(frame.lt(buried), 1, tween(0, 1, COIN_BACK, 10, ease.outBack))
-    : when(frame.lt(buried), tween(0, 1, release - 5, 5, ease.outBack), 0);
+    ? e.when(e.frame.lt(buried), 1, e.tween(0, 1, COIN_BACK, 10, "out_back"))
+    : e.when(e.frame.lt(buried), e.tween(0, 1, release - 5, 5, "out_back"), 0);
   const spin = first
-    ? track([key(release, 1), key(release + 4, 0.2), key(release + 8, 1)], ease.smooth)
+    ? track([e.key(release, 1), e.key(release + 4, 0.2), e.key(release + 8, 1)], "smooth")
     : 1;
   const { x, y } = squash(land);
   return n.merge_2d({
     position,
-    scale: vec2(x.mul(spin).mul(size), y.mul(size)),
+    scale: e.vec2(x.mul(spin).mul(size), y.mul(size)),
     drawings: [inked(FACE.boiled(31 + i * 6), GOLD, FINE + 0.5)],
   });
 }

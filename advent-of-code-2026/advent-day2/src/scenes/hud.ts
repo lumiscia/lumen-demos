@@ -1,4 +1,4 @@
-import { ease, frame, key, keyframes, nodes as n, tween, vec2 } from "@lumiscia/lumen-sdk";
+import { expressions as e, nodes as n } from "@lumiscia/lumen-shared";
 
 import { pulse, stack, sum, type Raster } from "../lib/nodes.js";
 import { TOTAL } from "../puzzle.js";
@@ -31,7 +31,7 @@ const heading = (): Raster[] => [
 ];
 
 /** The number `value` from frame `at`. */
-const tick = (at: number, value: number) => key(at, String(value));
+const tick = (at: number, value: number) => e.key(at, String(value));
 
 /** The counter's changes: up one as each waypoint goes by, and back to 0 for the loop. */
 const TICKS = [
@@ -45,9 +45,9 @@ const TICKS = [
 
 function counter(): Raster[] {
   const kick = sum(CUES.map((cue) => pulse(cue.land, 4, 18)));
-  const swell = tween(0, 1, DONE + 6, 30, ease.outBack).mul(
-    tween(1, 0, ENCORE.at - 10, 26, ease.inOutCubic),
-  );
+  const swell = e
+    .tween(0, 1, DONE + 6, 30, "out_back")
+    .mul(e.tween(1, 0, ENCORE.at - 10, 26, "in_out_cubic"));
   return [
     n.text({
       content: "distance",
@@ -56,7 +56,7 @@ function counter(): Raster[] {
       position: [W - LEFT, 84],
     }),
     n.text({
-      content: keyframes(frame, "hold", tick(0, 0), ...TICKS),
+      content: e.keyframes(e.frame, "hold", tick(0, 0), ...TICKS),
       font_family: MONO,
       font_weight: 600,
       font_size: kick.mul(10).add(swell.mul(56)).add(128),
@@ -74,7 +74,7 @@ const slotX = (i: number): number => W / 2 + (i - (CUES.length - 1) / 2) * SLOT;
 
 /** The program's letters along the foot of the frame, each lighting up as it is run. */
 function program(): Raster[] {
-  const back = tween(1, 0, ENCORE.at + 8, 30, ease.inOutSine);
+  const back = e.tween(1, 0, ENCORE.at + 8, 30, "in_out_sine");
   return CUES.flatMap((cue, i) => {
     const lift = pulse(cue.read, 12, cue.land - cue.read);
     return [
@@ -86,8 +86,8 @@ function program(): Raster[] {
         color: RAINBOW[cue.letter].face,
         alignment_horizontal: "center",
         alignment_vertical: "baseline",
-        opacity: tween(0, 1, cue.read, 10).mul(back).mul(0.4).add(0.6),
-        position: vec2(slotX(i), lift.mul(-6).add(LETTERS.y)),
+        opacity: e.tween(0, 1, cue.read, 10).mul(back).mul(0.4).add(0.6),
+        position: e.vec2(slotX(i), lift.mul(-6).add(LETTERS.y)),
       }),
       n.text({
         content: `+${cue.distance}`,
@@ -97,10 +97,10 @@ function program(): Raster[] {
         color: WHITE,
         alignment_horizontal: "center",
         alignment_vertical: "baseline",
-        opacity: tween(0, 1, cue.land, 8).mul(back),
-        position: vec2(
+        opacity: e.tween(0, 1, cue.land, 8).mul(back),
+        position: e.vec2(
           slotX(i),
-          tween(LETTERS.y + 68, LETTERS.y + 52, cue.land, 16, ease.outCubic),
+          e.tween(LETTERS.y + 68, LETTERS.y + 52, cue.land, 16, "out_cubic"),
         ),
       }),
     ];
@@ -113,7 +113,7 @@ const credit = (): Raster =>
     content: "rendered with lumiscia",
     ...SMALL,
     alignment_horizontal: "right",
-    opacity: tween(0, 0.85, DONE + 34, 16).mul(tween(1, 0, ENCORE.at + 10, 20)),
+    opacity: e.tween(0, 0.85, DONE + 34, 16).mul(e.tween(1, 0, ENCORE.at + 10, 20)),
     alignment_vertical: "baseline",
     position: [W - LEFT, LETTERS.y + 52],
   });

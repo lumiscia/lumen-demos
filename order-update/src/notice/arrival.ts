@@ -1,4 +1,4 @@
-import { ease, min, nodes as n, textWidth, tween } from "@lumiscia/lumen-sdk";
+import { expressions as e, nodes as n } from "@lumiscia/lumen-shared";
 
 import { ETA_AT, OUT_AT } from "../beats.js";
 import { ink, outline, stack, type Drawing, type Raster } from "../components/draw.js";
@@ -18,6 +18,22 @@ const GLYPHS = [...ORDER.eta].length;
 const STAGGER = Math.min(1.6, 26 / GLYPHS);
 const UNDERLINE_AT = ETA_AT + 10 + GLYPHS * STAGGER;
 
+const eta = n.text({
+  content: ORDER.eta,
+  font_family: SERIF,
+  font_style: "italic",
+  font_size: SIZE,
+  font_weight: 400,
+  letter_spacing: -2,
+  color: INK,
+  max_width: FIT,
+  max_lines: 1,
+  fit: "shrink",
+  alignment_vertical: "baseline",
+  position: [SIDE_X - 4, BASELINE],
+  ...written({ start: ETA_AT, stagger: STAGGER, outAt: OUT_AT + 4 }),
+});
+
 /** "arriving", then the window, shrunk to fit the column and standing on one baseline. */
 export function arrival(): Raster {
   return stack(
@@ -30,28 +46,13 @@ export function arrival(): Raster {
       position: [SIDE_X, TOP - 74],
       ...written({ start: ETA_AT - 6, stagger: 0.6, outAt: OUT_AT + 8, drop: 12 }),
     }),
-    n.text({
-      content: ORDER.eta,
-      font_family: SERIF,
-      font_style: "italic",
-      font_size: SIZE,
-      font_weight: 400,
-      letter_spacing: -2,
-      color: INK,
-      max_width: FIT,
-      max_lines: 1,
-      fit: "shrink",
-      alignment_vertical: "baseline",
-      position: [SIDE_X - 4, BASELINE],
-      ...written({ start: ETA_AT, stagger: STAGGER, outAt: OUT_AT + 4 }),
-    }),
+    eta,
   );
 }
 
 /** A loose underline drawn under the window once it is written, as long as the window is. */
 export function arrivalUnderline(variant: number): Drawing {
-  // text_width measures the upright face; the italic sets about a tenth narrower.
-  const reach = min(textWidth(ORDER.eta, SIZE, 0, SERIF).mul(0.9), FIT).div(SIDE_W);
+  const reach = e.text_width(eta).div(SIDE_W);
   return ink(
     outline(
       sketch(
@@ -70,8 +71,8 @@ export function arrivalUnderline(variant: number): Drawing {
     INK,
     LINE - 1,
     {
-      trim_end: tween(0, 1, UNDERLINE_AT, 20, ease.inOutSine).mul(reach),
-      trim_start: tween(0, 1, OUT_AT, 16, ease.inCubic).mul(reach),
+      trim_end: e.tween(0, 1, UNDERLINE_AT, 20, "in_out_sine").mul(reach),
+      trim_start: e.tween(0, 1, OUT_AT, 16, "in_cubic").mul(reach),
     },
   );
 }

@@ -1,5 +1,5 @@
-import { ease, outBack, vec2 } from "@lumiscia/lumen-sdk";
-import type { GradientPaint, HexColor, NodeProps, Num } from "@lumiscia/lumen-sdk";
+import { expressions as e } from "@lumiscia/lumen-shared";
+import type { GradientPaint, HexColor, NodeProps, Num } from "@lumiscia/lumen-shared";
 import { ramp } from "../../lib/clock.js";
 import { ellipse, rect, typeset, type Drawing, type Ink } from "../../lib/draw.js";
 import { plus, times } from "../../lib/num.js";
@@ -56,7 +56,7 @@ function ghost(element: Element, opacity: Num): Ink {
 
 /** Where an element's anchor goes when its centre is at (`x`, `y`). */
 function corner(element: Element, x: Num, y: Num) {
-  return vec2(plus(x, -element.anchor[0]), plus(y, -element.anchor[1]));
+  return e.vec2(plus(x, -element.anchor[0]), plus(y, -element.anchor[1]));
 }
 
 export function actors(): Drawing[] {
@@ -66,7 +66,7 @@ export function actors(): Drawing[] {
       {
         position: corner(element, element.x.expr, element.y.expr),
         rotation: element.angle.expr,
-        scale: vec2(element.scaleX.expr, element.scaleY.expr),
+        scale: e.vec2(element.scaleX.expr, element.scaleY.expr),
       },
       live(element),
     ),
@@ -80,15 +80,15 @@ export function ghosts(): Drawing[] {
     Array.from({ length: count }, (_, step) => {
       const at = pose(element, 1 + (step * (beats.duration - 1)) / (count - 1));
       const appear = beats.ghostsIn + index * 0.15 + step * 0.07;
-      const pop = outBack(ramp(appear, 0.35));
-      const fade = ease(ease.inCubic, ramp(beats.absorb + step * 0.03, 0.4));
+      const pop = e.out_back(ramp(appear, 0.35));
+      const fade = e.ease("in_cubic", ramp(beats.absorb + step * 0.03, 0.4));
       const grow = pop.mul(0.5).add(0.5).mul(fade.mul(0.15).oneMinus());
       return draw(
         element,
         {
           position: corner(element, at.x, at.y),
           rotation: at.angle,
-          scale: vec2(grow.mul(at.scaleX), grow.mul(at.scaleY)),
+          scale: e.vec2(grow.mul(at.scaleX), grow.mul(at.scaleY)),
         },
         ghost(element, ramp(appear, 0.15).mul(fade.oneMinus())),
       );
@@ -117,15 +117,15 @@ export function scatter(): Drawing[] {
     plus(from, times(plus(to, times(from, -1)), amount));
   return anywhere.map(([x, y, angle], step) => {
     const start = beats.scatter + step * 0.05;
-    const fly = outBack(ramp(start, 0.6));
-    const fade = ease(ease.inCubic, ramp(beats.release + step * 0.02, 0.45));
+    const fly = e.out_back(ramp(start, 0.6));
+    const fade = e.ease("in_cubic", ramp(beats.release + step * 0.02, 0.45));
     const size = fly.mul(0.4).add(0.6);
     return draw(
       text,
       {
         position: corner(text, toward(text.x.expr, x, fly), toward(text.y.expr, y, fly)),
         rotation: fly.mul(angle),
-        scale: vec2(size, size),
+        scale: e.vec2(size, size),
       },
       { fill: palette.orange, opacity: ramp(start, 0.1).mul(fade.oneMinus()).mul(0.9) },
     );

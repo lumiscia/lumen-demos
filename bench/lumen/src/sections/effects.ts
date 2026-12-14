@@ -1,5 +1,5 @@
-import { nodes as n, pow, vec2 } from "@lumiscia/lumen-sdk";
-import type { Expr, GradientPaint, NodeValue } from "@lumiscia/lumen-sdk";
+import { nodes as n, pow, vec2 } from "@lumiscia/lumen-shared";
+import type { Expr, GradientPaint, NodeValue } from "@lumiscia/lumen-shared";
 import {
   blend,
   blur,

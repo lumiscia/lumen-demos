@@ -1,4 +1,4 @@
-import type { HexColor } from "@lumiscia/lumen-sdk";
+import { defineAssets, type HexColor } from "@lumiscia/lumen-shared";
 
 export const W = 1920;
 export const H = 1080;
@@ -24,8 +24,9 @@ export const SHADOW: HexColor = "#1c0a04";
 export const WHITE: HexColor = "#ffffff";
 export const BLACK: HexColor = "#000000";
 
-export const SERIF = "Instrument Serif";
-export const MONO = "Geist Mono";
+export const fonts = defineAssets({ "Instrument Serif": "font", "Geist Mono": "font" });
+export const SERIF = fonts["Instrument Serif"];
+export const MONO = fonts["Geist Mono"];
 
 /** `color` at opacity `a`, as eight-digit hex. */
 export function alpha(color: HexColor, a: number): HexColor {

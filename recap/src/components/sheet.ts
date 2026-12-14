@@ -1,4 +1,10 @@
-import { ease, nodes as n, tween, type Expr, type HexColor, type Num } from "@lumiscia/lumen-sdk";
+import {
+  expressions as e,
+  nodes as n,
+  type Expr,
+  type HexColor,
+  type Num,
+} from "@lumiscia/lumen-shared";
 
 import { fade, H, INK, W, type Palette } from "../theme.js";
 import { FRAMES, SLIDE } from "../timing.js";
@@ -30,7 +36,7 @@ export interface Sheet {
 /** The ground of a sheet whose top edge is at `top`, dimming the sheet it covers and shading it. */
 function cover(ground: HexColor, top: Expr<number>, enterAt: number): Raster {
   return render(
-    fill(rect(0, 0, W, top), INK, { opacity: tween(0, 0.5, enterAt, SLIDE) }),
+    fill(rect(0, 0, W, top), INK, { opacity: e.tween(0, 0.5, enterAt, SLIDE) }),
     fill(rect(0, top.sub(SHADE), W, SHADE), SHADOW),
     fill(rect(0, top, W, H), ground),
   );
@@ -42,7 +48,7 @@ function cover(ground: HexColor, top: Expr<number>, enterAt: number): Raster {
  * it starts sliding in until the next sheet has covered it.
  */
 export function sheet({ palette, content, enterAt, leaveAt }: Sheet): Raster {
-  const recede = leaveAt === undefined ? 1 : tween(1, 0.9, leaveAt, SLIDE, ease.inOutQuart);
+  const recede = leaveAt === undefined ? 1 : e.tween(1, 0.9, leaveAt, SLIDE, "in_out_quart");
   const until = leaveAt === undefined ? FRAMES : leaveAt + SLIDE;
   const page = (top: Num) =>
     n.transform({
@@ -58,7 +64,7 @@ export function sheet({ palette, content, enterAt, leaveAt }: Sheet): Raster {
     const ground = n.background({ paint: palette.ground });
     return during(0, until, stack(ground, page(0), wordmark(palette)));
   }
-  const top = tween(H, 0, enterAt, SLIDE, ease.inOutQuart);
+  const top = e.tween(H, 0, enterAt, SLIDE, "in_out_quart");
   const mark = n.crop({ source: wordmark(palette), x: 0, y: top, width: W, height: H });
   return during(enterAt, until, stack(cover(palette.ground, top, enterAt), page(top), mark));
 }

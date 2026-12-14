@@ -1,4 +1,4 @@
-import type { Composition } from "@lumiscia/lumen-sdk";
+import type { Composition } from "@lumiscia/lumen-shared";
 import type { SectionId } from "@lumen-demos/bench-workload";
 import { create as threeD } from "./3d.js";
 import { create as effects } from "./effects.js";

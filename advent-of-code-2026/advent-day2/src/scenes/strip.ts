@@ -1,4 +1,4 @@
-import { ease, nodes as n, tween, vec3 } from "@lumiscia/lumen-sdk";
+import { expressions as e, nodes as n } from "@lumiscia/lumen-shared";
 
 import { during, flat, group, matt, pulse, sum, type Scene } from "../lib/nodes.js";
 import { cylinder } from "../lib/solids.js";
@@ -49,7 +49,7 @@ function waypoint(i: number): Scene {
   });
   const [x, z] = trackAt(i);
   return n.merge_3d({
-    position: presses.length > 0 ? vec3(x, sum(presses).mul(-1), z) : [x, 0, z],
+    position: presses.length > 0 ? e.vec3(x, sum(presses).mul(-1), z) : [x, 0, z],
     objects: [DRUMS[colourAt(i)]],
   });
 }
@@ -57,9 +57,9 @@ function waypoint(i: number): Scene {
 /** Each waypoint's index, from 0 to the end, standing at its foot. */
 function index(i: number): Scene {
   const [x, z] = trackAt(i);
-  const shown = tween(0, 1, 6 + i * 2, 20, ease.outBack).mul(
-    tween(1, 0, ENCORE.at + i, 16, ease.inCubic),
-  );
+  const shown = e
+    .tween(0, 1, 6 + i * 2, 20, "out_back")
+    .mul(e.tween(1, 0, ENCORE.at + i, 16, "in_cubic"));
   return n.text_3d({
     content: String(i),
     font_family: MONO,
@@ -68,7 +68,7 @@ function index(i: number): Scene {
     depth: 0.03,
     position: [x, 0.2, z + 0.86],
     rotation: [-50, 0, 0],
-    scale: vec3(shown, shown, shown),
+    scale: e.vec3(shown, shown, shown),
     material: flat(WHITE),
   });
 }
@@ -77,9 +77,9 @@ function index(i: number): Scene {
 function targets(): Scene[] {
   return CUES.map((cue) => {
     const [x, z] = trackAt(cue.to);
-    const size = tween(2.2, 1, cue.read, 24, ease.outBack).add(
-      tween(0, 0.7, cue.land, 20, ease.outCubic),
-    );
+    const size = e
+      .tween(2.2, 1, cue.read, 24, "out_back")
+      .add(e.tween(0, 0.7, cue.land, 20, "out_cubic"));
     return during(
       cue.read,
       cue.land + 20,
@@ -87,11 +87,11 @@ function targets(): Scene[] {
         shape: "torus",
         size: [1.5, 0.09, 1.5],
         position: [x, 0.16, z],
-        scale: vec3(size, 1, size),
+        scale: e.vec3(size, 1, size),
         material: n.material_3d({
           color: RAINBOW[cue.letter].face,
           unlit: true,
-          opacity: tween(0, 1, cue.read, 10).mul(tween(1, 0, cue.land, 20)),
+          opacity: e.tween(0, 1, cue.read, 10).mul(e.tween(1, 0, cue.land, 20)),
         }),
       }),
     );

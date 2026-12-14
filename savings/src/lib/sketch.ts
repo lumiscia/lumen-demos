@@ -1,4 +1,4 @@
-import type { Expr, Vec2 } from "@lumiscia/lumen-sdk";
+import type { Expr, Vec2 } from "@lumiscia/lumen-shared";
 
 import { boil, BOIL } from "./boil.js";
 import { hash } from "./hash.js";

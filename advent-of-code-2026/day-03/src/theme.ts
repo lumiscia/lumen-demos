@@ -1,4 +1,4 @@
-import type { HexColor } from "@lumiscia/lumen-sdk";
+import { defineAssets, type HexColor } from "@lumiscia/lumen-shared";
 
 export const W = 1080;
 export const H = 1920;
@@ -36,4 +36,5 @@ export const CABLE: HexColor = "#0B5A34";
 export const TAG_RED: HexColor = "#D4102B";
 export const TAG_DARK: HexColor = "#96061E";
 
-export const SANS = "Inter";
+export const FONTS = defineAssets({ Inter: "font" });
+export const SANS = FONTS.Inter;

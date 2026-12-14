@@ -1,4 +1,4 @@
-import { ease, key, nodes as n } from "@lumiscia/lumen-sdk";
+import { expressions as e, nodes as n } from "@lumiscia/lumen-shared";
 
 import { group, ink, type Drawing } from "../lib/draw.js";
 import { Sketch } from "../lib/sketch.js";
@@ -43,13 +43,13 @@ export const glass = (): Drawing =>
 /** The jar rocking on its base when the first coin hits the bottom. */
 const wobble = track(
   [
-    key(FIRST_LANDING, 0),
-    key(FIRST_LANDING + 4, -1.6),
-    key(FIRST_LANDING + 9, 1),
-    key(FIRST_LANDING + 14, -0.4),
-    key(FIRST_LANDING + 19, 0),
+    e.key(FIRST_LANDING, 0),
+    e.key(FIRST_LANDING + 4, -1.6),
+    e.key(FIRST_LANDING + 9, 1),
+    e.key(FIRST_LANDING + 14, -0.4),
+    e.key(FIRST_LANDING + 19, 0),
   ],
-  ease.smooth,
+  "smooth",
 );
 
 /** Drawings that rock with the jar, turning about its base at the scene's origin. */

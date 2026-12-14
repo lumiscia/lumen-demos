@@ -6,11 +6,11 @@ import {
   type NodeSource,
   type NodeValue,
   type Num,
-} from "@lumiscia/lumen-sdk";
+} from "@lumiscia/lumen-shared";
 
 import { BLACK, CLEAR, WHITE, type Hex } from "../theme.js";
 
-export type Raster = NodeSource<"raster">;
+export type Raster = NodeSource<"raster"> & object;
 export type Layer = NodeValue<"raster">;
 /** The params a node of `kind` takes. */
 export type Params<TKind extends NodeKind> = NonNullable<NodeInput<TKind>["params"]>;

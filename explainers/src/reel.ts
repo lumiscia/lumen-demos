@@ -1,5 +1,5 @@
-import { Composition, nodes as n } from "@lumiscia/lumen-sdk";
-import type { CompositionDefinition } from "@lumiscia/lumen-sdk";
+import { composition, nodes as n } from "@lumiscia/lumen-shared";
+import type { CompositionDefinition } from "@lumiscia/lumen-shared";
 import { insideGraph } from "./inside-graph/film.js";
 import { makeRoom } from "./make-room/film.js";
 import { roundWeGo } from "./round-we-go/film.js";
@@ -18,22 +18,23 @@ const films: readonly CompositionDefinition[] = [
 
 function lengthOf(film: CompositionDefinition): number {
   const frames = film.template.timeline?.duration_frames;
-  if (frames === undefined) throw new Error(`Film \`${film.name}\` has no duration.`);
+  if (typeof frames !== "number") throw new Error(`Film \`${film.name}\` has no duration.`);
   return frames;
 }
 
 /** The films back to back, each a clip that counts its frames from its own start. */
-export function reel(): Composition {
-  let start = 0;
+export function reel() {
+  let start_frame = 0;
   const clips = films.map((film) => {
-    const duration = lengthOf(film);
-    const clip = film.clip({ start, duration });
-    start += duration;
+    const clip = film.clip({ start_frame });
+    start_frame += lengthOf(film);
     return clip;
   });
-  return new Composition({
+  return composition({
     metadata: { name: "Lumen explainers" },
-    renderSettings: canvas,
-    timeline: { fps: 30, durationFrames: start },
-  }).addOutput(n.multimerge({ layers: clips }));
+    render_settings: canvas,
+    timeline: { fps: 30, duration_frames: start_frame },
+    compositions: films,
+    root: n.multimerge({ layers: clips }),
+  });
 }

@@ -1,4 +1,4 @@
-import { ease, nodes as n, tween } from "@lumiscia/lumen-sdk";
+import { expressions as e, nodes as n } from "@lumiscia/lumen-shared";
 
 import { fill, rect, render, type Raster } from "../lib/draw.js";
 import type { Shot } from "../shots.js";
@@ -12,7 +12,7 @@ const EDGE = 520;
 /** A mask that sweeps in from the right from `start`, soft edge first, and covers the frame. */
 function wipe(start: number): Raster {
   const width = W + EDGE;
-  const x = tween(W, -EDGE, start, WIPE, ease.inOutSine);
+  const x = e.tween(W, -EDGE, start, WIPE, "in_out_sine");
   return render(
     fill(rect(x, 0, width, H), {
       type: "linear",

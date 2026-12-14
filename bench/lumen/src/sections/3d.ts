@@ -1,8 +1,10 @@
-import { cos, ease, nodes as n, sin, time, vec3 } from "@lumiscia/lumen-sdk";
+import { cos, defineAssets, ease, nodes as n, sin, time, vec3 } from "@lumiscia/lumen-shared";
 import { palette, primitives, scene, spec } from "@lumen-demos/bench-workload/sections/3d";
 import type { PaletteColor, Primitive } from "@lumen-demos/bench-workload/sections/3d";
 import { backdrop, composition } from "../composition.js";
 import { animate } from "../track.js";
+
+const assets = defineAssets({ [`media/${scene.chair.file}`]: "model" });
 
 const radians = Math.PI / 180;
 
@@ -86,7 +88,7 @@ function primitive(p: Primitive) {
 }
 
 export const create = () =>
-  composition(spec).addOutput(
+  composition(spec, assets).addOutput(
     n.multimerge({
       layers: [
         backdrop(spec, scene.background),

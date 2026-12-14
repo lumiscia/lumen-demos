@@ -1,4 +1,9 @@
-import { defineComposition, frame, nodes as n, type HexColor } from "@lumiscia/lumen-sdk";
+import {
+  defineComposition,
+  expressions as e,
+  nodes as n,
+  type HexColor,
+} from "@lumiscia/lumen-shared";
 import { FOREST, GREEN, H, INK, MINT, ORANGE, PAPER, RED, W, YELLOW } from "../theme.js";
 
 /** An inline 1D LUT of flat colour bands, each up to its upper edge in `0..1`. */
@@ -32,17 +37,17 @@ const BANDS = bandsLut([
 /** Fractal noise cut into flat bands, drifting like a map. */
 export const islands = defineComposition({
   name: "islands",
-  build: () => {
-    const height = n.fractal_noise({
+  root: n.color_grade({
+    lut: BANDS,
+    source: n.fractal_noise({
       width: W,
       height: H,
       scale: 700,
       octaves: 4,
       seed: 21,
       contrast: 1.5,
-      evolution: frame.mul(0.0035),
-      offset_x: frame.mul(2.2),
-    });
-    return n.color_grade({ lut: BANDS, source: height });
-  },
+      evolution: e.frame.mul(0.0035),
+      offset_x: e.frame.mul(2.2),
+    }),
+  }),
 });

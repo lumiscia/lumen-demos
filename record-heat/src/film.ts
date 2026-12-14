@@ -1,4 +1,4 @@
-import { Composition, nodes as n } from "@lumiscia/lumen-sdk";
+import { composition, nodes as n, type Composition } from "@lumiscia/lumen-shared";
 
 import { FPS, FRAMES } from "./beats.js";
 import { axes } from "./chart/axes.js";
@@ -11,20 +11,20 @@ import { tipDot, tipYear } from "./chart/tip.js";
 import { render, stack } from "./components/draw.js";
 import { credit, heading } from "./copy.js";
 import { RECORD } from "./facts.js";
-import { H, PAPER, W } from "./theme.js";
+import { fonts, H, PAPER, W } from "./theme.js";
 
 /** Every mark of the chart in one `render_2d` pass, with the type set over it. */
 export function createFilm(): Composition {
   const chart = render(grid(), bars(), dataLine(), tipDot(), coldestMark(), recordMark());
-  return new Composition({
-    timeline: { fps: FPS, durationFrames: FRAMES },
-    renderSettings: { width: W, height: H },
+  return composition({
+    assets: fonts,
+    timeline: { fps: FPS, duration_frames: FRAMES },
+    render_settings: { width: W, height: H },
     metadata: {
       name: "Record heat",
       description: `NASA GISTEMP global temperature anomalies drawn year by year to ${RECORD.year}, the warmest on record.`,
     },
-  }).addOutput(
-    stack(
+    root: stack(
       n.background({ paint: PAPER }),
       chart,
       ...axes(),
@@ -34,5 +34,5 @@ export function createFilm(): Composition {
       ...heading(),
       credit(),
     ),
-  );
+  });
 }

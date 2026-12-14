@@ -1,4 +1,4 @@
-import { nodes as n, vec2 } from "@lumiscia/lumen-sdk";
+import { expressions as e, nodes as n } from "@lumiscia/lumen-shared";
 
 import { present } from "../beats.js";
 import { group, type Drawing } from "../components/draw.js";
@@ -18,7 +18,7 @@ function bar(p: Point): Drawing {
       anchor: [WIDTH / 2, warm ? height : 0],
       width: WIDTH,
       height,
-      scale: vec2(1, shown),
+      scale: e.vec2(1, shown),
     }),
     paint: warm ? WARM : COOL,
     opacity: shown.mul(warm ? 0.3 : 0.36),

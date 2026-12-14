@@ -1,3 +1,5 @@
+import { adAssets } from "./assets.js";
+
 /** What every ad shares: the product on the card. */
 export const PRODUCT = {
   brand: "Fern & Dew",
@@ -7,11 +9,11 @@ export const PRODUCT = {
 } as const;
 
 /**
- * The UGC clip, read by path from the package root. `thumb` is the region of the still at
+ * The UGC clip. `thumb` is the region of the still at
  * `thumbFrame` that the product card shows, in source pixels.
  */
 export const CLIP = {
-  source: "media/veo-serum.mp4",
+  source: adAssets["media/veo-serum.mp4"],
   /** Film frames of the clip skipped at the start, so the loop can dissolve into them. */
   lead: 9,
   thumbFrame: 150,

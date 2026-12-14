@@ -1,14 +1,18 @@
-import { frame, key, keyframes, vec2 } from "@lumiscia/lumen-sdk";
-import type { Num } from "@lumiscia/lumen-sdk";
+import { expressions as e } from "@lumiscia/lumen-shared";
+import type { Num } from "@lumiscia/lumen-shared";
 
 export type Pose = readonly [frame: number, x: number, y: number, scale: number, rotation: number];
 
 function track(poses: readonly Pose[], pick: (pose: Pose) => number): Num {
-  const [first, ...rest] = poses.map((pose) => key(pose[0], pick(pose)));
+  const [first] = poses;
   if (!first) throw new Error("A flight needs at least one pose.");
-  const start = pick(poses[0]!);
+  const start = pick(first);
   if (poses.every((pose) => pick(pose) === start)) return start;
-  return keyframes(frame, "smooth", first, ...rest);
+  return e.keyframes(
+    e.frame,
+    "smooth",
+    poses.map((pose) => e.key(pose[0], pick(pose))),
+  );
 }
 
 /**
@@ -18,11 +22,11 @@ function track(poses: readonly Pose[], pick: (pose: Pose) => number): Num {
 export function flight(poses: readonly Pose[]) {
   const scale = track(poses, (pose) => pose[3]);
   return {
-    position: vec2(
+    position: e.vec2(
       track(poses, (pose) => pose[1]),
       track(poses, (pose) => pose[2]),
     ),
-    scale: vec2(scale, scale),
+    scale: e.vec2(scale, scale),
     rotation: track(poses, (pose) => pose[4]),
   };
 }

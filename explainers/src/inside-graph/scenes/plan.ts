@@ -1,4 +1,4 @@
-import { ease, sec, tween, vec2 } from "@lumiscia/lumen-sdk";
+import { expressions as e } from "@lumiscia/lumen-shared";
 import { between } from "../../lib/clock.js";
 import { path, rect, type Drawing } from "../../lib/draw.js";
 import { plus, times } from "../../lib/num.js";
@@ -21,10 +21,10 @@ function ejected(index: number): Drawing[] {
   const centre = top + row.height / 2;
   const eject = beats.extend + 0.7 + index * 0.22;
   const retract = beats.submit + index * 0.06;
-  const out = tween(0, 1, sec(eject), sec(0.6), ease.outBack).add(
-    tween(0, -1, sec(retract), sec(0.45), ease.inBack),
-  );
-  const visible = between(sec(eject), sec(retract + 0.45));
+  const out = e
+    .tween(0, 1, e.sec(eject), e.sec(0.6), "out_back")
+    .add(e.tween(0, -1, e.sec(retract), e.sec(0.45), "in_back"));
+  const visible = between(e.sec(eject), e.sec(retract + 0.45));
   const end = left + row.width;
   const pose: Pose = {
     x: out.mul(dockX - end).add(end),
@@ -42,14 +42,14 @@ function ejected(index: number): Drawing[] {
       {
         stroke: palette.ink,
         width: 2,
-        trim: { end: tween(0, 1, sec(eject + 0.2), sec(0.3), ease.outCubic) },
+        trim: { end: e.tween(0, 1, e.sec(eject + 0.2), e.sec(0.3), "out_cubic") },
         opacity: visible.mul(out),
       },
     ),
     ...resource.draw(pose, visible),
     rect(
       {
-        position: vec2(plus(pose.x, -10), plus(pose.y, -10)),
+        position: e.vec2(plus(pose.x, -10), plus(pose.y, -10)),
         width: resource.width + 20,
         height: resource.height + 20,
       },
@@ -66,23 +66,23 @@ function ejected(index: number): Drawing[] {
 function bracket(): Drawing {
   const [, first] = passRow(0);
   const steps = cycles.flatMap(({ start, step }, cycle) => [
-    ...(cycle ? [tween(0, -3 * rowPitch, sec(start - 0.14), sec(0.14), ease.inOutCubic)] : []),
+    ...(cycle ? [e.tween(0, -3 * rowPitch, e.sec(start - 0.14), e.sec(0.14), "in_out_cubic")] : []),
     ...[1, 2, 3].map((index) =>
-      tween(0, rowPitch, sec(start + index * step - 0.14), sec(0.14), ease.inOutCubic),
+      e.tween(0, rowPitch, e.sec(start + index * step - 0.14), e.sec(0.14), "in_out_cubic"),
     ),
   ]);
   const last = cycles[cycles.length - 1]!;
   return rect(
     {
-      position: vec2(108, plus(first - 12, ...steps)),
+      position: e.vec2(108, plus(first - 12, ...steps)),
       width: row.width + 24,
       height: row.height + 24,
     },
     {
       stroke: palette.orange,
       width: 5,
-      opacity: between(sec(beats.execute - 0.2), sec(last.start + 3 * last.step + 0.5)).mul(
-        tween(0, 1, sec(beats.execute - 0.2), sec(0.2), ease.outCubic),
+      opacity: between(e.sec(beats.execute - 0.2), e.sec(last.start + 3 * last.step + 0.5)).mul(
+        e.tween(0, 1, e.sec(beats.execute - 0.2), e.sec(0.2), "out_cubic"),
       ),
     },
   );

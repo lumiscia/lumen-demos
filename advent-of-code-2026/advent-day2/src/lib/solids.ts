@@ -1,4 +1,4 @@
-import { nodes as n } from "@lumiscia/lumen-sdk";
+import { nodes as n } from "@lumiscia/lumen-shared";
 
 import type { Point } from "../layout.js";
 import type { Material, Scene } from "./nodes.js";
