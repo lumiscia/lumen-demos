@@ -12,4 +12,9 @@ fframes = { version = "=1.4.4", features = [
   "3d",
 ] }
 fframes_skia_renderer = { version = "=1.4.4", features = ["wgpu"] }
+# Only for its `build-nvenc` feature, which compiles fframes' FFmpeg with h264_nvenc.
+ffmpeg-sys-fframes = { version = "=9.0.0", default-features = false, optional = true }
 rayon = "1"
+
+[features]
+nvenc = ["dep:ffmpeg-sys-fframes", "ffmpeg-sys-fframes/build-nvenc"]

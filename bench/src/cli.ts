@@ -1,8 +1,10 @@
+import { resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { sectionIds } from "@lumen-demos/bench-workload";
 import type { SectionId } from "@lumen-demos/bench-workload";
 import { lanes, tiers, tools } from "@lumen-demos/bench-workload/adapter";
 import type { Lane, Tier, Tool } from "@lumen-demos/bench-workload/adapter";
+import { merge } from "./merge.js";
 import { prepare } from "./preparation.js";
 import { quality } from "./quality.js";
 import { runBenchmark } from "./runner.js";
@@ -17,6 +19,7 @@ const usage = `Usage: pnpm bench <command> [options]
                                             Time each section's render, verifying every output
   quality [--every <n>] [--session <name>]  SSIM and PSNR of a session's video and frames, untimed
   stills [--frame <n>]…                     Prepare, then render frames with every tool and compare
+  merge --session <name>… --out <dir>       Combine sessions from one machine into one results file
 
 Every command takes --tool <tool> and --section <section>, each repeatable.
 tune and run also take --lane and run takes --tier, each repeatable.
@@ -38,7 +41,8 @@ const { positionals, values } = parseArgs({
     cache: { type: "string", default: "mixed" },
     workers: { type: "string" },
     every: { type: "string", default: "5" },
-    session: { type: "string" },
+    session: { type: "string", multiple: true },
+    out: { type: "string" },
     frame: { type: "string", multiple: true },
     help: { type: "boolean", short: "h" },
   },
@@ -107,10 +111,14 @@ if (values.help || !command) {
     lanes: choose<Lane>("lane", values.lane, lanes, ["video"]),
   });
 } else if (command === "quality") {
+  if ((values.session?.length ?? 0) > 1) throw new Error("quality takes one --session.");
   await quality(selected, sections, {
     every: integer("every", values.every, 5, 1000),
-    ...(values.session ? { session: values.session } : {}),
+    ...(values.session ? { session: values.session[0]! } : {}),
   });
+} else if (command === "merge") {
+  if (!values.out) throw new Error("merge needs --out <dir>.");
+  await merge(values.session ?? [], resolve(values.out));
 } else if (command === "stills") {
   const frames = values.frame?.map(Number);
   if (frames && !frames.every((frame) => Number.isInteger(frame)))

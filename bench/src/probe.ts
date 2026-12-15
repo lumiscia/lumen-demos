@@ -13,6 +13,8 @@ interface VideoStream {
   readonly avg_frame_rate: string;
   readonly nb_read_frames: string;
   readonly duration?: string;
+  readonly profile?: string;
+  readonly bit_rate?: string;
 }
 export interface VideoProbe {
   readonly streams: readonly VideoStream[];

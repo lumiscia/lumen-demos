@@ -1,0 +1,5 @@
+.git
+**/node_modules
+**/output
+bench/fframes-target
+bench/results

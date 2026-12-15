@@ -4,8 +4,8 @@ import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { sections } from "@lumen-demos/bench-workload";
 import type { SectionId } from "@lumen-demos/bench-workload";
-import { encoding, tunedWorkers } from "@lumen-demos/bench-workload/adapter";
-import type { Adapter, Command } from "@lumen-demos/bench-workload/adapter";
+import { encoding, hardwareEncoding, tunedWorkers } from "@lumen-demos/bench-workload/adapter";
+import type { Adapter, Command, Lane } from "@lumen-demos/bench-workload/adapter";
 import { capture, execute } from "@lumen-demos/bench-workload/process";
 import { stageFonts, stageMedia } from "@lumen-demos/bench-workload/stage";
 import { bakeChair } from "./chair.js";
@@ -92,16 +92,35 @@ ${generated.map(({ id, source }) => `            ${str(id)} => ${source.frame},`
 `;
 }
 
+/** The renderer's lane and encoder arguments: an encoder and its `name=value` options. */
+function laneArgs(lane: Lane): readonly string[] {
+  switch (lane) {
+    case "frames":
+      return ["frames"];
+    case "video":
+      return ["video", encoding.codec, `crf=${encoding.crf},preset=${encoding.preset}`];
+    case "nvenc":
+      return [
+        "video",
+        "h264_nvenc",
+        `b=${hardwareEncoding.bitrate},preset=${hardwareEncoding.nvencPreset}`,
+      ];
+    case "vulkan":
+      throw new Error("fframes has no Vulkan Video encoder in this bench.");
+  }
+}
+
 function command(
   directory: string,
   section: SectionId,
-  lane: string,
+  lane: readonly string[],
   output: string,
   args: readonly string[],
 ): Command {
+  const [name, ...encoder] = lane;
   return {
     binary: binary(directory),
-    args: [section, lane, output, ...args],
+    args: [section, name!, output, ...encoder, ...args],
     cwd: directory,
   };
 }
@@ -123,19 +142,30 @@ export const adapter: Adapter = {
     await writeFile(resolve(project, "src/sections.rs"), await generate(directory, selected));
     await execute({
       binary: "cargo",
-      args: ["build", "--release", "--locked", "--target-dir", target],
+      // BENCH_FFRAMES_NVENC builds fframes' FFmpeg with NVENC, which needs NVIDIA's codec headers.
+      args: [
+        "build",
+        "--release",
+        "--locked",
+        "--target-dir",
+        target,
+        ...(process.env.BENCH_FFRAMES_NVENC ? ["--features", "nvenc"] : []),
+      ],
       cwd: project,
     });
     await copyFile(resolve(target, "release/bench-fframes"), binary(directory));
   },
   render(directory, section, output, { lane, tier, concurrency }) {
-    return command(directory, section, lane, output, [
-      ...(lane === "video" ? [encoding.codec, String(encoding.crf), encoding.preset] : []),
-      ...(tier === "tuned" ? [String(tunedWorkers(concurrency))] : []),
-    ]);
+    return command(
+      directory,
+      section,
+      laneArgs(lane),
+      output,
+      tier === "tuned" ? [String(tunedWorkers(concurrency))] : [],
+    );
   },
   async still(directory, section, frame, output) {
-    await execute(command(directory, section, "still", output, [String(frame)]));
+    await execute(command(directory, section, ["still"], output, [String(frame)]));
   },
   async describe(directory) {
     const file = binary(directory);

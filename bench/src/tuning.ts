@@ -4,7 +4,7 @@ import { resolve } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { sections as specs } from "@lumen-demos/bench-workload";
 import type { SectionId } from "@lumen-demos/bench-workload";
-import { workerTools } from "@lumen-demos/bench-workload/adapter";
+import { renders, workerTools } from "@lumen-demos/bench-workload/adapter";
 import type { Lane, Tool } from "@lumen-demos/bench-workload/adapter";
 import { sourceFingerprint } from "./fingerprint.js";
 import { readJson, writeJson } from "./json.js";
@@ -72,19 +72,28 @@ export async function tune(
   if (!counts.length) throw new Error(`No worker count fits ${cores} cores.`);
   const fingerprint = await sourceFingerprint();
   const previous = await readJson<Tuning>(tuningPath);
-  const entries: Entries = structuredClone(
-    previous && !staleness(previous, fingerprint, cores, manifest, tunable) ? previous.entries : {},
+  // Earlier counts survive a partial tune for every tool whose sources, cores and renderer still match.
+  const kept = previous
+    ? (Object.keys(previous.renderers) as Tool[]).filter(
+        (tool) => !staleness(previous, fingerprint, cores, manifest, [tool]),
+      )
+    : [];
+  const entries: Entries = Object.fromEntries(
+    Object.entries(structuredClone(previous?.entries ?? {})).map(([section, byTool]) => [
+      section,
+      Object.fromEntries(Object.entries(byTool).filter(([tool]) => kept.includes(tool as Tool))),
+    ]),
   );
   const sessionRoot = resolve(output, "tune", new Date().toISOString().replaceAll(":", "-"));
   await mkdir(sessionRoot, { recursive: true });
   let ordinal = 0;
   for (const section of sections)
-    for (const lane of lanes) {
+    for (const lane of lanes.filter((lane) => tunable.some((tool) => renders(tool, lane)))) {
       const walls = new Map<string, number[]>();
       // Every candidate starts from an empty workspace cache, in an order that rotates each repetition.
       for (let repetition = 0; repetition < config.runs; repetition++)
         for (const workers of rotate(counts, repetition))
-          for (const tool of tunable) {
+          for (const tool of tunable.filter((tool) => renders(tool, lane))) {
             console.log(`Tune ${section} ${lane}: ${tool}, ${workers} workers`);
             const record = await renderCell({
               sessionRoot,
@@ -101,7 +110,7 @@ export async function tune(
               walls.set(key, [...(walls.get(key) ?? []), record.metrics!.wallSeconds]);
             }
           }
-      for (const tool of tunable) {
+      for (const tool of tunable.filter((tool) => renders(tool, lane))) {
         const sweep = counts.flatMap((workers) => {
           const samples = walls.get(`${tool}/${workers}`);
           return samples ? [{ workers, wallSeconds: median(samples) }] : [];
@@ -125,7 +134,9 @@ export async function tune(
     sourceSha256: fingerprint,
     tunedAt: new Date().toISOString(),
     cores,
-    renderers: Object.fromEntries(tunable.map((tool) => [tool, manifest.tools[tool]?.renderer])),
+    renderers: Object.fromEntries(
+      [...new Set([...kept, ...tunable])].map((tool) => [tool, manifest.tools[tool]?.renderer]),
+    ),
     entries,
   };
   await writeJson(tuningPath, tuning);
@@ -152,7 +163,7 @@ export async function requireTuning(
   if (stale) throw new Error(`Tuned worker counts are stale: ${stale}. Run pnpm bench tune again.`);
   for (const tool of tunable)
     for (const section of sections)
-      for (const lane of lanes)
+      for (const lane of lanes.filter((lane) => renders(tool, lane)))
         if (!tuning.entries[section]?.[tool]?.[lane])
           throw new Error(
             `No tuned worker count for ${section}/${tool}/${lane}. Run pnpm bench tune --section ${section} --tool ${tool} --lane ${lane}.`,
