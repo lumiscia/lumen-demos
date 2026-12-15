@@ -39,6 +39,8 @@ Five short films from before the launch, cut into one reel, each a nested compos
 </tr>
 </table>
 
+**[Boxed](boxed/)** is a retro software commercial. Its [TypeScript editor](boxed/src/components/editor.ts) shows how the [arcade scene](boxed/src/shots/arcade.ts) uses a merge node, a frame expression and a waterline mask to composite an animated dolphin over a sunset.
+
 ## Quickstart
 
 ```sh
@@ -83,7 +85,7 @@ pnpm render --frame 176     # output/frame-176.png
 | `fonts/`               | Bundled typefaces, passed to `lumen` with `--font-dir`                  |
 | `bench/`               | The same workload timed in Lumen, Remotion and HyperFrames              |
 
-Every other top-level directory with a `package.json` is a composition, as is each day under `advent-of-code-2026/`. Its `src/main.ts` renders it, and everything it uses lives in its own `src/`.
+Every other top-level directory with a `package.json` is a composition, as is each day under `advent-of-code-2026/`. Its `src/main.ts` renders it. Some films bundle artwork and audio in `media/`.
 
 ## Benchmark
 

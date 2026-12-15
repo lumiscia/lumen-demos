@@ -1,0 +1,17 @@
+{
+  "name": "@lumen-demos/boxed",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "main": "src/main.ts",
+  "scripts": {
+    "score": "tsx soundtrack/export.ts",
+    "check": "tsc --noEmit",
+    "arcade": "tsx src/render-arcade.ts",
+    "render": "tsx src/main.ts"
+  },
+  "dependencies": {
+    "@lumiscia/lumen-cli": "catalog:",
+    "@lumiscia/lumen-shared": "catalog:"
+  }
+}
