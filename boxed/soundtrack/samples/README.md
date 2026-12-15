@@ -1,0 +1,1 @@
+The 14 WAV files are unmodified samples from [SFX – The Ultimate 2017 8 bit Mini pack](https://opengameart.org/content/sfx-the-ultimate-2017-8-bit-mini-pack) by phoenix1291, released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The original filenames identify the takes. The score sequences them alongside a pulse lead and triangle bass.
