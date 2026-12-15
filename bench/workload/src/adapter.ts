@@ -16,9 +16,19 @@ export interface Command {
  */
 export const tiers = ["default", "tuned"] as const;
 export type Tier = (typeof tiers)[number];
-/** `video` encodes the H.264 target; `frames` writes the least-encoded frames the tool offers. */
-export const lanes = ["video", "frames"] as const;
+/**
+ * `video` encodes the H.264 target with libx264, `nvenc` on NVIDIA's hardware encoder and `vulkan`
+ * through Vulkan Video; `frames` writes the least-encoded frames the tool offers.
+ */
+export const lanes = ["video", "nvenc", "vulkan", "frames"] as const;
 export type Lane = (typeof lanes)[number];
+
+/** Whether a lane writes an H.264 MP4. */
+export const isVideo = (lane: Lane) => lane !== "frames";
+
+/** Lanes only some tools have an encoder for; every other lane takes every tool. */
+const laneTools: Partial<Record<Lane, readonly Tool[]>> = { vulkan: ["lumen"] };
+export const renders = (tool: Tool, lane: Lane) => laneTools[lane]?.includes(tool) ?? true;
 
 export interface RenderOptions {
   readonly tier: Tier;
@@ -77,3 +87,9 @@ export const encoding = {
   container: "mp4",
   audio: false,
 } as const;
+
+/**
+ * The hardware lanes' target. Remotion takes no constant quality with hardware encoding, so every
+ * tool gets the same bitrate, and NVENC its middle preset.
+ */
+export const hardwareEncoding = { bitrate: "8M", nvencPreset: "p4" } as const;

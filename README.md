@@ -83,21 +83,21 @@ pnpm render --frame 176     # output/frame-176.png
 | `turntable/`           | A product turntable: a glTF chair, its name and price, from one row     |
 | `advent-of-code-2026/` | Advent of Code 2026 puzzles on their public examples, a package per day |
 | `fonts/`               | Bundled typefaces, passed to `lumen` with `--font-dir`                  |
-| `bench/`               | The same workload timed in Lumen, Remotion and HyperFrames              |
+| `bench/`               | The same workload timed in Lumen, Remotion, HyperFrames and fframes     |
 
 Every other top-level directory with a `package.json` is a composition, as is each day under `advent-of-code-2026/`. Its `src/main.ts` renders it. Some films bundle artwork and audio in `media/`.
 
 ## Benchmark
 
-`bench/` times the same 60-second workload in Lumen, Remotion and HyperFrames, with a project per tool under `bench/lumen`, `bench/remotion` and `bench/hyperframes`:
+`bench/` times the same seven sections in Lumen, Remotion, HyperFrames and fframes, with a project per tool under `bench/lumen`, `bench/remotion`, `bench/hyperframes` and `bench/fframes`:
 
 ```sh
 pnpm bench prepare
-pnpm bench stills       # check the three renders line up
+pnpm bench stills       # check the renders line up
 pnpm bench run --runs 3
 ```
 
-See [benchmark usage and methodology](bench/README.md).
+`bench/docker` runs the published plan on an NVIDIA GPU and `bench/results` keeps the published results. See [benchmark usage and methodology](bench/README.md).
 
 ## Development
 

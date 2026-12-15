@@ -2,3 +2,4 @@ node_modules/
 dist/
 output/
 *.tsbuildinfo
+bench/results/*/results.full.json

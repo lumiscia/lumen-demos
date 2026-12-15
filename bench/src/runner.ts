@@ -3,7 +3,13 @@ import { mkdir } from "node:fs/promises";
 import { resolve } from "node:path";
 import { sections as specs } from "@lumen-demos/bench-workload";
 import type { SectionId } from "@lumen-demos/bench-workload";
-import { encoding, frameFormat, workerTools } from "@lumen-demos/bench-workload/adapter";
+import {
+  encoding,
+  frameFormat,
+  hardwareEncoding,
+  renders,
+  workerTools,
+} from "@lumen-demos/bench-workload/adapter";
 import type { Lane, Tier, Tool } from "@lumen-demos/bench-workload/adapter";
 import { machineMetadata } from "./metadata.js";
 import { output } from "./paths.js";
@@ -36,6 +42,8 @@ const methodology = {
   },
   lanes: {
     video: `${encoding.codec}, CRF ${encoding.crf}, preset ${encoding.preset}, ${encoding.pixelFormat}, no audio, SDR, ${encoding.container}.`,
+    nvenc: `h264_nvenc at ${hardwareEncoding.bitrate}bps, preset ${hardwareEncoding.nvencPreset} where the tool takes one, ${encoding.pixelFormat}, no audio, SDR, ${encoding.container}.`,
+    vulkan: `h264_vulkan (Vulkan Video) at ${hardwareEncoding.bitrate}bps, ${encoding.pixelFormat}, no audio, SDR, ${encoding.container}. Only Lumen has this encoder.`,
     frames: `One .${frameFormat} per frame in a directory and no video encoding. The image encoding each tool does remains in the time.`,
   },
   cache: {
@@ -103,7 +111,7 @@ export async function runBenchmark(
     for (const section of sections)
       for (const lane of config.lanes)
         for (const tier of runTiers) {
-          for (const tool of order.get(tier)!) {
+          for (const tool of order.get(tier)!.filter((tool) => renders(tool, lane))) {
             const repetition = schedule.get(tool)!.indexOf(round);
             const cold = config.cache === "fresh" || repetition === 0;
             const workers =

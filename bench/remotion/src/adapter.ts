@@ -1,8 +1,14 @@
+import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { encoding, frameFormat, tunedWorkers } from "@lumen-demos/bench-workload/adapter";
-import type { Adapter, Command } from "@lumen-demos/bench-workload/adapter";
+import {
+  encoding,
+  frameFormat,
+  hardwareEncoding,
+  tunedWorkers,
+} from "@lumen-demos/bench-workload/adapter";
+import type { Adapter, Command, Lane } from "@lumen-demos/bench-workload/adapter";
 import { capture, execute } from "@lumen-demos/bench-workload/process";
 import { stagePublic } from "./stage.js";
 
@@ -19,8 +25,38 @@ const version = async (name: string) =>
     }
   ).version;
 
-/** The tuned tier's `--gl`: `angle` unless `BENCH_REMOTION_GL` names another, such as `vulkan`. */
-const remotionGl = () => process.env.BENCH_REMOTION_GL ?? "angle";
+/**
+ * The tuned tier's `--gl`: `BENCH_REMOTION_GL` if set, else `angle-egl` with the NVIDIA driver, the
+ * only backend that reaches its GPU from Chrome 158 (`angle` gets no WebGL there), else `angle`.
+ */
+const remotionGl = () =>
+  process.env.BENCH_REMOTION_GL ??
+  (existsSync("/proc/driver/nvidia/version") ? "angle-egl" : "angle");
+
+/** The output flags of each lane. Hardware acceleration takes no CRF or x264 preset. */
+function target(lane: Lane): readonly string[] {
+  const video = [`--pixel-format=${encoding.pixelFormat}`, "--muted"];
+  switch (lane) {
+    case "frames":
+      return ["--sequence", `--image-format=${frameFormat}`];
+    case "video":
+      return [
+        "--codec=h264",
+        `--crf=${encoding.crf}`,
+        `--x264-preset=${encoding.preset}`,
+        ...video,
+      ];
+    case "nvenc":
+      return [
+        "--codec=h264",
+        "--hardware-acceleration=required",
+        `--video-bitrate=${hardwareEncoding.bitrate}`,
+        ...video,
+      ];
+    case "vulkan":
+      throw new Error("Remotion has no Vulkan Video encoder.");
+  }
+}
 
 /** Remotion renders each section's composition from one bundle with its CLI and bundled FFmpeg. */
 export const adapter: Adapter = {
@@ -48,16 +84,8 @@ export const adapter: Adapter = {
       directory,
       section,
       output,
-      ...(lane === "frames"
-        ? ["--sequence", `--image-format=${frameFormat}`]
-        : [
-            "--codec=h264",
-            `--crf=${encoding.crf}`,
-            `--x264-preset=${encoding.preset}`,
-            `--pixel-format=${encoding.pixelFormat}`,
-            "--muted",
-          ]),
-      // The default --gl is software; BENCH_REMOTION_GL picks the GPU backend that reaches this machine's GPU.
+      ...target(lane),
+      // The default --gl is software; the tuned tier asks for the backend that reaches the GPU.
       ...(tier === "tuned"
         ? [`--concurrency=${tunedWorkers(concurrency)}`, `--gl=${remotionGl()}`]
         : []),

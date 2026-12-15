@@ -2,6 +2,7 @@ import { mkdir, rm } from "node:fs/promises";
 import { resolve } from "node:path";
 import { sections as specs } from "@lumen-demos/bench-workload";
 import type { SectionId } from "@lumen-demos/bench-workload";
+import { isVideo } from "@lumen-demos/bench-workload/adapter";
 import type { Lane, Tier, Tool } from "@lumen-demos/bench-workload/adapter";
 import { measure, MeasuredFailure } from "@lumen-demos/bench-workload/process";
 import { adapterFor, preparedDirectory } from "./paths.js";
@@ -43,7 +44,7 @@ export async function renderCell(request: RenderRequest): Promise<RunRecord> {
   await mkdir(resolve(cacheRoot, "tmp"), { recursive: true });
   await mkdir(resolve(cacheRoot, "xdg"), { recursive: true });
   const prefix = `${String(ordinal).padStart(3, "0")}-${section}-${tool}-${tier}-${lane}`;
-  const output = resolve(sessionRoot, lane === "video" ? `${prefix}.mp4` : `${prefix}-frames`);
+  const output = resolve(sessionRoot, isVideo(lane) ? `${prefix}.mp4` : `${prefix}-frames`);
   if (lane === "frames") await mkdir(output, { recursive: true });
   const log = resolve(sessionRoot, `${prefix}.log`);
   const adapter = await adapterFor(tool);
@@ -77,9 +78,10 @@ export async function renderCell(request: RenderRequest): Promise<RunRecord> {
   };
   try {
     const measurement = await measure(command, log);
-    const verification =
-      lane === "video" ? await verifyVideo(output, spec) : await verifyFrames(output, spec);
-    const keep = request.keep === "all" || (request.keep === "video" && lane === "video");
+    const verification = isVideo(lane)
+      ? await verifyVideo(output, spec)
+      : await verifyFrames(output, spec);
+    const keep = request.keep === "all" || (request.keep === "video" && isVideo(lane));
     if (!keep) await rm(output, { recursive: true, force: true });
     return {
       ...base,

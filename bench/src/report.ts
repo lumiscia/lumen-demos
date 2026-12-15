@@ -2,7 +2,7 @@ import { writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { sectionIds, sections as specs } from "@lumen-demos/bench-workload";
 import type { SectionId } from "@lumen-demos/bench-workload";
-import { lanes, tiers, tools, workerTools } from "@lumen-demos/bench-workload/adapter";
+import { isVideo, lanes, tiers, tools, workerTools } from "@lumen-demos/bench-workload/adapter";
 import type { Lane, Tier, Tool } from "@lumen-demos/bench-workload/adapter";
 import { readJson } from "./json.js";
 import type { QualityFile } from "./quality.js";
@@ -71,11 +71,11 @@ function cellRecords(
 export function renderReport(
   runs: readonly RunRecord[],
   quality: QualityFile | undefined,
-  session: string,
+  sessions: readonly string[],
 ): string {
   const verified = runs.filter((run) => run.status === "verified" && run.metrics);
   const out: string[] = [
-    `# Benchmark report\n\nSession \`${session}\`. \`n\` counts a cell's samples, cold (c) and warm (w); tools can have different counts. Every column but \`cold s\` is a median over the warm samples, or over the cold ones when a cell has no warm sample. fps is frames over median wall time. RSS MB is 10^6 bytes, summed over the process tree.`,
+    `# Benchmark report\n\n${sessions.length > 1 ? "Sessions" : "Session"} ${sessions.map((name) => `\`${name}\``).join(", ")}. \`n\` counts a cell's samples, cold (c) and warm (w); tools can have different counts. Every column but \`cold s\` is a median over the warm samples, or over the cold ones when a cell has no warm sample. fps is frames over median wall time. RSS MB is 10^6 bytes, summed over the process tree.`,
   ];
   const usedTiers = tiers.filter((tier) => verified.some((run) => run.tier === tier));
   for (const section of sectionIds.filter((id) => verified.some((run) => run.section === id))) {
@@ -93,7 +93,9 @@ export function renderReport(
               entry.tool === tool &&
               entry.tier === (sameAsDefault ? "default" : tier),
           );
-          const encode = entries?.find((entry) => entry.kind === "encode");
+          const encode = entries?.find(
+            (entry) => entry.kind === "encode" && entry.compared === lane,
+          );
           const parity = entries?.find((entry) => entry.kind === "parity");
           const label = sameAsDefault ? "= default" : tier;
           rows.push([
@@ -106,7 +108,7 @@ export function renderReport(
             fixed(specs[section].frames / stats.wallSeconds, 1),
             fixed(stats.cpuSeconds, 1),
             fixed(stats.peakRssBytes / 1e6, 0),
-            lane === "video"
+            isVideo(lane)
               ? encode
                 ? `${fixed(encode.ssim, 4)} / ${psnr(encode.psnr)} dB`
                 : "—"
@@ -178,7 +180,7 @@ export async function writeReport(sessionRoot: string): Promise<string> {
   const results = await readJson<{ runs: RunRecord[] }>(resolve(sessionRoot, "results.json"));
   if (!results) throw new Error(`No results.json in ${sessionRoot}.`);
   const quality = await readJson<QualityFile>(resolve(sessionRoot, "quality.json"));
-  const report = renderReport(results.runs, quality, sessionRoot);
+  const report = renderReport(results.runs, quality, [sessionRoot]);
   await writeFile(resolve(sessionRoot, "report.md"), report);
   return report;
 }

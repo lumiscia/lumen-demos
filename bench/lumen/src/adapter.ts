@@ -3,8 +3,8 @@ import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { resolve } from "node:path";
 import { sections as specs } from "@lumen-demos/bench-workload";
-import { encoding, frameFormat } from "@lumen-demos/bench-workload/adapter";
-import type { Adapter, Command } from "@lumen-demos/bench-workload/adapter";
+import { encoding, frameFormat, hardwareEncoding } from "@lumen-demos/bench-workload/adapter";
+import type { Adapter, Command, Lane } from "@lumen-demos/bench-workload/adapter";
 import { capture, execute } from "@lumen-demos/bench-workload/process";
 import { stageFonts, stageMedia } from "@lumen-demos/bench-workload/stage";
 import { sections } from "./sections/index.js";
@@ -32,6 +32,20 @@ function lumen(directory: string, verb: string, section: string, args: readonly 
   };
 }
 
+/** The pinned encoder and its settings in each video lane. */
+const encoders: Record<Exclude<Lane, "frames">, readonly string[]> = {
+  video: ["--encoder", encoding.codec, "--crf", String(encoding.crf), "--preset", encoding.preset],
+  nvenc: [
+    "--encoder",
+    "h264_nvenc",
+    "--bitrate",
+    hardwareEncoding.bitrate,
+    "--preset",
+    hardwareEncoding.nvencPreset,
+  ],
+  vulkan: ["--encoder", "h264_vulkan", "--bitrate", hardwareEncoding.bitrate],
+};
+
 /** Lumen renders each section's exported composition JSON natively with the lumen CLI. */
 export const adapter: Adapter = {
   tool: "lumen",
@@ -57,16 +71,7 @@ export const adapter: Adapter = {
       section,
       lane === "frames"
         ? ["-o", resolve(output, `%d.${frameFormat}`)]
-        : [
-            "-o",
-            output,
-            "--encoder",
-            encoding.codec,
-            "--crf",
-            String(encoding.crf),
-            "--preset",
-            encoding.preset,
-          ],
+        : ["-o", output, ...encoders[lane]],
     ),
   async still(directory, section, frame, output) {
     await execute(lumen(directory, "render", section, ["-o", output, "--frame", String(frame)]));

@@ -69,12 +69,13 @@ fn pose(x: f64, y: f64, rotation: f64, sx: f64, sy: f64) -> String {
 }
 
 enum Lane {
-    Video { codec: String, crf: String, preset: String },
+    /// An encoder and its options, as `name=value` pairs.
+    Video { codec: String, settings: Vec<(String, String)> },
     Frames,
     Still(usize),
 }
 
-const USAGE: &str = "usage: bench-fframes SECTION video OUTPUT CODEC CRF PRESET [WORKERS] | SECTION frames DIRECTORY [WORKERS] | SECTION still PNG FRAME";
+const USAGE: &str = "usage: bench-fframes SECTION video OUTPUT ENCODER NAME=VALUE[,NAME=VALUE...] [WORKERS] | SECTION frames DIRECTORY [WORKERS] | SECTION still PNG FRAME";
 
 fn main() -> Result<(), Box<dyn Error>> {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -86,11 +87,16 @@ fn main() -> Result<(), Box<dyn Error>> {
         return Err(USAGE.into());
     };
     let (lane, workers) = match (lane.as_str(), rest) {
-        ("video", [codec, crf, preset, workers @ ..]) if workers.len() <= 1 => (
+        ("video", [codec, options, workers @ ..]) if workers.len() <= 1 => (
             Lane::Video {
                 codec: codec.clone(),
-                crf: crf.clone(),
-                preset: preset.clone(),
+                settings: options
+                    .split(',')
+                    .map(|pair| {
+                        let (name, value) = pair.split_once('=').ok_or(USAGE)?;
+                        Ok((name.to_owned(), value.to_owned()))
+                    })
+                    .collect::<Result<_, &str>>()?,
             },
             workers.first(),
         ),
@@ -137,8 +143,11 @@ fn main() -> Result<(), Box<dyn Error>> {
     let renderer = SkiaFFramesRenderer::new(SkiaPipelineConfig::default(), &backend);
 
     match lane {
-        Lane::Video { codec, crf, preset } => {
-            let params = [("crf", crf.as_str()), ("preset", preset.as_str())];
+        Lane::Video { codec, settings } => {
+            let params: Vec<(&str, &str)> = settings
+                .iter()
+                .map(|(name, value)| (name.as_str(), value.as_str()))
+                .collect();
             options.video_encoder_options = EncoderOptions {
                 preferred_encoder: Some(&codec),
                 codec_params: Some(&params),

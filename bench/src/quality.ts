@@ -2,8 +2,8 @@ import { access, readdir } from "node:fs/promises";
 import { resolve } from "node:path";
 import { sections as specs } from "@lumen-demos/bench-workload";
 import type { SectionId } from "@lumen-demos/bench-workload";
-import { tiers } from "@lumen-demos/bench-workload/adapter";
-import type { Tier, Tool } from "@lumen-demos/bench-workload/adapter";
+import { isVideo, lanes, tiers } from "@lumen-demos/bench-workload/adapter";
+import type { Lane, Tier, Tool } from "@lumen-demos/bench-workload/adapter";
 import { capture } from "@lumen-demos/bench-workload/process";
 import { readJson, writeJson } from "./json.js";
 import { output } from "./paths.js";
@@ -16,9 +16,10 @@ export interface QualityEntry extends Similarity {
   readonly section: SectionId;
   readonly tool: Tool;
   readonly tier: Tier;
-  /** `encode`: the video-lane MP4 against the tool's own frames. `parity`: its frames against Lumen's. */
+  /** `encode`: a video lane's MP4 against the tool's own frames. `parity`: its frames against Lumen's. */
   readonly kind: "encode" | "parity";
-  readonly compared: string;
+  /** The lane whose output was compared. */
+  readonly compared: Lane;
   readonly against: string;
 }
 
@@ -73,6 +74,7 @@ export async function quality(
     tool: Tool,
     tier: Tier,
     kind: QualityEntry["kind"],
+    compared: Lane,
     a: Footage,
     b: Footage,
     against: string,
@@ -83,29 +85,32 @@ export async function quality(
       tool,
       tier,
       kind,
-      compared: kind === "encode" ? "video" : "frames",
+      compared,
       against,
       ...result,
     });
     console.log(
-      `${section} ${tool} ${tier} ${kind}: SSIM ${result.ssim.toFixed(4)}, PSNR ${result.psnr === "inf" ? "inf" : result.psnr.toFixed(1)} dB over ${result.comparedFrames} frames (${against})`,
+      `${section} ${tool} ${tier} ${compared} ${kind}: SSIM ${result.ssim.toFixed(4)}, PSNR ${result.psnr === "inf" ? "inf" : result.psnr.toFixed(1)} dB over ${result.comparedFrames} frames (${against})`,
     );
   };
   for (const section of sections)
     for (const tool of tools)
       for (const tier of tiers) {
-        const video = first(section, tool, tier, "video");
         const frames = first(section, tool, tier, "frames");
-        if (video && frames)
-          await compare(
-            section,
-            tool,
-            tier,
-            "encode",
-            { kind: "video", path: video },
-            { kind: "frames", directory: frames },
-            `${tool}'s own frames`,
-          );
+        for (const lane of lanes.filter(isVideo)) {
+          const video = first(section, tool, tier, lane);
+          if (video && frames)
+            await compare(
+              section,
+              tool,
+              tier,
+              "encode",
+              lane,
+              { kind: "video", path: video },
+              { kind: "frames", directory: frames },
+              `${tool}'s own frames`,
+            );
+        }
         // Lumen's tuned tier is its default, so its frames are the reference for every tier.
         const lumen =
           first(section, "lumen", tier, "frames") ?? first(section, "lumen", "default", "frames");
@@ -115,6 +120,7 @@ export async function quality(
             tool,
             tier,
             "parity",
+            "frames",
             { kind: "frames", directory: frames },
             { kind: "frames", directory: lumen },
             "Lumen's frames",

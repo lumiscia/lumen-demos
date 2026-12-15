@@ -13,7 +13,10 @@ export async function machineMetadata(manifest: PreparedManifest) {
   return {
     recordedAt: new Date().toISOString(),
     demos: {
-      sourceRevision: await optional("git", ["-C", workspace, "rev-parse", "HEAD"]),
+      // A container built without .git passes its revision in BENCH_SOURCE_REVISION.
+      sourceRevision:
+        process.env.BENCH_SOURCE_REVISION ||
+        (await optional("git", ["-C", workspace, "rev-parse", "HEAD"])),
       sourceChanges: await optional("git", ["-C", workspace, "status", "--porcelain"]),
     },
     os: {

@@ -49,6 +49,8 @@ export interface RunRecord {
   readonly verification?: VideoProbe | FramesCheck;
   readonly error?: string;
   readonly failedAfterSeconds?: number;
+  /** The session a merged results file took this run from. */
+  readonly session?: string;
 }
 
 export const median = (values: readonly number[]): number => {
